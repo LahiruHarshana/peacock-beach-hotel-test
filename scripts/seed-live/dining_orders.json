@@ -1,0 +1,257 @@
+[
+  {
+    "_id": {
+      "$oid": "6b00099ecd04eb3c5612f6df"
+    },
+    "code": "SEEDO001",
+    "guestName": "Nimal Perera",
+    "email": "nimal@example.com",
+    "phone": "94771234001",
+    "notes": "No onion in the salad.",
+    "locale": "en",
+    "reservationCode": "SEEDR001",
+    "items": [
+      {
+        "menuItemId": "6b00099ccd04eb3c5612f6d0",
+        "name": {
+          "en": "Prawn curry",
+          "ru": "Карри из креветок"
+        },
+        "quantity": 1,
+        "unitPrice": 22,
+        "lineTotal": 22,
+        "selections": [
+          {
+            "groupId": "spice",
+            "choiceId": "medium",
+            "label": {
+              "en": "Medium",
+              "ru": "Средне"
+            }
+          }
+        ]
+      },
+      {
+        "menuItemId": "6b00099ccd04eb3c5612f6d5",
+        "name": {
+          "en": "King coconut",
+          "ru": "Королевский кокос"
+        },
+        "quantity": 2,
+        "unitPrice": 4,
+        "lineTotal": 8,
+        "selections": []
+      },
+      {
+        "menuItemId": "6b00099ccd04eb3c5612f6d4",
+        "name": {
+          "en": "Green mango salad",
+          "ru": "Салат из зелёного манго"
+        },
+        "quantity": 1,
+        "unitPrice": 9,
+        "lineTotal": 9,
+        "selections": []
+      }
+    ],
+    "total": 39,
+    "currency": "USD",
+    "status": "RECEIVED",
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b00099ecd04eb3c5612f6e0"
+    },
+    "code": "SEEDO002",
+    "guestName": "Anna Sokolova",
+    "email": "anna@example.com",
+    "phone": "94771234002",
+    "notes": "",
+    "locale": "ru",
+    "reservationCode": null,
+    "items": [
+      {
+        "menuItemId": "6b00099ccd04eb3c5612f6d2",
+        "name": {
+          "en": "Vegetable kottu",
+          "ru": "Овощной котту"
+        },
+        "quantity": 2,
+        "unitPrice": 12,
+        "lineTotal": 24,
+        "selections": [
+          {
+            "groupId": "spice",
+            "choiceId": "mild",
+            "label": {
+              "en": "Mild",
+              "ru": "Мягко"
+            }
+          }
+        ]
+      },
+      {
+        "menuItemId": "6b00099ccd04eb3c5612f6d6",
+        "name": {
+          "en": "Lime soda",
+          "ru": "Лаймовый содовый"
+        },
+        "quantity": 2,
+        "unitPrice": 5,
+        "lineTotal": 10,
+        "selections": [
+          {
+            "groupId": "sweet",
+            "choiceId": "plain",
+            "label": {
+              "en": "Plain",
+              "ru": "Без сахара"
+            }
+          }
+        ]
+      }
+    ],
+    "total": 34,
+    "currency": "USD",
+    "status": "PREPARING",
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b00099ecd04eb3c5612f6e1"
+    },
+    "code": "SEEDO003",
+    "guestName": "James Hart",
+    "email": "james@example.com",
+    "phone": "94771234003",
+    "notes": "",
+    "locale": "en",
+    "reservationCode": null,
+    "items": [
+      {
+        "menuItemId": "6b00099ccd04eb3c5612f6d1",
+        "name": {
+          "en": "Grilled catch",
+          "ru": "Рыба на гриле"
+        },
+        "quantity": 1,
+        "unitPrice": 34,
+        "lineTotal": 34,
+        "selections": [
+          {
+            "groupId": "size",
+            "choiceId": "large",
+            "label": {
+              "en": "Large",
+              "ru": "Большая"
+            }
+          }
+        ]
+      },
+      {
+        "menuItemId": "6b00099dcd04eb3c5612f6d7",
+        "name": {
+          "en": "Ceylon iced tea",
+          "ru": "Цейлонский холодный чай"
+        },
+        "quantity": 1,
+        "unitPrice": 4,
+        "lineTotal": 4,
+        "selections": []
+      }
+    ],
+    "total": 38,
+    "currency": "USD",
+    "status": "READY",
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b00099ecd04eb3c5612f6e2"
+    },
+    "code": "SEEDO004",
+    "guestName": "The Fernando family",
+    "email": "fernando@example.com",
+    "phone": "94771234004",
+    "notes": "",
+    "locale": "en",
+    "reservationCode": null,
+    "items": [
+      {
+        "menuItemId": "6b00099ccd04eb3c5612f6d3",
+        "name": {
+          "en": "Rice and three curries",
+          "ru": "Рис и три карри"
+        },
+        "quantity": 3,
+        "unitPrice": 14,
+        "lineTotal": 42,
+        "selections": []
+      },
+      {
+        "menuItemId": "6b00099bcd04eb3c5612f6ce",
+        "name": {
+          "en": "Egg hoppers",
+          "ru": "Хопперы с яйцом"
+        },
+        "quantity": 2,
+        "unitPrice": 8,
+        "lineTotal": 16,
+        "selections": [
+          {
+            "groupId": "spice",
+            "choiceId": "hot",
+            "label": {
+              "en": "Hot",
+              "ru": "Остро"
+            }
+          }
+        ]
+      },
+      {
+        "menuItemId": "6b00099dcd04eb3c5612f6d8",
+        "name": {
+          "en": "Ginger beer",
+          "ru": "Имбирный эль"
+        },
+        "quantity": 4,
+        "unitPrice": 5,
+        "lineTotal": 20,
+        "selections": []
+      }
+    ],
+    "total": 78,
+    "currency": "USD",
+    "status": "COMPLETED",
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  }
+]

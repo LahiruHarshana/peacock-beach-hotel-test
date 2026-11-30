@@ -1,0 +1,131 @@
+[
+  {
+    "_id": {
+      "$oid": "6ae97514d535558aca088470"
+    },
+    "slug": "ocean-view-suite",
+    "name": {
+      "en": "Ocean view suite",
+      "ru": "Люкс с видом на океан"
+    },
+    "description": {
+      "en": "A corner suite with floor-to-ceiling windows toward the bay, king bed, and a shaded balcony for late-afternoon tea.",
+      "ru": "Угловой люкс с панорамными окнами на залив, кровать king size и тенистый балкон для послеобеденного чая."
+    },
+    "capacity": 2,
+    "amenities": [
+      "Sea view",
+      "Air conditioning",
+      "Balcony",
+      "Breakfast available"
+    ],
+    "images": [
+      {
+        "publicId": "peacock/dev/rooms/seed-ocean-suite",
+        "alt": {
+          "en": "Ocean view suite",
+          "ru": "Люкс с видом на океан"
+        },
+        "order": 0
+      }
+    ],
+    "priceDisplay": 185,
+    "currency": "USD",
+    "status": "PUBLISHED",
+    "sortOrder": 1,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae97514d535558aca088471"
+    },
+    "slug": "garden-deluxe",
+    "name": {
+      "en": "Garden deluxe",
+      "ru": "Делюкс с видом на сад"
+    },
+    "description": {
+      "en": "Ground-floor room opening to the courtyard garden — quiet after dusk, with space for a rollaway bed on request.",
+      "ru": "Номер на первом этаже с выходом во внутренний сад — тихо после заката, по запросу возможна дополнительная кровать."
+    },
+    "capacity": 3,
+    "amenities": [
+      "Garden view",
+      "Air conditioning",
+      "Shower",
+      "Desk"
+    ],
+    "images": [
+      {
+        "publicId": "peacock/dev/rooms/seed-garden-deluxe",
+        "alt": {
+          "en": "Garden deluxe",
+          "ru": "Делюкс с видом на сад"
+        },
+        "order": 0
+      }
+    ],
+    "priceDisplay": 142,
+    "currency": "USD",
+    "status": "PUBLISHED",
+    "sortOrder": 2,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae97515d535558aca088472"
+    },
+    "slug": "family-beach-room",
+    "name": {
+      "en": "Family beach room",
+      "ru": "Семейный номер у пляжа"
+    },
+    "description": {
+      "en": "Two connecting zones for families — one queen and twin beds, short walk to the sand, and room for beach gear by the door.",
+      "ru": "Две смежные зоны для семьи — одна queen и две односпальные кровати, короткая дорога к пляжу, место для пляжных вещей у двери."
+    },
+    "capacity": 4,
+    "amenities": [
+      "Beach access",
+      "Air conditioning",
+      "Mini fridge",
+      "Safe"
+    ],
+    "images": [
+      {
+        "publicId": "peacock/dev/rooms/seed-courtyard",
+        "alt": {
+          "en": "Family beach room",
+          "ru": "Семейный номер у пляжа"
+        },
+        "order": 0
+      }
+    ],
+    "priceDisplay": 168,
+    "currency": "USD",
+    "status": "PUBLISHED",
+    "sortOrder": 3,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  }
+]

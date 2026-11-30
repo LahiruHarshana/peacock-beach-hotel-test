@@ -1,0 +1,104 @@
+[
+  {
+    "_id": {
+      "$oid": "6ae97515d535558aca088476"
+    },
+    "authorDisplayName": "Anna K.",
+    "rating": 5,
+    "text": "Quiet room, friendly staff, and the terrace restaurant at sunset was the highlight of our trip.",
+    "locale": "en",
+    "moderationStatus": "APPROVED",
+    "consentAcceptedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "reviewedBy": "admin@peacockbeach.local",
+    "reviewedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-10-31T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae97515d535558aca088477"
+    },
+    "authorDisplayName": "Dmitry V.",
+    "rating": 4,
+    "text": "Спокойный отель у пляжа. Номер чистый, завтраки простые, но свежие. Запрос о бронировании ответили быстро в WhatsApp.",
+    "locale": "ru",
+    "moderationStatus": "APPROVED",
+    "consentAcceptedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "reviewedBy": "admin@peacockbeach.local",
+    "reviewedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-10-31T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae97515d535558aca088478"
+    },
+    "authorDisplayName": "James & Priya",
+    "rating": 5,
+    "text": "We liked the direct enquiry process — no pressure to book online, and the team helped us choose dates that worked.",
+    "locale": "en",
+    "moderationStatus": "APPROVED",
+    "consentAcceptedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "reviewedBy": "admin@peacockbeach.local",
+    "reviewedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-10-31T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae97515d535558aca088479"
+    },
+    "authorDisplayName": "Elena M.",
+    "rating": 5,
+    "text": "Очень понравился вид с балкона и атмосфера у бассейна. Хотела бы вернуться осенью.",
+    "locale": "ru",
+    "moderationStatus": "PENDING",
+    "consentAcceptedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae97515d535558aca08847a"
+    },
+    "authorDisplayName": "Tom H.",
+    "rating": null,
+    "text": "Great location for Unawatuna walks. Room was ready early when we arrived from the airport.",
+    "locale": "en",
+    "moderationStatus": "PENDING",
+    "consentAcceptedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  }
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "_id": "default",
+    "timezone": "Asia/Colombo",
+    "openTime": "12:00",
+    "closeTime": "22:00",
+    "slotMinutes": 30,
+    "durationMinutes": 90,
+    "maxPartySize": 12,
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "seedSource": "demo"
+  }
+]

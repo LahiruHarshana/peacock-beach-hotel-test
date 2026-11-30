@@ -1,0 +1,42 @@
+[
+  {
+    "_id": "main",
+    "aboutBody": {
+      "en": "Peacock Beach Hotel sits on the Unawatuna shoreline — a small family-run address where mornings begin with sea air and evenings slow down on the terrace. We welcome direct enquiries for rooms and dining; our team confirms availability personally.",
+      "ru": "Peacock Beach Hotel на берегу Унаватуны — небольшой семейный отель, где утро начинается с морского бreeze, а вечер не спешит уйти с террасы. Мы принимаем прямые запросы о номерах и ресторане; команда подтверждает наличие лично."
+    },
+    "address": {
+      "en": "Peacock Beach Hotel, Matara Road, Unawatuna, Galle 80600, Sri Lanka",
+      "ru": "Peacock Beach Hotel, Matara Road, Unawatuna, Galle 80600, Шри-Ланка"
+    },
+    "brandName": {
+      "en": "Peacock Beach Hotel",
+      "ru": "Peacock Beach Hotel"
+    },
+    "closerImagePublicId": "peacock/dev/general/seed-closer",
+    "galleryAboutImagePublicId": "peacock/dev/general/seed-story",
+    "galleryEventsImagePublicId": "peacock/dev/events/seed-monsoon",
+    "galleryRestaurantImagePublicId": "peacock/dev/restaurant/seed-dining",
+    "galleryRoomsImagePublicId": "peacock/dev/rooms/seed-ocean-suite",
+    "heroImagePublicId": "peacock/dev/general/seed-hero",
+    "lastUpdatedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "mapUrl": "https://maps.google.com/?q=Unawatuna+Beach+Sri+Lanka",
+    "metaDescription": {
+      "en": "Beachfront rooms and dining in Unawatuna. Enquire directly for availability — no instant booking on this website.",
+      "ru": "Номера и ресторан у пляжа в Унаватуне. Уточняйте наличие напрямую — мгновенное бронирование на сайте недоступно."
+    },
+    "restaurantImagePublicId": "peacock/dev/restaurant/seed-dining",
+    "restaurantIntro": {
+      "en": "The beachfront restaurant serves Sri Lankan coastal dishes and seasonal seafood at lunch and dinner. Reserve a table or order from the menu on this site. The bill is paid at the restaurant.",
+      "ru": "Ресторан у пляжа подаёт прибрежные блюда Шри-Ланки и сезонные морепродукты на обед и ужин. Столик можно забронировать, а блюда заказать на сайте. Счёт оплачивается в ресторане."
+    },
+    "reviewsImagePublicId": "peacock/dev/general/seed-interior",
+    "seedSource": "demo",
+    "socialImagePublicId": "peacock/dev/general/seed-hero",
+    "storyImagePublicId": "peacock/dev/general/seed-story",
+    "telegramUrl": "https://t.me/peacockbeachhotel",
+    "whatsappE164": "+94771234567"
+  }
+]

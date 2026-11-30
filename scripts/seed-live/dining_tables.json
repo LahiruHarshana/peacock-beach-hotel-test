@@ -1,0 +1,121 @@
+[
+  {
+    "_id": {
+      "$oid": "6b00099acd04eb3c5612f6c7"
+    },
+    "name": "Terrace 1",
+    "seats": 2,
+    "active": true,
+    "sortOrder": 1,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b00099bcd04eb3c5612f6c8"
+    },
+    "name": "Terrace 2",
+    "seats": 2,
+    "active": true,
+    "sortOrder": 2,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b00099bcd04eb3c5612f6c9"
+    },
+    "name": "Beach 1",
+    "seats": 4,
+    "active": true,
+    "sortOrder": 3,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b00099bcd04eb3c5612f6ca"
+    },
+    "name": "Beach 2",
+    "seats": 4,
+    "active": true,
+    "sortOrder": 4,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b00099bcd04eb3c5612f6cb"
+    },
+    "name": "Garden",
+    "seats": 4,
+    "active": true,
+    "sortOrder": 5,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b00099bcd04eb3c5612f6cc"
+    },
+    "name": "Family",
+    "seats": 8,
+    "active": true,
+    "sortOrder": 6,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b00099bcd04eb3c5612f6cd"
+    },
+    "name": "Bar counter",
+    "seats": 2,
+    "active": false,
+    "sortOrder": 7,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T08:49:29.301Z"
+    }
+  }
+]

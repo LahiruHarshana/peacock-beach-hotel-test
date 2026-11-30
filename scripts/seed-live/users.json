@@ -1,0 +1,55 @@
+[
+  {
+    "_id": {
+      "$oid": "6ae47f60cdaec1b1bda2e6a3"
+    },
+    "emailNormalized": "admin@peacockbeach.local",
+    "name": "Hotel Owner",
+    "role": "OWNER",
+    "status": "ACTIVE",
+    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$8faEd/wDuJAqo3WyBTgc1w$gyvBAgSVCRkjI65SLQn0mQ00wW5W6h6KtukJHGE8kiE",
+    "createdAt": {
+      "$date": "2026-10-30T11:28:32.752Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-23T03:36:19.208Z"
+    },
+    "tokenVersion": 3
+  },
+  {
+    "_id": {
+      "$oid": "6ae9751613bfc00df5998cb0"
+    },
+    "emailNormalized": "editor@peacockbeach.local",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "name": "Content Editor",
+    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$AL4tu8cKz2jT0PVN6c28wA$7rIUz9+FRzu1xtMyV/ju2hQHa0+1Fwl6hgLxuFYmVIQ",
+    "role": "EDITOR",
+    "seedSource": "demo",
+    "status": "ACTIVE",
+    "tokenVersion": 0,
+    "updatedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae9751613bfc00df5998cb1"
+    },
+    "emailNormalized": "moderator@peacockbeach.local",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "name": "Review Moderator",
+    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$AL4tu8cKz2jT0PVN6c28wA$7rIUz9+FRzu1xtMyV/ju2hQHa0+1Fwl6hgLxuFYmVIQ",
+    "role": "REVIEW_MODERATOR",
+    "seedSource": "demo",
+    "status": "ACTIVE",
+    "tokenVersion": 0,
+    "updatedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "database": "peacock_beach_dev",
+  "collections": {
+    "audit_logs": 2,
+    "dining_config": 1,
+    "dining_orders": 4,
+    "dining_tables": 7,
+    "events": 3,
+    "media_assets": 13,
+    "menu_items": 13,
+    "rate_limits": 0,
+    "reviews": 5,
+    "rooms": 3,
+    "site_settings": 1,
+    "table_reservations": 4,
+    "users": 3
+  }
+}

@@ -1,0 +1,236 @@
+[
+  {
+    "_id": {
+      "$oid": "6ae9750d13bfc00df5998c9c"
+    },
+    "publicId": "peacock/dev/general/seed-hero",
+    "bytes": 333968,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 720,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684724/peacock/dev/general/seed-hero.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "general",
+    "width": 1280
+  },
+  {
+    "_id": {
+      "$oid": "6ae9750d13bfc00df5998c9d"
+    },
+    "publicId": "peacock/dev/general/seed-story",
+    "bytes": 466899,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 864,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684726/peacock/dev/general/seed-story.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "general",
+    "width": 1152
+  },
+  {
+    "_id": {
+      "$oid": "6ae9750e13bfc00df5998c9e"
+    },
+    "publicId": "peacock/dev/restaurant/seed-dining",
+    "bytes": 271619,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 864,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684727/peacock/dev/restaurant/seed-dining.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "restaurant",
+    "width": 1152
+  },
+  {
+    "_id": {
+      "$oid": "6ae9750e13bfc00df5998c9f"
+    },
+    "publicId": "peacock/dev/general/seed-interior",
+    "bytes": 111341,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 680,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684728/peacock/dev/general/seed-interior.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "general",
+    "width": 1024
+  },
+  {
+    "_id": {
+      "$oid": "6ae9750f13bfc00df5998ca0"
+    },
+    "publicId": "peacock/dev/general/seed-terrace",
+    "bytes": 160280,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 856,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684729/peacock/dev/general/seed-terrace.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "general",
+    "width": 1024
+  },
+  {
+    "_id": {
+      "$oid": "6ae9750f13bfc00df5998ca3"
+    },
+    "publicId": "peacock/dev/rooms/seed-cliff",
+    "bytes": 748033,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 1328,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684731/peacock/dev/rooms/seed-cliff.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 2000
+  },
+  {
+    "_id": {
+      "$oid": "6ae9751013bfc00df5998ca8"
+    },
+    "publicId": "peacock/dev/rooms/seed-alpine",
+    "bytes": 893561,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 1328,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684732/peacock/dev/rooms/seed-alpine.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 2000
+  },
+  {
+    "_id": {
+      "$oid": "6ae9751013bfc00df5998caa"
+    },
+    "publicId": "peacock/dev/rooms/seed-courtyard",
+    "bytes": 824330,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 1328,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684734/peacock/dev/rooms/seed-courtyard.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 2000
+  },
+  {
+    "_id": {
+      "$oid": "6ae9751113bfc00df5998cab"
+    },
+    "publicId": "peacock/dev/rooms/seed-ocean-suite",
+    "bytes": 415064,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 1195,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684736/peacock/dev/rooms/seed-ocean-suite.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 1800
+  },
+  {
+    "_id": {
+      "$oid": "6ae9751113bfc00df5998cac"
+    },
+    "publicId": "peacock/dev/rooms/seed-garden-deluxe",
+    "bytes": 902187,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 1195,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684737/peacock/dev/rooms/seed-garden-deluxe.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 1800
+  },
+  {
+    "_id": {
+      "$oid": "6ae9751213bfc00df5998cad"
+    },
+    "publicId": "peacock/dev/events/seed-monsoon",
+    "bytes": 817197,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 2409,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684739/peacock/dev/events/seed-monsoon.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "events",
+    "width": 1600
+  },
+  {
+    "_id": {
+      "$oid": "6ae9751313bfc00df5998cae"
+    },
+    "publicId": "peacock/dev/events/seed-celebration",
+    "bytes": 808596,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "jpg",
+    "height": 1195,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684741/peacock/dev/events/seed-celebration.jpg",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "events",
+    "width": 1800
+  },
+  {
+    "_id": {
+      "$oid": "6ae9751413bfc00df5998caf"
+    },
+    "publicId": "peacock/dev/general/seed-closer",
+    "bytes": 1245099,
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "format": "png",
+    "height": 897,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1793684743/peacock/dev/general/seed-closer.png",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "general",
+    "width": 1600
+  }
+]

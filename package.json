@@ -22,7 +22,9 @@
     "db:seed-admin": "tsx scripts/seed-admin.ts",
     "db:seed-demo": "tsx scripts/seed-demo-data.ts",
     "db:seed-dining": "tsx scripts/seed-demo-data.ts --dining-only",
-    "db:seed-menu": "tsx scripts/seed-menu.ts"
+    "db:seed-menu": "tsx scripts/seed-menu.ts",
+    "db:export-live": "tsx scripts/export-live-db.ts",
+    "db:seed-live": "tsx scripts/seed-live.ts"
   },
   "dependencies": {
     "@auth/mongodb-adapter": "^3.11.1",

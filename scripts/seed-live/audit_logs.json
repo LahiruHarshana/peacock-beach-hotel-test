@@ -1,0 +1,31 @@
+[
+  {
+    "_id": {
+      "$oid": "6ae97516d535558aca08847b"
+    },
+    "actorId": "admin@peacockbeach.local",
+    "action": "seed.demo",
+    "targetType": "system",
+    "targetId": "demo-data",
+    "requestId": "seed-demo-data",
+    "summary": "Loaded development demo content (rooms, events, reviews, settings, media).",
+    "seedSource": "demo",
+    "at": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b000737f6eac0a6db3d1cb9"
+    },
+    "actorId": "6b00066f5526c20e55ec96e4",
+    "action": "dining.order.status",
+    "targetType": "order",
+    "targetId": "6b0006d8f6eac0a6db3d1cb8",
+    "at": {
+      "$date": "2026-11-20T08:39:19.929Z"
+    },
+    "requestId": "req_092ec531-e889-473c-a122-045dfd0b236f",
+    "summary": "PREPARING"
+  }
+]

@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import { parse } from "dotenv";
 import { MongoClient, ObjectId } from "mongodb";
 import { COLLECTIONS } from "../src/lib/db/collections";
-import { assertNamedEnvironment } from "../src/lib/security/database-target";
-import menuItems from "./seed-menu/menu-items.json";
+import { assertDatabaseAlignment, DATABASE_NAMES } from "../src/lib/security/database-target";
+import menuSeed from "./seed-menu/menu-items.json";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, "..");
@@ -20,14 +20,13 @@ type SeedMenuItem = {
 function loadEnv() {
   const file = process.env.PEACOCK_ENV_FILE ?? ".env.local";
   const parsed = parse(readFileSync(resolve(repoRoot, file), "utf8"));
-  const environment = parsed.PEACOCK_ENV === "production" ? "production" : "development";
-  if (environment === "production" && process.env.PEACOCK_ALLOW_PRODUCTION !== "1") {
-    throw new Error("Refusing to seed a production database without PEACOCK_ALLOW_PRODUCTION=1.");
-  }
   const uri = parsed.MONGODB_URI;
-  const dbName = parsed.MONGODB_DB;
-  if (!uri || !dbName) throw new Error("MONGODB_URI and MONGODB_DB are required.");
-  if (environment !== "production") assertNamedEnvironment("development", uri, dbName);
+  if (!uri) throw new Error("MONGODB_URI is required.");
+  const dbName = menuSeed.database;
+  if (dbName !== DATABASE_NAMES.development) {
+    throw new Error(`Menu seed must target ${DATABASE_NAMES.development}.`);
+  }
+  assertDatabaseAlignment(uri, dbName);
   return { uri, dbName };
 }
 
@@ -44,7 +43,7 @@ function revive(item: SeedMenuItem) {
 
 async function main() {
   const { uri, dbName } = loadEnv();
-  const documents = (menuItems as SeedMenuItem[]).map(revive);
+  const documents = (menuSeed.items as SeedMenuItem[]).map(revive);
   const client = new MongoClient(uri);
   await client.connect();
   const collection = client.db(dbName).collection(COLLECTIONS.menuItems);

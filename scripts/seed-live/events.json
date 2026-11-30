@@ -1,0 +1,101 @@
+[
+  {
+    "_id": {
+      "$oid": "6ae97515d535558aca088473"
+    },
+    "slug": "monsoon-wellness-week",
+    "title": {
+      "en": "Monsoon wellness week",
+      "ru": "Неделя wellness в муссон"
+    },
+    "description": {
+      "en": "Morning yoga on the terrace, herbal teas at sunset, and a reduced menu focused on light coastal dishes.",
+      "ru": "Утренняя йога на террасе, травяной чай на закате и облегчённое меню с прибрежными блюдами."
+    },
+    "startAt": {
+      "$date": "2026-11-24T05:45:47.245Z"
+    },
+    "endAt": {
+      "$date": "2026-12-08T05:45:47.245Z"
+    },
+    "heroMedia": {
+      "publicId": "peacock/dev/events/seed-monsoon",
+      "resourceType": "image"
+    },
+    "status": "PUBLISHED",
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae97515d535558aca088474"
+    },
+    "slug": "full-moon-dinner",
+    "title": {
+      "en": "Full moon terrace dinner",
+      "ru": "Ужин на террасе в полнолуние"
+    },
+    "description": {
+      "en": "A candlelit set menu with live acoustic music — past guests can ask our team for the next date.",
+      "ru": "Ужин при свечах с акустической музыкой — гости могут уточнить у команды дату следующего вечера."
+    },
+    "startAt": {
+      "$date": "2026-10-17T05:45:47.245Z"
+    },
+    "endAt": {
+      "$date": "2026-10-27T05:45:47.245Z"
+    },
+    "heroMedia": {
+      "publicId": "peacock/dev/events/seed-celebration",
+      "resourceType": "image"
+    },
+    "status": "PUBLISHED",
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6ae97515d535558aca088475"
+    },
+    "slug": "winter-escape-draft",
+    "title": {
+      "en": "Winter escape package",
+      "ru": "Зимний пакет отдыха"
+    },
+    "description": {
+      "en": "Draft copy for a longer-stay offer — publish after rates are confirmed with management.",
+      "ru": "Черновик предложения для длительного проживания — опубликовать после согласования тарифов."
+    },
+    "startAt": {
+      "$date": "2026-12-08T05:45:47.245Z"
+    },
+    "endAt": {
+      "$date": "2026-12-15T05:45:47.245Z"
+    },
+    "heroMedia": {
+      "publicId": "peacock/dev/events/seed-celebration",
+      "resourceType": "image"
+    },
+    "status": "DRAFT",
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-03T05:45:47.245Z"
+    }
+  }
+]
