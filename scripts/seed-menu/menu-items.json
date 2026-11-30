@@ -1,0 +1,469 @@
+[
+  {
+    "_id": "6b00099bcd04eb3c5612f6ce",
+    "name": {
+      "en": "Egg hoppers",
+      "ru": "Хопперы с яйцом"
+    },
+    "description": {
+      "en": "Crisp rice-flour bowls with a soft egg, served with pol sambol.",
+      "ru": "Хрустящие рисовые чаши с яйцом и кокосовым самболом."
+    },
+    "price": 8,
+    "currency": "USD",
+    "category": "food",
+    "published": true,
+    "sortOrder": 1,
+    "optionGroups": [
+      {
+        "id": "spice",
+        "name": {
+          "en": "Spice",
+          "ru": "Острота"
+        },
+        "required": true,
+        "choices": [
+          {
+            "id": "mild",
+            "name": {
+              "en": "Mild",
+              "ru": "Мягко"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "medium",
+            "name": {
+              "en": "Medium",
+              "ru": "Средне"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "hot",
+            "name": {
+              "en": "Hot",
+              "ru": "Остро"
+            },
+            "priceDelta": 0
+          }
+        ]
+      }
+    ],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099ccd04eb3c5612f6d5",
+    "name": {
+      "en": "King coconut",
+      "ru": "Королевский кокос"
+    },
+    "description": {
+      "en": "Chilled thambili, opened to order.",
+      "ru": "Охлаждённый тамбили, открывают при заказе."
+    },
+    "price": 4,
+    "currency": "USD",
+    "category": "drink",
+    "published": true,
+    "sortOrder": 1,
+    "optionGroups": [],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099ccd04eb3c5612f6cf",
+    "name": {
+      "en": "Fish ambul thiyal",
+      "ru": "Рыба амбул тиял"
+    },
+    "description": {
+      "en": "Sour fish curry with goraka, black pepper, and curry leaves.",
+      "ru": "Кислая рыбная карри с горакой, чёрным перцем и карри-листьями."
+    },
+    "price": 18,
+    "currency": "USD",
+    "category": "food",
+    "published": true,
+    "sortOrder": 2,
+    "optionGroups": [
+      {
+        "id": "spice",
+        "name": {
+          "en": "Spice",
+          "ru": "Острота"
+        },
+        "required": true,
+        "choices": [
+          {
+            "id": "mild",
+            "name": {
+              "en": "Mild",
+              "ru": "Мягко"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "medium",
+            "name": {
+              "en": "Medium",
+              "ru": "Средне"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "hot",
+            "name": {
+              "en": "Hot",
+              "ru": "Остро"
+            },
+            "priceDelta": 0
+          }
+        ]
+      }
+    ],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099ccd04eb3c5612f6d6",
+    "name": {
+      "en": "Lime soda",
+      "ru": "Лаймовый содовый"
+    },
+    "description": {
+      "en": "Fresh lime, soda, and a pinch of salt.",
+      "ru": "Свежий лайм, содовая и щепотка соли."
+    },
+    "price": 5,
+    "currency": "USD",
+    "category": "drink",
+    "published": true,
+    "sortOrder": 2,
+    "optionGroups": [
+      {
+        "id": "sweet",
+        "name": {
+          "en": "Style",
+          "ru": "Вариант"
+        },
+        "required": false,
+        "choices": [
+          {
+            "id": "plain",
+            "name": {
+              "en": "Plain",
+              "ru": "Без сахара"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "sweet",
+            "name": {
+              "en": "Sweet",
+              "ru": "Сладкий"
+            },
+            "priceDelta": 0
+          }
+        ]
+      }
+    ],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099dcd04eb3c5612f6d7",
+    "name": {
+      "en": "Ceylon iced tea",
+      "ru": "Цейлонский холодный чай"
+    },
+    "description": {
+      "en": "Brewed black tea over ice with lemon.",
+      "ru": "Чёрный чай со льдом и лимоном."
+    },
+    "price": 4,
+    "currency": "USD",
+    "category": "drink",
+    "published": true,
+    "sortOrder": 3,
+    "optionGroups": [],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099ccd04eb3c5612f6d0",
+    "name": {
+      "en": "Prawn curry",
+      "ru": "Карри из креветок"
+    },
+    "description": {
+      "en": "Coastal prawns in coconut milk, roasted chilli, and lime.",
+      "ru": "Креветки в кокосовом молоке, жареном чили и лайме."
+    },
+    "price": 22,
+    "currency": "USD",
+    "category": "food",
+    "published": true,
+    "sortOrder": 3,
+    "optionGroups": [
+      {
+        "id": "spice",
+        "name": {
+          "en": "Spice",
+          "ru": "Острота"
+        },
+        "required": true,
+        "choices": [
+          {
+            "id": "mild",
+            "name": {
+              "en": "Mild",
+              "ru": "Мягко"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "medium",
+            "name": {
+              "en": "Medium",
+              "ru": "Средне"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "hot",
+            "name": {
+              "en": "Hot",
+              "ru": "Остро"
+            },
+            "priceDelta": 0
+          }
+        ]
+      }
+    ],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099dcd04eb3c5612f6d8",
+    "name": {
+      "en": "Ginger beer",
+      "ru": "Имбирный эль"
+    },
+    "description": {
+      "en": "House ginger beer, sharp and cold.",
+      "ru": "Домашний имбирный напиток, острый и холодный."
+    },
+    "price": 5,
+    "currency": "USD",
+    "category": "drink",
+    "published": true,
+    "sortOrder": 4,
+    "optionGroups": [],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099ccd04eb3c5612f6d1",
+    "name": {
+      "en": "Grilled catch",
+      "ru": "Рыба на гриле"
+    },
+    "description": {
+      "en": "Whole fish from the morning boats, grilled with lime and salt.",
+      "ru": "Целая рыба утреннего улова, на гриле с лаймом и солью."
+    },
+    "price": 26,
+    "currency": "USD",
+    "category": "food",
+    "published": true,
+    "sortOrder": 4,
+    "optionGroups": [
+      {
+        "id": "size",
+        "name": {
+          "en": "Size",
+          "ru": "Размер"
+        },
+        "required": true,
+        "choices": [
+          {
+            "id": "regular",
+            "name": {
+              "en": "Regular",
+              "ru": "Обычная"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "large",
+            "name": {
+              "en": "Large",
+              "ru": "Большая"
+            },
+            "priceDelta": 8
+          }
+        ]
+      }
+    ],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099dcd04eb3c5612f6d9",
+    "name": {
+      "en": "Papaya juice",
+      "ru": "Сок папайи"
+    },
+    "description": {
+      "en": "Pressed ripe papaya, no added sugar.",
+      "ru": "Спелая папайя, без добавленного сахара."
+    },
+    "price": 6,
+    "currency": "USD",
+    "category": "drink",
+    "published": true,
+    "sortOrder": 5,
+    "optionGroups": [],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099ccd04eb3c5612f6d2",
+    "name": {
+      "en": "Vegetable kottu",
+      "ru": "Овощной котту"
+    },
+    "description": {
+      "en": "Chopped godamba roti with vegetables, egg, and curry gravy.",
+      "ru": "Рубленая роти годамба с овощами, яйцом и подливой карри."
+    },
+    "price": 12,
+    "currency": "USD",
+    "category": "food",
+    "published": true,
+    "sortOrder": 5,
+    "optionGroups": [
+      {
+        "id": "spice",
+        "name": {
+          "en": "Spice",
+          "ru": "Острота"
+        },
+        "required": true,
+        "choices": [
+          {
+            "id": "mild",
+            "name": {
+              "en": "Mild",
+              "ru": "Мягко"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "medium",
+            "name": {
+              "en": "Medium",
+              "ru": "Средне"
+            },
+            "priceDelta": 0
+          },
+          {
+            "id": "hot",
+            "name": {
+              "en": "Hot",
+              "ru": "Остро"
+            },
+            "priceDelta": 0
+          }
+        ]
+      }
+    ],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099ccd04eb3c5612f6d3",
+    "name": {
+      "en": "Rice and three curries",
+      "ru": "Рис и три карри"
+    },
+    "description": {
+      "en": "Red rice with dhal, a vegetable curry, and mallung.",
+      "ru": "Красный рис с далом, овощным карри и маллунгом."
+    },
+    "price": 14,
+    "currency": "USD",
+    "category": "food",
+    "published": true,
+    "sortOrder": 6,
+    "optionGroups": [],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099ccd04eb3c5612f6d4",
+    "name": {
+      "en": "Green mango salad",
+      "ru": "Салат из зелёного манго"
+    },
+    "description": {
+      "en": "Shredded mango, chilli, shallot, and lime.",
+      "ru": "Тёртая манго, чили, лук-шалот и лайм."
+    },
+    "price": 9,
+    "currency": "USD",
+    "category": "food",
+    "published": true,
+    "sortOrder": 7,
+    "optionGroups": [],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  },
+  {
+    "_id": "6b00099dcd04eb3c5612f6da",
+    "name": {
+      "en": "Chef's tasting plate",
+      "ru": "Дегустационное блюдо шефа"
+    },
+    "description": {
+      "en": "A short menu that changes with the boats. Not on the public menu yet.",
+      "ru": "Короткое меню, которое меняется с уловом. Пока не на сайте."
+    },
+    "price": 32,
+    "currency": "USD",
+    "category": "food",
+    "published": false,
+    "sortOrder": 20,
+    "optionGroups": [],
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": "2026-11-20T08:49:29.301Z",
+    "updatedAt": "2026-11-20T08:49:29.301Z"
+  }
+]

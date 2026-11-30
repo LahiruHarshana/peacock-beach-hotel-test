@@ -21,7 +21,8 @@
     "db:indexes": "tsx scripts/ensure-indexes.ts",
     "db:seed-admin": "tsx scripts/seed-admin.ts",
     "db:seed-demo": "tsx scripts/seed-demo-data.ts",
-    "db:seed-dining": "tsx scripts/seed-demo-data.ts --dining-only"
+    "db:seed-dining": "tsx scripts/seed-demo-data.ts --dining-only",
+    "db:seed-menu": "tsx scripts/seed-menu.ts"
   },
   "dependencies": {
     "@auth/mongodb-adapter": "^3.11.1",
