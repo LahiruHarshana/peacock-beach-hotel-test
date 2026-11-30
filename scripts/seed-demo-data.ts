@@ -9,6 +9,7 @@ import { ensureDatabaseIndexes } from "../src/lib/db/indexes";
 import { hashPassword } from "../src/lib/auth/password";
 import { assertNamedEnvironment } from "../src/lib/security/database-target";
 import { isAllowedImage } from "../src/lib/media/policy";
+import { resolveMenuImage } from "../src/lib/dining/resolve-menu-image";
 import {
   DEMO_DINING_CONFIG,
   DEMO_MEDIA,
@@ -127,6 +128,7 @@ async function seedDining(db: Db, now: Date) {
       category: item.category,
       published: "published" in item ? item.published : true,
       sortOrder: item.sortOrder,
+      image: resolveMenuImage("image" in item ? (item as { image?: string }).image : null, item.sortOrder),
       optionGroups: item.optionGroups,
       version: 1,
       seedSource: SEED_MARKER,

@@ -32,9 +32,9 @@ export const HOME_PHOTO_SLOTS: HomePhotoSlot[] = [
 ];
 
 export function homePhoto(slot: HomePhotoSlot) {
-  return HOME_PHOTOS[slot];
+  return encodeURI(HOME_PHOTOS[slot]);
 }
 
 export function allHomePhotoPaths() {
-  return HOME_PHOTO_SLOTS.map((slot) => HOME_PHOTOS[slot]);
+  return HOME_PHOTO_SLOTS.map((slot) => encodeURI(HOME_PHOTOS[slot]));
 }

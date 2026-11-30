@@ -57,6 +57,16 @@ export const menuItemSchema = z
     category: z.enum(["food", "drink"]),
     published: z.boolean().default(false),
     sortOrder: z.number().int().min(0).max(999).default(0),
+    image: z
+      .string()
+      .trim()
+      .min(1)
+      .max(500)
+      .refine((value) => value.startsWith("/") || value.startsWith("https://"), {
+        message: "Use a site path (/…) or HTTPS image URL.",
+      })
+      .nullable()
+      .optional(),
     optionGroups: z.array(menuGroupSchema).max(6).default([]),
   })
   .strict();
@@ -78,6 +88,21 @@ const contactSchema = z
   })
   .strict();
 
+export const orderSelectionSchema = z
+  .object({
+    groupId: z.string().trim().min(1).max(40),
+    choiceId: z.string().trim().min(1).max(40),
+  })
+  .strict();
+
+export const orderItemInputSchema = z
+  .object({
+    menuItemId: z.string().trim().min(1),
+    quantity: z.number().int().min(1).max(20),
+    selections: z.array(orderSelectionSchema).max(8).default([]),
+  })
+  .strict();
+
 export const createReservationSchema = contactSchema
   .extend({
     date: dateSchema,
@@ -86,6 +111,7 @@ export const createReservationSchema = contactSchema
     tableId: z.string().trim().min(1),
     notes: z.string().trim().max(500).optional(),
     locale: localeSchema,
+    items: z.array(orderItemInputSchema).max(30).optional(),
   })
   .strict();
 
@@ -105,30 +131,12 @@ export const reservationStatusSchema = z
   })
   .strict();
 
-const orderSelectionSchema = z
-  .object({
-    groupId: z.string().trim().min(1).max(40),
-    choiceId: z.string().trim().min(1).max(40),
-  })
-  .strict();
-
 export const createOrderSchema = contactSchema
   .extend({
     locale: localeSchema,
     notes: z.string().trim().max(500).optional(),
     reservationCode: codeSchema.optional(),
-    items: z
-      .array(
-        z
-          .object({
-            menuItemId: z.string().trim().min(1),
-            quantity: z.number().int().min(1).max(20),
-            selections: z.array(orderSelectionSchema).max(8).default([]),
-          })
-          .strict(),
-      )
-      .min(1)
-      .max(30),
+    items: z.array(orderItemInputSchema).min(1).max(30),
   })
   .strict();
 

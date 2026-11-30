@@ -4,15 +4,27 @@ import { useCallback, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCinematic } from "@/components/site/motion/use-cinematic";
 import { MOTION } from "@/components/site/motion/home/constants";
+import { useRestaurantCart } from "@/components/dining/restaurant-cart-context";
+import { unitPriceForLine } from "@/components/dining/restaurant-cart-types";
+import { openWhatsAppHandoff, type WhatsAppPayload } from "@/lib/whatsapp/open-handoff";
+import { WhatsAppSuccessActions } from "@/components/dining/whatsapp-success-actions";
 
 type Slot = { time: string; tables: Array<{ id: string; name: string; seats: number }> };
 
+type SuccessState = {
+  reservationCode: string;
+  order?: { code: string; total: number; currency: string };
+  whatsapp?: WhatsAppPayload;
+};
+
 const underlineField =
-  "mt-2 h-11 w-full rounded-none border-0 border-b border-line bg-transparent px-0 text-sm text-paper placeholder:text-mist/60 transition-colors focus:border-signal focus:outline-none";
+  "mt-2 h-11 min-h-[44px] w-full rounded-none border-0 border-b border-line bg-transparent px-0 text-sm text-paper placeholder:text-mist/60 transition-colors focus:border-signal focus:outline-none";
 
 export function ReserveForm() {
   const t = useTranslations("Dining");
   const locale = useLocale();
+  const lang = locale === "ru" ? "ru" : "en";
+  const { lines, subtotal, currency, clearCart } = useRestaurantCart();
   const root = useRef<HTMLDivElement>(null);
   const [date, setDate] = useState("");
   const [guests, setGuests] = useState(2);
@@ -23,8 +35,12 @@ export function ReserveForm() {
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [message, setMessage] = useState("");
-  const [code, setCode] = useState<string | null>(null);
+  const [success, setSuccess] = useState<SuccessState | null>(null);
+  const [includePreorder, setIncludePreorder] = useState(true);
   const [pending, setPending] = useState(false);
+
+  const hasCart = lines.length > 0;
+  const attachItems = hasCart && includePreorder;
 
   const animateCards = useCallback((gsap: typeof import("gsap").default) => {
     const container = root.current;
@@ -60,7 +76,7 @@ export function ReserveForm() {
     event.preventDefault();
     setPending(true);
     setMessage("");
-    setCode(null);
+    setSuccess(null);
     try {
       const response = await fetch(`/api/dining/availability?date=${date}&guests=${guests}`);
       const body = await response.json();
@@ -84,27 +100,43 @@ export function ReserveForm() {
     setPending(true);
     setMessage("");
     try {
+      const payload: Record<string, unknown> = {
+        date,
+        guests,
+        time: choice.time,
+        tableId: choice.tableId,
+        guestName,
+        email,
+        phone,
+        notes,
+        locale,
+      };
+      if (attachItems) {
+        payload.items = lines.map((line) => ({
+          menuItemId: line.menuItemId,
+          quantity: line.quantity,
+          selections: line.selections,
+        }));
+      }
+
       const response = await fetch("/api/dining/reservations", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          date,
-          guests,
-          time: choice.time,
-          tableId: choice.tableId,
-          guestName,
-          email,
-          phone,
-          notes,
-          locale,
-        }),
+        body: JSON.stringify(payload),
       });
       const body = await response.json();
       if (!body.ok) {
         setMessage(body.error?.message ?? t("error"));
         return;
       }
-      setCode(body.data.code);
+      if (attachItems) clearCart();
+      const whatsapp = body.data.whatsapp as WhatsAppPayload | undefined;
+      if (whatsapp?.url) openWhatsAppHandoff(whatsapp.url);
+      setSuccess({
+        reservationCode: body.data.code,
+        order: body.data.order,
+        whatsapp,
+      });
     } catch {
       setMessage(t("error"));
     } finally {
@@ -112,28 +144,44 @@ export function ReserveForm() {
     }
   }
 
-  if (code) {
+  if (success) {
     return (
-      <div className="mx-auto max-w-2xl rounded-[20px] border border-line bg-surface p-10 text-center shadow-[0_24px_72px_rgb(8_43_45_/_0.08)] md:p-14">
-        <p className="text-[0.56rem] uppercase tracking-[0.28em] text-signal">{t("confirmed")}</p>
-        <p className="mt-5 font-light tracking-[-0.04em] text-paper text-[clamp(2.6rem,5vw,4.2rem)]">{code}</p>
-        <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-mist">{t("saveCode")}</p>
+      <div className="mx-auto max-w-2xl rounded-[20px] border border-line bg-surface p-6 text-center shadow-[0_24px_72px_rgb(8_43_45_/_0.08)] sm:p-10 md:p-14">
+        <p className="text-[0.56rem] uppercase tracking-[0.28em] text-signal">
+          {success.order ? t("confirmedWithPreorder") : t("confirmed")}
+        </p>
+        <p className="mt-5 break-all font-light tracking-[-0.04em] text-paper text-[clamp(1.75rem,5vw,4.2rem)]">
+          {success.reservationCode}
+        </p>
+        <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-mist">
+          {success.order ? t("saveCodesLinked") : t("saveCode")}
+        </p>
+        {success.order ? (
+          <div className="mx-auto mt-8 max-w-sm rounded-2xl border border-line bg-canvas/40 px-5 py-4 text-left">
+            <p className="text-[0.56rem] uppercase tracking-[0.22em] text-mist">{t("linkedOrderCode")}</p>
+            <p className="mt-2 break-all text-2xl font-light tracking-[-0.03em] text-paper">{success.order.code}</p>
+            <p className="mt-2 text-sm text-mist">
+              {success.order.currency} {success.order.total.toFixed(2)} · {t("payLater")}
+            </p>
+          </div>
+        ) : null}
+        <WhatsAppSuccessActions whatsapp={success.whatsapp} />
       </div>
     );
   }
 
   return (
-    <div ref={root} className="grid gap-10 lg:grid-cols-2 lg:items-start">
+    <div ref={root} className="grid gap-8 sm:gap-10 lg:grid-cols-2 lg:items-start">
       <form
         data-reserve-card
         onSubmit={loadAvailability}
-        className="rounded-[20px] border border-line bg-surface p-6 shadow-[0_24px_72px_rgb(8_43_45_/_0.08)] md:p-8"
+        className="rounded-[20px] border border-line bg-surface p-5 shadow-[0_24px_72px_rgb(8_43_45_/_0.08)] sm:p-6 md:p-8"
       >
         <p className="text-[0.54rem] uppercase tracking-[0.26em] text-signal">01 · {t("findTables")}</p>
         <h2 className="mt-2 text-2xl font-light tracking-[-0.03em] text-paper">{t("reserveTitle")}</h2>
 
-        <div className="mt-6 space-y-5">
-          <label className="block text-[0.56rem] uppercase tracking-[0.22em] text-mist">
+        <div className="mt-6 flex flex-col gap-5">
+          <label className="block w-full text-[0.56rem] uppercase tracking-[0.22em] text-mist">
             {t("date")}
             <input
               className={underlineField}
@@ -143,7 +191,7 @@ export function ReserveForm() {
               onChange={(event) => setDate(event.target.value)}
             />
           </label>
-          <label className="block text-[0.56rem] uppercase tracking-[0.22em] text-mist">
+          <label className="block w-full text-[0.56rem] uppercase tracking-[0.22em] text-mist">
             {t("guests")}
             <input
               className={underlineField}
@@ -158,7 +206,7 @@ export function ReserveForm() {
         </div>
 
         <button
-          className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-paper px-8 text-[0.58rem] uppercase tracking-[0.22em] text-canvas transition-colors hover:bg-paper/90 disabled:opacity-45"
+          className="mt-8 inline-flex h-11 min-h-[44px] w-full items-center justify-center rounded-full bg-paper px-8 text-[0.58rem] uppercase tracking-[0.22em] text-canvas transition-colors hover:bg-paper/90 disabled:opacity-45 sm:w-auto"
           disabled={pending}
           type="submit"
         >
@@ -169,7 +217,7 @@ export function ReserveForm() {
       <form
         data-reserve-card
         onSubmit={reserve}
-        className="rounded-[20px] border border-line bg-surface p-6 shadow-[0_24px_72px_rgb(8_43_45_/_0.08)] md:p-8"
+        className="rounded-[20px] border border-line bg-surface p-5 shadow-[0_24px_72px_rgb(8_43_45_/_0.08)] sm:p-6 md:p-8"
       >
         <p className="text-[0.54rem] uppercase tracking-[0.26em] text-signal">02 · {t("reservation")}</p>
 
@@ -188,7 +236,7 @@ export function ReserveForm() {
                         <button
                           key={table.id}
                           type="button"
-                          className={`rounded-full border px-4 py-2 text-xs tracking-wide transition-colors ${
+                          className={`min-h-[44px] rounded-full border px-4 py-2.5 text-xs tracking-wide transition-colors ${
                             selected
                               ? "border-paper bg-paper text-canvas"
                               : "border-line bg-canvas/60 text-paper hover:border-paper/40"
@@ -206,7 +254,51 @@ export function ReserveForm() {
           </div>
         ) : null}
 
-        <div className="mt-5 space-y-4">
+        {hasCart ? (
+          <div className="mt-5 rounded-2xl border border-line bg-canvas/35 p-4" aria-labelledby="preorder-heading">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <p id="preorder-heading" className="text-[0.56rem] uppercase tracking-[0.22em] text-signal">
+                  {t("preorderSummary")}
+                </p>
+                <ul className="mt-3 space-y-2 text-sm text-paper">
+                  {lines.map((line) => {
+                    const unit = unitPriceForLine(line.item, line.selections);
+                    return (
+                      <li key={line.key} className="flex justify-between gap-3">
+                        <span className="truncate">
+                          {line.quantity} × {line.item.name[lang]}
+                        </span>
+                        <span className="shrink-0 tabular-nums text-mist">
+                          {line.item.currency} {(unit * line.quantity).toFixed(2)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-3 text-sm tabular-nums text-paper">
+                  {t("subtotal")}: {currency} {subtotal.toFixed(2)}
+                </p>
+              </div>
+            </div>
+            <label className="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3 border-t border-line pt-4">
+              <input
+                type="checkbox"
+                className="h-5 w-5 shrink-0 accent-paper"
+                checked={includePreorder}
+                onChange={(event) => setIncludePreorder(event.target.checked)}
+              />
+              <span className="text-left text-sm leading-snug text-paper">{t("includePreorderWithTable")}</span>
+            </label>
+            {!includePreorder ? (
+              <p className="mt-2 text-xs leading-5 text-mist">{t("reservationTableOnly")}</p>
+            ) : (
+              <p className="mt-2 text-xs leading-5 text-mist">{t("reservationWithTable")}</p>
+            )}
+          </div>
+        ) : null}
+
+        <div className="mt-5 flex flex-col gap-4">
           <input
             className={underlineField}
             placeholder={t("name")}
@@ -238,11 +330,11 @@ export function ReserveForm() {
         </div>
 
         <button
-          className="mt-7 inline-flex h-12 w-full items-center justify-center rounded-full bg-paper text-[0.58rem] uppercase tracking-[0.22em] text-canvas transition-colors hover:bg-paper/90 disabled:opacity-45"
+          className="mt-7 inline-flex h-11 min-h-[44px] w-full items-center justify-center rounded-full bg-paper text-[0.58rem] uppercase tracking-[0.22em] text-canvas transition-colors hover:bg-paper/90 disabled:opacity-45"
           disabled={pending || !choice}
           type="submit"
         >
-          {t("reserve")}
+          {attachItems ? t("reserveWithPreorder") : t("reserve")}
         </button>
 
         {message ? (

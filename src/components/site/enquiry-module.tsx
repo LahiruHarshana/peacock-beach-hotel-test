@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { openWhatsAppHandoff } from "@/lib/whatsapp/open-handoff";
+import { EnquiryHandoffActions } from "@/components/site/enquiry-whatsapp-actions";
 
 type Props = {
   locale: "en" | "ru";
@@ -17,6 +19,7 @@ type Props = {
 export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, variant = "page" }: Props) {
   const t = useTranslations("Enquiry");
   const common = useTranslations("Common");
+  const [guestName, setGuestName] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(2);
@@ -24,6 +27,8 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
+  const [configured, setConfigured] = useState<boolean | undefined>(undefined);
+  const [enquiryCode, setEnquiryCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const hero = variant === "hero";
@@ -38,6 +43,7 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          guestName,
           checkIn,
           checkOut,
           guests,
@@ -51,10 +57,17 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
         setError(json.error?.message ?? "Unable to prepare enquiry.");
         setUrl(null);
         setMessage(null);
+        setEnquiryCode(null);
+        setConfigured(undefined);
         return;
       }
+      setEnquiryCode(json.data.code ?? null);
       setUrl(json.data.url);
       setMessage(json.data.message);
+      setConfigured(json.data.configured);
+      if (channel === "whatsapp" && json.data.url) {
+        openWhatsAppHandoff(json.data.url);
+      }
     } catch {
       setError("Unable to prepare enquiry. Please try again.");
     } finally {
@@ -102,6 +115,18 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
         className={cn(hero ? "grid gap-4 px-4 py-4 sm:px-6 md:grid-cols-12 md:items-end" : "grid grid-cols-2 gap-4 px-5 py-6 sm:gap-6 sm:px-10 sm:py-9")}
         onSubmit={onSubmit}
       >
+        <div className={hero ? "md:col-span-12" : "col-span-2 group"}>
+          <Label htmlFor={hero ? "hero-guestName" : "guestName"} className={cn("mb-2.5 block text-[0.65rem] uppercase tracking-[0.14rem]", hero ? "text-mocha/75" : "text-mist")}>
+            {t("guestName")}
+          </Label>
+          <Input
+            id={hero ? "hero-guestName" : "guestName"}
+            required
+            value={guestName}
+            onChange={(e) => setGuestName(e.target.value)}
+            className={fieldClass}
+          />
+        </div>
         <div className={hero ? "md:col-span-2" : "group"}>
           <Label htmlFor={hero ? "hero-checkIn" : "checkIn"} className={cn("mb-2.5 block text-[0.65rem] uppercase tracking-[0.14rem]", hero ? "text-mocha/75" : "text-mist")}>
             {t("checkIn")}
@@ -200,35 +225,18 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
             {error}
           </p>
         ) : null}
-        {!url && message ? (
-          <p className="mt-3 border border-line bg-canvas px-4 py-3 text-sm text-mist" role="status">
-            {t("contactNotConfigured")}
+        {enquiryCode ? (
+          <p className="mt-3 text-sm text-paper" role="status">
+            {t("enquiryReference")}: <span className="break-all font-light">{enquiryCode}</span>
           </p>
         ) : null}
-        {message ? (
-          <div className="mt-3 border border-line bg-canvas p-4">
-            <div className="flex flex-wrap gap-3">
-              {url ? (
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center bg-paper px-6 text-xs font-medium uppercase tracking-wider text-canvas"
-                >
-                  {t("continue")}
-                </a>
-              ) : null}
-              <button
-                type="button"
-                onClick={copyMessage}
-                className="inline-flex min-h-11 items-center border border-line px-6 text-xs font-medium uppercase tracking-wider text-paper"
-              >
-                {copied ? t("copied") : t("copyMessage")}
-              </button>
-            </div>
-            <p className="mt-4 text-sm leading-6 text-mist">{message}</p>
-          </div>
-        ) : null}
+        <EnquiryHandoffActions
+          url={url}
+          configured={configured}
+          message={message}
+          onCopy={copyMessage}
+          copied={copied}
+        />
       </div>
     </section>
   );

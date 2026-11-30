@@ -10,6 +10,8 @@ cp .env.example .env.local   # then fill secrets locally
 pnpm verify-env
 pnpm db:indexes
 pnpm db:seed-admin           # prints one-time owner password
+pnpm db:seed-bootstrap       # site settings (WhatsApp, copy) + demo rooms if empty
+pnpm db:seed-dining          # restaurant tables, menu, sample bookings
 pnpm dev
 ```
 

@@ -11,5 +11,5 @@ export const FOOD_PHOTOS = {
 export type FoodPhotoSlot = keyof typeof FOOD_PHOTOS;
 
 export function foodPhoto(slot: FoodPhotoSlot) {
-  return FOOD_PHOTOS[slot];
+  return encodeURI(FOOD_PHOTOS[slot]);
 }

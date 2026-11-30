@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" --max-warnings 0",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" --max-warnings 0 --no-error-on-unmatched-pattern",
     "db:revoke-staff": "tsx scripts/revoke-staff.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

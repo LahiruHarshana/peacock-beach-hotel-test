@@ -14,5 +14,5 @@ export const SITE_IMAGES = {
 export type SiteImageSlot = keyof typeof SITE_IMAGES;
 
 export function siteImage(slot: SiteImageSlot) {
-  return SITE_IMAGES[slot];
+  return encodeURI(SITE_IMAGES[slot]);
 }

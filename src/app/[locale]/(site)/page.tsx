@@ -25,15 +25,6 @@ import { fallbackSiteSettings, getSiteSettings } from "@/server/repositories/sit
 
 import type { LocalePageProps } from "@/types/page-props";
 
-function settingsImage(publicId: string | null, fallback: string, width: number) {
-  if (!publicId) return fallback;
-  try {
-    return cloudinaryImageUrl(publicId, width);
-  } catch {
-    return fallback;
-  }
-}
-
 export async function generateMetadata({ params }: LocalePageProps) {
   const { locale } = await params;
   const settings = await getSiteSettings().catch(() => fallbackSiteSettings);
@@ -82,7 +73,7 @@ export default async function HomePage({ params }: LocalePageProps) {
       index: "01",
       label: nav("rooms"),
       title: t("roomsTitle"),
-      image: homePhoto("oceanSuiteBedroom"),
+      image: siteImage("oceanBedroom"),
       alt: t("roomsTitle"),
       href: `/${locale}/rooms`,
       cta: common("viewAllRooms"),
@@ -137,8 +128,8 @@ export default async function HomePage({ params }: LocalePageProps) {
 
   const address = publicText(settings.address[lang], contact("addressPending"));
   const homeHeroTheme = resolveHomeHeroTheme(settings.homeHeroTheme);
-  const storyPlate = settingsImage(settings.storyImagePublicId, siteImage("beachPavilion"), 1600);
-  const closerPlate = settingsImage(settings.closerImagePublicId, siteImage("loungeCoffee"), 1400);
+  const storyPlate = siteImage("beachPavilion");
+  const closerPlate = siteImage("loungeCoffee");
 
   return (
     <>
@@ -165,7 +156,7 @@ export default async function HomePage({ params }: LocalePageProps) {
         <HomeStatementPin
           plateUrl={storyPlate}
           secondaryUrl={girlPhoto("balconyCurtain")}
-          detailUrl={homePhoto("balconyTub")}
+          detailUrl={siteImage("oceanTubBalcony")}
           plateAlt={settings.brandName[lang]}
           lineOne={`${t("sceneCoastLead")} ${t("sceneCoastEmphasis")}.`}
           lineTwo={`${t("sceneStayLead")} ${t("sceneStayEmphasis")}.`}

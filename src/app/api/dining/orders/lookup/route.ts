@@ -24,6 +24,7 @@ export async function POST(req: Request) {
         items: doc.items,
         payAtRestaurant: true,
         canCancel: doc.status === "RECEIVED",
+        reservationCode: doc.reservationCode ?? undefined,
       },
       requestId,
     );

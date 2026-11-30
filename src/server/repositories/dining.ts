@@ -46,6 +46,8 @@ export type ReservationDoc = {
   status: ReservationStatus;
   notes: string;
   locale: "en" | "ru";
+  orderCode?: string;
+  orderId?: string;
   version: number;
   createdAt: Date;
   updatedAt: Date;
@@ -63,6 +65,7 @@ export type MenuItemDoc = {
   category: "food" | "drink";
   published: boolean;
   sortOrder: number;
+  image?: string | null;
   optionGroups: MenuGroup[];
   version: number;
   createdAt: Date;
@@ -89,6 +92,7 @@ export type OrderDoc = {
   notes: string;
   locale: "en" | "ru";
   reservationCode?: string;
+  reservationId?: string;
   items: OrderLine[];
   total: number;
   currency: string;
@@ -218,6 +222,17 @@ export async function availabilityFor(date: string, guests: number) {
   };
 }
 
+export type OrderItemInput = {
+  menuItemId: string;
+  quantity: number;
+  selections: Array<{ groupId: string; choiceId: string }>;
+};
+
+export type CreateReservationResult = {
+  reservation: ReservationDoc;
+  order?: OrderDoc;
+};
+
 export async function createReservation(input: {
   guestName: string;
   email: string;
@@ -228,7 +243,8 @@ export async function createReservation(input: {
   tableId: string;
   notes?: string;
   locale: "en" | "ru";
-}) {
+  items?: OrderItemInput[];
+}): Promise<CreateReservationResult> {
   const config = await getDiningConfig();
   const start = minutesOf(input.time);
   const slots = buildSlots(config);
@@ -276,7 +292,27 @@ export async function createReservation(input: {
     await collection.deleteOne({ _id: doc._id });
     throw new DomainError("CONFLICT", "That table was just reserved. Choose another time.", 409);
   }
-  return doc;
+
+  if (input.items && input.items.length > 0) {
+    try {
+      const order = await createOrder({
+        guestName: input.guestName,
+        email: input.email,
+        phone: input.phone,
+        notes: input.notes,
+        locale: input.locale,
+        reservationCode: doc.code,
+        items: input.items,
+      });
+      const refreshed = await collection.findOne({ _id: doc._id });
+      return { reservation: refreshed ?? doc, order };
+    } catch (error) {
+      await setReservationStatus(String(doc._id), "CANCELLED", doc.version);
+      throw error;
+    }
+  }
+
+  return { reservation: doc };
 }
 
 export async function listReservations(page = 1) {
@@ -371,6 +407,29 @@ export async function createOrder(input: {
   const menu = await listMenu(true);
   const lines: OrderLine[] = [];
   let currency = "USD";
+  if (input.items.length === 0) {
+    throw new DomainError("VALIDATION_ERROR", "Add at least one menu item.", 422);
+  }
+
+  const db = await getDb();
+  let linkedReservation: ReservationDoc | null = null;
+  if (input.reservationCode) {
+    const code = input.reservationCode.trim().toUpperCase();
+    linkedReservation = await db.collection<ReservationDoc>(COLLECTIONS.tableReservations).findOne({ code });
+    if (!linkedReservation) {
+      throw new DomainError("NOT_FOUND", "Reservation not found.", 404);
+    }
+    if (linkedReservation.status === "CANCELLED") {
+      throw new DomainError("CONFLICT", "That reservation is no longer active.", 409);
+    }
+    if (linkedReservation.orderId) {
+      throw new DomainError("CONFLICT", "This reservation already has a food order.", 409);
+    }
+    if (!contactMatches(linkedReservation, input.email, input.phone)) {
+      throw new DomainError("FORBIDDEN", "Order contact must match the reservation.", 403);
+    }
+  }
+
   for (const item of input.items) {
     const dish = menu.find((entry) => String(entry._id) === item.menuItemId);
     if (!dish) throw new DomainError("NOT_FOUND", "A menu item is no longer available.", 404);
@@ -406,7 +465,8 @@ export async function createOrder(input: {
     phone: normalizePhone(input.phone),
     notes: input.notes?.trim() ?? "",
     locale: input.locale,
-    reservationCode: input.reservationCode,
+    reservationCode: input.reservationCode?.trim().toUpperCase(),
+    reservationId: linkedReservation ? String(linkedReservation._id) : undefined,
     items: lines,
     total: lines.reduce((sum, line) => sum + line.lineTotal, 0),
     currency,
@@ -415,8 +475,27 @@ export async function createOrder(input: {
     createdAt: now,
     updatedAt: now,
   };
-  const db = await getDb();
   await db.collection<OrderDoc>(COLLECTIONS.diningOrders).insertOne(doc);
+
+  if (linkedReservation) {
+    const linked = await db.collection<ReservationDoc>(COLLECTIONS.tableReservations).findOneAndUpdate(
+      {
+        _id: linkedReservation._id,
+        version: linkedReservation.version,
+        orderId: { $exists: false },
+      },
+      {
+        $set: { orderCode: doc.code, orderId: String(doc._id), updatedAt: now },
+        $inc: { version: 1 },
+      },
+      { returnDocument: "after" },
+    );
+    if (!linked) {
+      await db.collection<OrderDoc>(COLLECTIONS.diningOrders).deleteOne({ _id: doc._id });
+      throw new DomainError("CONFLICT", "Could not link the order to this reservation.", 409);
+    }
+  }
+
   return doc;
 }
 

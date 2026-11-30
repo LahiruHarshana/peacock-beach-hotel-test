@@ -7,30 +7,46 @@ export type EnquirySettings = {
 
 export function enquiryMessage(input: {
   locale: Locale;
+  guestName?: string;
+  code?: string;
   roomTitle?: string;
   checkIn: string;
   checkOut: string;
   guests: number;
+  priceDisplay?: string;
 }) {
   if (input.locale === "ru") {
-    return `Здравствуйте! Меня интересует проживание в Peacock Beach Hotel${
-      input.roomTitle ? ` (${input.roomTitle})` : ""
-    }. Заезд: ${input.checkIn}, выезд: ${input.checkOut}, гостей: ${input.guests}. Пожалуйста, подтвердите доступность и цену.`;
+    let text = "Здравствуйте! Запрос на проживание в Peacock Beach Hotel.";
+    if (input.guestName) text += `\nИмя: ${input.guestName}`;
+    if (input.code) text += `\nНомер запроса: ${input.code}`;
+    if (input.roomTitle) text += `\nНомер: ${input.roomTitle}`;
+    text += `\nЗаезд: ${input.checkIn}, выезд: ${input.checkOut}, гостей: ${input.guests}.`;
+    if (input.priceDisplay) text += `\nОриентировочная цена: ${input.priceDisplay}.`;
+    text += " Пожалуйста, подтвердите доступность и цену.";
+    return text;
   }
-  return `Hello! I would like to enquire about a stay at Peacock Beach Hotel${
-    input.roomTitle ? ` (${input.roomTitle})` : ""
-  }. Check-in: ${input.checkIn}, check-out: ${input.checkOut}, guests: ${input.guests}. Please confirm availability and rates.`;
+  let text = "Hello! Room enquiry at Peacock Beach Hotel.";
+  if (input.guestName) text += `\nName: ${input.guestName}`;
+  if (input.code) text += `\nReference: ${input.code}`;
+  if (input.roomTitle) text += `\nRoom: ${input.roomTitle}`;
+  text += `\nCheck-in: ${input.checkIn}, check-out: ${input.checkOut}, guests: ${input.guests}.`;
+  if (input.priceDisplay) text += `\nIndicative rate: ${input.priceDisplay}.`;
+  text += " Please confirm availability and rates.";
+  return text;
 }
 
 export function composeEnquiry(
   settings: EnquirySettings,
   input: {
     locale: Locale;
+    guestName?: string;
+    code?: string;
     checkIn: string;
     checkOut: string;
     guests: number;
     channel: "whatsapp" | "telegram";
     roomTitle?: string;
+    priceDisplay?: string;
   },
 ) {
   const message = enquiryMessage(input);

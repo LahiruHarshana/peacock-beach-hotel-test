@@ -19,6 +19,8 @@ type Found = {
   tableName?: string;
   total?: number;
   currency?: string;
+  orderCode?: string;
+  reservationCode?: string;
   items?: Array<{ name: { en: string; ru: string }; quantity: number; lineTotal: number }>;
 };
 
@@ -176,12 +178,19 @@ export function ManageBooking() {
           data-manage-card
           className="rounded-[20px] border border-line bg-surface p-6 shadow-[0_24px_72px_rgb(8_43_45_/_0.08)] md:p-8"
         >
-          <p className="text-[0.54rem] uppercase tracking-[0.26em] text-signal">{found.code}</p>
+          <p className="break-all text-[0.54rem] uppercase tracking-[0.26em] text-signal">{found.code}</p>
           <h2 className="mt-3 text-3xl font-light tracking-[-0.03em] text-paper">{found.status}</h2>
           {found.kind === "reservation" ? (
-            <p className="mt-5 text-sm leading-7 text-mist">
-              {found.date} · {found.time} · {found.guests} · {found.tableName}
-            </p>
+            <>
+              <p className="mt-5 text-sm leading-7 text-mist">
+                {found.date} · {found.time} · {found.guests} · {found.tableName}
+              </p>
+              {found.orderCode ? (
+                <p className="mt-4 text-sm text-paper">
+                  {t("linkedOrderCode")}: <span className="break-all font-light">{found.orderCode}</span>
+                </p>
+              ) : null}
+            </>
           ) : (
             <ul className="mt-5 space-y-2.5 text-sm text-paper">
               {found.items?.map((item, index) => (
@@ -196,6 +205,13 @@ export function ManageBooking() {
               </li>
             </ul>
           )}
+          {found.kind === "order" ? (
+            <p className="mt-4 text-sm text-mist">
+              {found.reservationCode
+                ? t("orderWithReservationNote", { code: found.reservationCode })
+                : t("orderStandaloneNote")}
+            </p>
+          ) : null}
           {found.canCancel ? (
             <button
               className="mt-7 inline-flex h-11 items-center justify-center rounded-full border border-paper/25 px-6 text-[0.58rem] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-paper hover:text-canvas disabled:opacity-45"

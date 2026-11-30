@@ -91,6 +91,7 @@ export const moderateReviewSchema = z
 
 export const enquirySchema = z
   .object({
+    guestName: z.string().trim().min(2).max(80),
     checkIn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     checkOut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     guests: z.number().int().min(1).max(20),

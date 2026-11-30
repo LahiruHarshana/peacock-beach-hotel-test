@@ -25,6 +25,7 @@ export async function POST(req: Request) {
         tableName: doc.tableName,
         guestName: doc.guestName,
         canCancel: doc.status === "CONFIRMED",
+        orderCode: doc.orderCode ?? undefined,
       },
       requestId,
     );

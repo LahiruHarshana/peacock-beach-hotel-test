@@ -178,7 +178,9 @@ export function SettingsForm({ initial, library }: { initial: Initial; library: 
       {Object.keys(errors).length > 0 ? (
         <ul className="text-sm text-error" role="alert">
           {Object.entries(errors).flatMap(([key, messages]) =>
-            messages.map((message) => <li key={`${key}-${message}`}>{message}</li>),
+            messages.map((message, index) => (
+              <li key={`${key}-${index}`}>{message}</li>
+            )),
           )}
         </ul>
       ) : null}

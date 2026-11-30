@@ -10,7 +10,8 @@ import { RestaurantGallery } from "@/components/site/restaurant/restaurant-galle
 import { RestaurantHero } from "@/components/site/restaurant/restaurant-hero";
 import { RestaurantIntro } from "@/components/site/restaurant/restaurant-intro";
 import { RestaurantMaterialsScene } from "@/components/site/restaurant/restaurant-materials";
-import { RestaurantMenuChapter } from "@/components/site/restaurant/restaurant-menu-chapter";
+import { RestaurantMenuSection } from "@/components/site/restaurant/restaurant-menu-section";
+import { RestaurantReserveSection } from "@/components/site/restaurant/restaurant-reserve-section";
 import { RestaurantPageShell } from "@/components/site/restaurant/restaurant-page-shell";
 import { foodPhoto } from "@/lib/content/food-photos";
 import { girlPhoto } from "@/lib/content/girl-photos";
@@ -47,14 +48,9 @@ export default async function RestaurantPage({ params }: LocalePageProps) {
   const sceneBeach = "05";
   const sceneDayDusk = "06";
   const sceneMenu = "07";
-  const sceneGallery = "08";
-  const sceneClosing = "09";
-
-  const menuLinks = [
-    { index: "01", label: dining("menuTitle"), href: `${base}/menu`, lede: dining("menuLede") },
-    { index: "02", label: dining("reserveTitle"), href: `${base}/reserve`, lede: dining("reserveLede") },
-    { index: "03", label: dining("manageTitle"), href: `${base}/manage`, lede: dining("manageLede") },
-  ];
+  const sceneReserve = "08";
+  const sceneGallery = "09";
+  const sceneClosing = "10";
 
   const galleryImages = [
     { src: foodPhoto("kitchenFlame"), alt: t("title"), wide: true },
@@ -80,7 +76,7 @@ export default async function RestaurantPage({ params }: LocalePageProps) {
         line2={t("filmHeroLine2")}
         support={t("filmHeroSupport")}
         scrollLabel={t("scrollLabel")}
-        menuHref={`${base}/menu`}
+        menuHref={`${base}#menu`}
         menuCta={dining("menuTitle")}
         image={homePhoto("lounge")}
         alt={t("title")}
@@ -111,7 +107,7 @@ export default async function RestaurantPage({ params }: LocalePageProps) {
           scene={sceneFlavours}
           title={t("filmFlavoursTitle")}
           body={t("filmFlavoursBody")}
-          menuHref={`${base}/menu`}
+          menuHref={`${base}#menu`}
           menuCta={dining("menuTitle")}
           image={foodPhoto("searedCatch")}
           alt={t("title")}
@@ -135,19 +131,14 @@ export default async function RestaurantPage({ params }: LocalePageProps) {
           altDay={t("title")}
           altDusk={t("title")}
         />
-        <RestaurantMenuChapter
-          scene={sceneMenu}
-          title={t("filmMenuTitle")}
-          body={`${t("filmMenuBody")} ${t("noReservations")}`}
-          links={menuLinks}
-          navRestaurant={nav("restaurant")}
-        />
+        <RestaurantMenuSection scene={sceneMenu} />
+        <RestaurantReserveSection scene={sceneReserve} />
         <RestaurantGallery scene={sceneGallery} title={t("filmGalleryTitle")} images={galleryImages} />
         <RestaurantClosingScene
           scene={sceneClosing}
           title={t("filmClosingTitle")}
           body={t("filmClosingBody")}
-          menuHref={`${base}/menu`}
+          menuHref={`${base}#menu`}
           reserveHref={`${base}/reserve`}
           menuCta={dining("menuTitle")}
           reserveCta={dining("reserveCta")}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SwaggerUiPanel } from "@/app/api-docs/swagger-ui";
 
 export const metadata: Metadata = {
@@ -15,9 +16,9 @@ export default function ApiDocsPage() {
       <h1 className="mt-1 text-2xl font-medium tracking-[-0.04em] text-mocha">API reference (OpenAPI 3)</h1>
       <p className="mt-2 text-sm text-mocha/75">
         Interactive Swagger UI. Machine-readable spec:{" "}
-        <a className="underline underline-offset-4" href="/api/openapi">
+        <Link className="underline underline-offset-4" href="/api/openapi">
           /api/openapi
-        </a>
+        </Link>
       </p>
     </div>
     <div className="swagger-shell px-2 pb-12 pt-2">

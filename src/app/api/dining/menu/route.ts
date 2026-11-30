@@ -1,4 +1,5 @@
 import { getRequestId, jsonSuccess, mapThrownError } from "@/lib/errors/api";
+import { resolveMenuImage } from "@/lib/dining/resolve-menu-image";
 import { listMenu } from "@/server/repositories/dining";
 
 export async function GET() {
@@ -13,6 +14,8 @@ export async function GET() {
         price: item.price,
         currency: item.currency,
         category: item.category,
+        sortOrder: item.sortOrder,
+        image: resolveMenuImage(item.image, item.sortOrder),
         optionGroups: item.optionGroups,
       })),
       requestId,

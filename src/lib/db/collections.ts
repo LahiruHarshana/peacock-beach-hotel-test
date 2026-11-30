@@ -12,4 +12,5 @@ export const COLLECTIONS = {
   tableReservations: "table_reservations",
   menuItems: "menu_items",
   diningOrders: "dining_orders",
+  roomEnquiries: "room_enquiries",
 } as const;
