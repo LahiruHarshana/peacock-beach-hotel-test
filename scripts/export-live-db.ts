@@ -3,8 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "dotenv";
 import { readFileSync } from "node:fs";
-import { EJSON } from "bson";
-import { MongoClient } from "mongodb";
+import { BSON, MongoClient } from "mongodb";
 import { DATABASE_NAMES } from "../src/lib/security/database-target";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -42,7 +41,7 @@ async function main() {
     for (const name of names) {
       const docs = await db.collection(name).find({}).toArray();
       counts[name] = docs.length;
-      writeFileSync(resolve(outDir, `${name}.json`), `${EJSON.stringify(docs, undefined, 2)}\n`);
+      writeFileSync(resolve(outDir, `${name}.json`), `${BSON.EJSON.stringify(docs, undefined, 2)}\n`);
     }
     writeFileSync(
       resolve(outDir, "manifest.json"),

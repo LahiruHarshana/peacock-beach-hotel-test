@@ -1,8 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { EJSON } from "bson";
-import { MongoClient } from "mongodb";
+import { BSON, MongoClient } from "mongodb";
 import { DATABASE_NAMES } from "../src/lib/security/database-target";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -42,7 +41,7 @@ async function main() {
     const counts: string[] = [];
     for (const file of files) {
       const name = file.replace(/\.json$/, "");
-      const docs = EJSON.parse(readFileSync(resolve(seedDir, file), "utf8")) as Record<string, unknown>[];
+      const docs = BSON.EJSON.parse(readFileSync(resolve(seedDir, file), "utf8")) as Record<string, unknown>[];
       if (!Array.isArray(docs)) throw new Error(`${file} is not a document list.`);
       const collection = db.collection(name);
       await collection.deleteMany({});
