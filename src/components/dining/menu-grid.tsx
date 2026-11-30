@@ -12,17 +12,24 @@ import type { CartSelection, PublicMenuItem } from "@/components/dining/restaura
 const selectField =
   "mt-1.5 h-10 w-full appearance-none rounded-lg border border-line/80 bg-canvas px-2.5 text-xs text-paper shadow-[inset_0_1px_0_rgb(255_255_255_/_0.04)] transition-[border-color,box-shadow] focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20 sm:mt-2.5 sm:h-11 sm:rounded-xl sm:px-3.5 sm:text-sm";
 
-export function MenuGrid({ compact = false }: { compact?: boolean }) {
+export function MenuGrid({
+  compact = false,
+  initialItems,
+}: {
+  compact?: boolean;
+  initialItems?: PublicMenuItem[];
+}) {
   const t = useTranslations("Dining");
   const locale = useLocale() === "ru" ? "ru" : "en";
   const { addItem } = useRestaurantCart();
   const root = useRef<HTMLDivElement>(null);
-  const [items, setItems] = useState<PublicMenuItem[]>([]);
+  const [items, setItems] = useState<PublicMenuItem[]>(initialItems ?? []);
   const [activeCategory, setActiveCategory] = useState<"all" | "food" | "drink">("all");
-  const [empty, setEmpty] = useState(false);
+  const [empty, setEmpty] = useState(initialItems ? initialItems.length === 0 : false);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
 
   useEffect(() => {
+    if (initialItems) return;
     void fetch("/api/dining/menu")
       .then(async (response) => {
         const body = await response.json();
@@ -34,7 +41,7 @@ export function MenuGrid({ compact = false }: { compact?: boolean }) {
         }
       })
       .catch(() => setEmpty(true));
-  }, []);
+  }, [initialItems]);
 
   const visibleItems = useMemo(() => {
     if (activeCategory === "all") return items;
