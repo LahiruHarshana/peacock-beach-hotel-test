@@ -8,15 +8,12 @@ declare global {
 
 function getClientPromise(): Promise<MongoClient> {
   const { MONGODB_URI } = getEnv();
-  if (process.env.NODE_ENV === "development") {
-    if (!global._mongoClientPromise) {
-      global._mongoClientPromise = new MongoClient(MONGODB_URI, {
-        serverSelectionTimeoutMS: 5000,
-      }).connect();
-    }
-    return global._mongoClientPromise;
+  if (!global._mongoClientPromise) {
+    global._mongoClientPromise = new MongoClient(MONGODB_URI, {
+      serverSelectionTimeoutMS: 10000,
+    }).connect();
   }
-  return new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 5000 }).connect();
+  return global._mongoClientPromise;
 }
 
 export async function getDb(): Promise<Db> {
