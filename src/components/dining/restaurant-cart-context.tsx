@@ -102,7 +102,6 @@ export function RestaurantCartProvider({ children }: { children: ReactNode }) {
         },
       ];
     });
-    setDrawerOpen(true);
   }, []);
 
   const updateQuantity = useCallback((key: string, delta: number) => {
