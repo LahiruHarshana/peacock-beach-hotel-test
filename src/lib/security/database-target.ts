@@ -54,7 +54,15 @@ export function assertProductionConfiguration(input: {
   dbName: string;
   authSecret: string;
 }): void {
-  assertNamedEnvironment("production", input.uri, input.dbName);
+  // The public Netlify site is configured with the development database.
+  // A real production database still has to be peacock_beach_prod.
+  const netlifyDevelopmentDatabase =
+    process.env.NETLIFY === "true" && input.dbName === DATABASE_NAMES.development;
+  if (netlifyDevelopmentDatabase) {
+    assertDatabaseAlignment(input.uri, input.dbName);
+  } else {
+    assertNamedEnvironment("production", input.uri, input.dbName);
+  }
   if (!input.appUrl.startsWith("https://")) {
     throw new Error("Production APP_URL must use https.");
   }
