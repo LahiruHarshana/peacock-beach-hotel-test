@@ -1,5 +1,5 @@
 import "server-only";
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { MongoDBAdapter } from "@auth/mongodb-adapter";
 import { z } from "zod";
@@ -9,6 +9,14 @@ import { verifyPassword } from "@/lib/auth/password";
 import { ROLES, type UserRole } from "@/lib/auth/roles";
 import { getEnv } from "@/lib/env";
 import { consumeRateLimit } from "@/server/services/rate-limit";
+
+class TooManySignIns extends CredentialsSignin {
+  code = "rate_limited";
+}
+
+class SignInUnavailable extends CredentialsSignin {
+  code = "unavailable";
+}
 
 const credentialsSchema = z.object({
   email: z.string().email().transform((v) => v.trim().toLowerCase()),
@@ -38,34 +46,42 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
 
         try {
-          await consumeRateLimit(`login:${parsed.data.email}`, 8, 15 * 60_000);
+          try {
+            await consumeRateLimit(`login:${parsed.data.email}`, 8, 15 * 60_000);
+          } catch (error) {
+            if (error instanceof Error && "code" in error && error.code === "RATE_LIMITED") {
+              throw new TooManySignIns();
+            }
+            throw error;
+          }
+
+          const client = await getMongoClient();
+          const db = client.db(getEnv().MONGODB_DB);
+          const user = await db.collection(COLLECTIONS.users).findOne({
+            emailNormalized: parsed.data.email,
+            status: "ACTIVE",
+          });
+
+          if (!user || typeof user.passwordHash !== "string") return null;
+
+          const valid = await verifyPassword(parsed.data.password, user.passwordHash);
+          if (!valid) return null;
+
+          const role = user.role as UserRole;
+          if (!ROLES.includes(role)) return null;
+
+          return {
+            id: String(user._id),
+            email: parsed.data.email,
+            name: typeof user.name === "string" ? user.name : parsed.data.email,
+            role,
+            tokenVersion: typeof user.tokenVersion === "number" ? user.tokenVersion : 0,
+          };
         } catch (error) {
-          if (error instanceof Error && "code" in error && error.code === "RATE_LIMITED") return null;
-          throw error;
+          if (error instanceof CredentialsSignin) throw error;
+          console.error("Staff sign-in is unavailable.");
+          throw new SignInUnavailable();
         }
-
-        const client = await getMongoClient();
-        const db = client.db(getEnv().MONGODB_DB);
-        const user = await db.collection(COLLECTIONS.users).findOne({
-          emailNormalized: parsed.data.email,
-          status: "ACTIVE",
-        });
-
-        if (!user || typeof user.passwordHash !== "string") return null;
-
-        const valid = await verifyPassword(parsed.data.password, user.passwordHash);
-        if (!valid) return null;
-
-        const role = user.role as UserRole;
-        if (!ROLES.includes(role)) return null;
-
-        return {
-          id: String(user._id),
-          email: parsed.data.email,
-          name: typeof user.name === "string" ? user.name : parsed.data.email,
-          role,
-          tokenVersion: typeof user.tokenVersion === "number" ? user.tokenVersion : 0,
-        };
       },
     }),
   ],

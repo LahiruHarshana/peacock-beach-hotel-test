@@ -25,7 +25,13 @@ export function AdminLoginForm() {
     });
     setLoading(false);
     if (result?.error) {
-      setError("Invalid email or password.");
+      if (result.code === "rate_limited") {
+        setError("Too many sign-in attempts. Wait 15 minutes and try again.");
+      } else if (result.error === "CredentialsSignin" && result.code !== "unavailable") {
+        setError("Invalid email or password.");
+      } else {
+        setError("Sign-in is unavailable right now. Try again in a moment.");
+      }
       return;
     }
     const callback = searchParams.get("callbackUrl") ?? "/admin";
