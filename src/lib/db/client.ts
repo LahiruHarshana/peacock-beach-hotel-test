@@ -13,21 +13,22 @@ function connectClient(uri: string): Promise<MongoClient> {
 function getClientPromise(): Promise<MongoClient> {
   const { MONGODB_URI } = getEnv();
   if (!global._mongoClientPromise) {
-    const connecting = (async () => {
+    const attempt: { promise?: Promise<MongoClient> } = {};
+    attempt.promise = (async () => {
       try {
         return await connectClient(MONGODB_URI);
       } catch (first) {
         try {
           return await connectClient(MONGODB_URI);
         } catch {
-          if (global._mongoClientPromise === connecting) {
+          if (global._mongoClientPromise === attempt.promise) {
             global._mongoClientPromise = undefined;
           }
           throw first;
         }
       }
     })();
-    global._mongoClientPromise = connecting;
+    global._mongoClientPromise = attempt.promise;
   }
   return global._mongoClientPromise;
 }
