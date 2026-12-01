@@ -1,7 +1,16 @@
 import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin/admin-page";
 import { RoomEditor } from "@/components/admin/room-editor";
+import { cloudinaryImageUrl } from "@/lib/media/cloudinary";
 import { getRoomById } from "@/server/repositories/rooms";
+
+function roomImagePreview(publicId: string) {
+  try {
+    return cloudinaryImageUrl(publicId, 800);
+  } catch {
+    return undefined;
+  }
+}
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -31,6 +40,7 @@ export default async function AdminEditRoomPage({ params }: PageProps) {
             publicId: image.publicId,
             altEn: image.alt.en,
             altRu: image.alt.ru,
+            previewUrl: roomImagePreview(image.publicId),
           })),
         }}
       />

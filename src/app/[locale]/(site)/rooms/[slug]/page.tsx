@@ -5,8 +5,11 @@ import Image from "next/image";
 import { EnquiryModule } from "@/components/site/enquiry-module";
 import { PageIntro, PageShell } from "@/components/site/page-intro";
 import { HOME_PHOTOS } from "@/lib/content/home-photos";
+import { cloudinaryImageUrl } from "@/lib/media/cloudinary";
 import { getPublishedRoomBySlug, formatRoomPrice } from "@/server/repositories/rooms";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: LocaleSlugPageProps) {
   const { locale, slug } = await params;
@@ -23,23 +26,34 @@ export default async function RoomDetailPage({ params }: LocaleSlugPageProps) {
   const room = await getPublishedRoomBySlug(slug).catch(() => null);
   if (!room) notFound();
   const lang = locale as "en" | "ru";
-  const roomPhotos = [HOME_PHOTOS.seaRoom, HOME_PHOTOS.balcony, HOME_PHOTOS.bedroom];
-  const lead = slug.includes("garden") ? 1 : slug.includes("family") ? 2 : 0;
-  const photos = [0, 1, 2].map((offset) => roomPhotos[(lead + offset) % roomPhotos.length]!);
+  const uploaded = [...(room.images ?? [])]
+    .sort((a, b) => b.order - a.order)
+    .flatMap((image) => {
+      try {
+        return [{ src: cloudinaryImageUrl(image.publicId, 1800), alt: image.alt[lang] || room.name[lang] }];
+      } catch {
+        return [];
+      }
+    });
+  const fallback = [HOME_PHOTOS.seaRoom, HOME_PHOTOS.balcony, HOME_PHOTOS.bedroom].map((src) => ({
+    src,
+    alt: room.name[lang],
+  }));
+  const photos = uploaded.length > 0 ? uploaded : fallback;
 
   return (
     <PageShell>
       <PageIntro eyebrow={home("eyebrow")} title={room.name[lang]} lede={t("capacity", { count: room.capacity })} />
 
       <div className="grid gap-3 border-b border-line px-[5vw] pb-12 md:grid-cols-2">
-        {photos.map((src, index) => (
+        {photos.map((photo, index) => (
           <div
-            key={src}
+            key={photo.src}
             className={`relative overflow-hidden bg-surface ${index === 0 ? "min-h-[22rem] md:col-span-2 md:min-h-[32rem]" : "min-h-[16rem]"}`}
           >
             <Image
-              src={src}
-              alt={room.name[lang]}
+              src={photo.src}
+              alt={photo.alt}
               fill
               className="object-cover"
               sizes={index === 0 ? "92vw" : "(min-width: 768px) 45vw, 92vw"}

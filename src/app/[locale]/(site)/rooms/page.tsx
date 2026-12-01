@@ -13,6 +13,8 @@ import { cloudinaryImageUrl } from "@/lib/media/cloudinary";
 import { listPublishedRooms, formatRoomPrice } from "@/server/repositories/rooms";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: LocalePageProps) {
   const { locale } = await params;
   return buildPageMetadata({ locale, path: "/rooms", titleKey: "Rooms.title" });
@@ -30,7 +32,7 @@ export default async function RoomsPage({ params }: LocalePageProps) {
 
   const publishedCards: RoomsFilmCard[] = rooms.map((room, index) => {
     const sorted = [...(room.images ?? [])].sort((a, b) => a.order - b.order);
-    const photo = sorted[0];
+    const photo = sorted.at(-1);
     let image: string = roomHighlightImage(index);
     let alt = room.name[lang];
     if (photo?.publicId) {

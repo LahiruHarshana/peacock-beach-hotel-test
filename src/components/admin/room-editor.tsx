@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MediaUploader } from "@/components/admin/media-uploader";
 
-type ImageDraft = { publicId: string; altEn: string; altRu: string };
+type ImageDraft = { publicId: string; altEn: string; altRu: string; previewUrl?: string };
 
 type Props = {
   mode: "create" | "edit";
@@ -35,6 +35,7 @@ export function RoomEditor({ mode, initial }: Props) {
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [images, setImages] = useState<ImageDraft[]>(initial?.images ?? []);
+  const [version, setVersion] = useState(initial?.version ?? 1);
 
   function readPayload() {
     const amenities = (document.getElementById("amenities") as HTMLInputElement).value
@@ -98,16 +99,19 @@ export function RoomEditor({ mode, initial }: Props) {
           : await fetch(`/api/admin/rooms/${initial?.id}`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ...payload, version: initial?.version ?? 1 }),
+              body: JSON.stringify({ ...payload, version }),
             });
       const json = await res.json();
       if (!json.ok) {
         setFieldErrors(json.error?.fieldErrors ?? {});
         throw new Error(json.error?.message ?? "Save failed");
       }
-      toast.success(mode === "create" ? "Draft created" : "Draft saved");
+      toast.success(mode === "create" ? "Draft created" : "Changes saved. The latest photo is used on the rooms page.");
       if (mode === "create") router.push(`/admin/rooms/${json.data.id}`);
-      else router.refresh();
+      else {
+        setVersion((current) => current + 1);
+        router.refresh();
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to save room");
     } finally {
@@ -121,7 +125,6 @@ export function RoomEditor({ mode, initial }: Props) {
     setFieldErrors({});
     try {
       const payload = readPayload();
-      const version = initial?.version ?? 1;
       const saved = await fetch(`/api/admin/rooms/${initial?.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -143,6 +146,7 @@ export function RoomEditor({ mode, initial }: Props) {
         throw new Error(pubJson.error?.message ?? "Publish failed");
       }
       toast.success("Room published");
+      setVersion((current) => current + 2);
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to publish room");
@@ -158,11 +162,12 @@ export function RoomEditor({ mode, initial }: Props) {
       const response = await fetch(`/api/admin/rooms/${initial?.id}/unpublish`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ version: initial?.version ?? 1 }),
+        body: JSON.stringify({ version }),
       });
       const json = await response.json();
       if (!json.ok) throw new Error(json.error?.message ?? "Unpublish failed");
       toast.success("Room returned to draft");
+      setVersion((current) => current + 1);
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to unpublish room");
@@ -217,7 +222,7 @@ export function RoomEditor({ mode, initial }: Props) {
         <FieldErrors errors={fieldErrors} />
         <div className="flex flex-wrap gap-3">
           <Button type="button" variant="secondary" disabled={loading} onClick={saveDraft}>
-            {loading ? "Saving…" : "Save draft"}
+            {loading ? "Saving…" : mode === "edit" ? "Save changes" : "Save draft"}
           </Button>
           {mode === "edit" ? (
             <Button type="button" disabled={loading} onClick={publish}>
@@ -234,12 +239,22 @@ export function RoomEditor({ mode, initial }: Props) {
       <MediaUploader
         category="rooms"
         onUploaded={(asset) =>
-          setImages((current) => [...current, { publicId: asset.publicId, altEn: "", altRu: "" }])
+          setImages((current) => [
+            ...current,
+            { publicId: asset.publicId, altEn: "", altRu: "", previewUrl: asset.secureUrl },
+          ])
         }
       />
       <ul className="space-y-3">
         {images.map((image, index) => (
           <li key={image.publicId} className="rounded-2xl bg-greige p-4 text-sm ring-1 ring-mocha/[0.06]">
+            {image.previewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={image.previewUrl} alt={image.altEn || image.publicId} className="mb-3 h-40 w-full rounded-xl object-cover" />
+            ) : null}
+            {index === images.length - 1 ? (
+              <p className="mb-2 text-[0.65rem] font-medium uppercase tracking-[0.14rem] text-mocha/75">Shown on the rooms page</p>
+            ) : null}
             <p className="font-medium">{image.publicId}</p>
             <div className="mt-2 grid gap-2 md:grid-cols-2">
               <Input
@@ -275,6 +290,9 @@ export function RoomEditor({ mode, initial }: Props) {
           </li>
         ))}
       </ul>
+      <Button type="button" disabled={loading || images.length === 0} onClick={saveDraft}>
+        {loading ? "Saving…" : "Save changes"}
+      </Button>
     </div>
   );
 }
