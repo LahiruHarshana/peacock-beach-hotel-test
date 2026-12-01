@@ -141,6 +141,8 @@ const errorEnvelope = {
   ],
 } as const;
 
+import { enquiryAdminOpenApiPaths } from "@/lib/openapi/enquiry-admin-paths";
+
 /** OpenAPI description for Peacock Beach Hotel route handlers. */
 export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
   return {
@@ -163,6 +165,7 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
       { name: "Admin — Uploads", description: "Signed upload flow" },
       { name: "Dining", description: "Public table reservations and pay-at-restaurant orders" },
       { name: "Admin — Dining", description: "Staff tables, menu, reservations, and orders" },
+      { name: "Admin — Enquiries", description: "Guest enquiry CRM (staff session + enquiries permissions)" },
       { name: "Auth", description: "NextAuth handlers" },
     ],
     components: {
@@ -670,9 +673,22 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
         put: {
           tags: ["Admin — Settings"],
           security: [{ sessionCookie: [] }],
-          summary: "Update site settings",
-          requestBody: jsonRequest("SiteSettingsRequest", settingsExample),
-          responses: { "200": { description: "Updated", content: { "application/json": { schema: { $ref: "#/components/schemas/ApiSuccess" } } } } },
+          summary: "Update site settings (requires version for optimistic concurrency)",
+          requestBody: jsonRequest("SiteSettingsRequest", { ...settingsExample, version: 1 }),
+          responses: {
+            "200": { description: "Updated", content: { "application/json": { schema: { $ref: "#/components/schemas/ApiSuccess" } } } },
+            "409": { description: "Version conflict" },
+          },
+        },
+        patch: {
+          tags: ["Admin — Settings"],
+          security: [{ sessionCookie: [] }],
+          summary: "Patch one settings section (requires version)",
+          requestBody: jsonRequest("SiteSettingsPatchRequest", { section: "contacts", version: 1, whatsappE164: "+94771234567" }),
+          responses: {
+            "200": { description: "Updated" },
+            "409": { description: "Version conflict" },
+          },
         },
       },
       "/api/admin/uploads/sign": {
@@ -716,6 +732,7 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
       "/api/admin/dining/reservations/{id}": { patch: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "Change reservation status", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: jsonRequest("ReservationStatusRequest", { status: "SEATED", version: 1 }), responses: { "200": { description: "Updated" } } } },
       "/api/admin/dining/orders": { get: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "List orders", responses: { "200": { description: "Orders" } } } },
       "/api/admin/dining/orders/{id}": { patch: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "Change order status", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: jsonRequest("OrderStatusRequest", { status: "PREPARING", version: 1 }), responses: { "200": { description: "Updated" } } } },
+      ...enquiryAdminOpenApiPaths(jsonRequest),
       "/api/auth/{path}": {
         get: {
           tags: ["Auth"],

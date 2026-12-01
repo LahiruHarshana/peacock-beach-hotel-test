@@ -209,7 +209,19 @@
     "scrollLabel": "Scroll",
     "filmClosingLine1": "We are",
     "filmClosingLine2": "here.",
-    "filmFooterLabel": "06 · Contact"
+    "filmFooterLabel": "07 · Contact",
+    "faqTitle": "Common questions",
+    "faqLead": "Quick answers about enquiries, dining and how we reply. If something is not covered here, send a message — we will help directly.",
+    "faqAnswerAvailability": "No. Room types and indicative rates may be shown, but live calendars and instant booking are not part of this website. Send an enquiry with your dates and we will confirm availability with you personally.",
+    "faqAnswerBooking": "No. Opening WhatsApp or Telegram only prepares a message. A stay is confirmed only when hotel staff reply with availability, price and written confirmation.",
+    "faqAnswerRestaurant": "Yes. You can reserve a table and browse the menu on this site. Payment is at the restaurant; your reservation is held with a confirmation reference from our team.",
+    "faqAnswerReviews": "Only reviews submitted through the form on this website and approved by the hotel. We do not display third-party ratings, paid testimonials or unverified quotes.",
+    "faqQuestionResponse": "How quickly do you reply?",
+    "faqAnswerResponse": "We aim to answer enquiries during daytime hours (Sri Lanka time). Messages received late in the evening are usually picked up the next morning.",
+    "faqQuestionLanguages": "Which languages can I write in?",
+    "faqAnswerLanguages": "English and Russian are fully supported on this website. You may also write in other languages; we will do our best to assist or suggest the easiest channel.",
+    "faqQuestionPayment": "How do I pay for a room?",
+    "faqAnswerPayment": "Payment methods and deposit details are shared after your stay is confirmed by staff. This website does not collect card payments for accommodation."
   },
   "Enquiry": {
     "title": "Room enquiry",
@@ -227,7 +239,11 @@
     "guestName": "Your name",
     "enquiryReference": "Enquiry reference",
     "openWhatsApp": "Open WhatsApp",
-    "whatsappReviewHint": "Review the message in WhatsApp, then tap Send to reach the hotel."
+    "whatsappReviewHint": "Review the message in WhatsApp, then tap Send to reach the hotel.",
+    "chatGreeting": "Hello. Write a message and we will continue on WhatsApp.",
+    "chatPlaceholder": "Write a message",
+    "chatSend": "Send",
+    "chatClose": "Close chat"
   },
   "Footer": {
     "tagline": "Beachfront hospitality in Unawatuna",

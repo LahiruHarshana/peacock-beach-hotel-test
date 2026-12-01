@@ -7,7 +7,9 @@ import { routing } from "@/i18n/routing";
 import { Toaster } from "sonner";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { WhatsAppChatButton } from "@/components/site/whatsapp-chat-button";
 import { SmoothScroll } from "@/components/site/motion/smooth-scroll";
+import { fallbackSiteSettings, getSiteSettings } from "@/server/repositories/site-settings";
 import type { ChildrenProps, LocalePageProps } from "@/types/page-props";
 
 const serif = Instrument_Serif({
@@ -42,6 +44,8 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as "en" | "ru")) notFound();
   setRequestLocale(locale);
   const messages = await getMessages();
+  const settings = await getSiteSettings().catch(() => fallbackSiteSettings);
+  const lang = locale === "ru" ? "ru" : "en";
 
   return (
     <html lang={locale} className={`${serif.variable} ${cyrillic.variable} ${inter.variable} h-full`}>
@@ -53,6 +57,9 @@ export default async function LocaleLayout({
             {children}
           </main>
           <SiteFooter />
+          {settings.whatsappE164 ? (
+            <WhatsAppChatButton phone={settings.whatsappE164} brandName={settings.brandName[lang]} />
+          ) : null}
           <Toaster richColors position="top-center" />
         </NextIntlClientProvider>
       </body>

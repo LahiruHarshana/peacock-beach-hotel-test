@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { AdminPage } from "@/components/admin/admin-page";
-import { SettingsForm } from "@/components/admin/settings-form";
+import { SettingsWorkspace } from "@/components/admin-v2/modules/settings/settings-workspace";
 import { roleHasPermission } from "@/lib/auth/roles";
 import { getAdminSessionUser } from "@/lib/auth/session";
 import { cloudinaryImageUrl } from "@/lib/media/cloudinary";
@@ -26,8 +26,9 @@ export default async function AdminSettingsPage() {
       title="Settings"
       lede="Approved names, descriptions, and contacts are stored here. Empty or placeholder values stay off the public pages. A missing contact shows a copy-message fallback and does not confirm a booking."
     >
-      <SettingsForm
+      <SettingsWorkspace
         initial={{
+          version: settings.version,
           brandNameEn: settings.brandName.en,
           brandNameRu: settings.brandName.ru,
           metaDescriptionEn: settings.metaDescription.en,

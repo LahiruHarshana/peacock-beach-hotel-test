@@ -9,10 +9,18 @@ export async function GET(req: Request) {
   const requestId = getRequestId();
   try {
     await requireAdminPermission("rooms:read");
-    const { listRoomsForAdmin } = await import("@/server/repositories/rooms");
     const url = new URL(req.url);
     const page = Number(url.searchParams.get("page") ?? "1");
-    const data = await listRoomsForAdmin(page);
+    const pageSize = Number(url.searchParams.get("pageSize") ?? "20");
+    const q = url.searchParams.get("q") ?? undefined;
+    const status = url.searchParams.get("status") as "DRAFT" | "PUBLISHED" | "ALL" | null;
+    const { listRoomsForAdminQuery } = await import("@/server/repositories/rooms");
+    const data = await listRoomsForAdminQuery({
+      page,
+      pageSize,
+      q,
+      status: status ?? "ALL",
+    });
     return jsonSuccess(data, requestId);
   } catch (error) {
     return mapThrownError(error, requestId);

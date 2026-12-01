@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { COLLECTIONS } from "@/lib/db/collections";
+import { escapeRegexLiteral } from "@/lib/admin/list-params";
 import { buildSlots, minutesOf, partyFits, rangesOverlap } from "@/lib/dining/slots";
 import { DomainError } from "@/lib/errors/api";
 
@@ -151,11 +152,25 @@ export async function saveDiningConfig(input: Omit<DiningConfigDoc, "_id" | "tim
   return doc;
 }
 
+export type TableListQuery = { q?: string; active?: "true" | "false" | "ALL" };
+
 export async function listTables(activeOnly = false) {
+  return listTablesQuery({ active: activeOnly ? "true" : "ALL" });
+}
+
+export async function listTablesQuery(query: TableListQuery = {}) {
   const db = await getDb();
+  const filter: Record<string, unknown> = {};
+  if (query.active === "true") filter.active = true;
+  if (query.active === "false") filter.active = false;
+  const q = query.q?.trim();
+  if (q) {
+    const pattern = escapeRegexLiteral(q);
+    filter.name = { $regex: pattern, $options: "i" };
+  }
   return db
     .collection<DiningTableDoc>(COLLECTIONS.diningTables)
-    .find(activeOnly ? { active: true } : {})
+    .find(filter)
     .sort({ sortOrder: 1, name: 1 })
     .limit(100)
     .toArray();
@@ -315,18 +330,78 @@ export async function createReservation(input: {
   return { reservation: doc };
 }
 
+export type ReservationListQuery = {
+  page?: number;
+  pageSize?: number;
+  q?: string;
+  status?: ReservationStatus | "ALL";
+  date?: string;
+  from?: string;
+  to?: string;
+  tableId?: string;
+};
+
 export async function listReservations(page = 1) {
+  return listReservationsQuery({ page });
+}
+
+export async function listReservationsQuery(query: ReservationListQuery) {
   const db = await getDb();
-  const limit = 30;
-  const skip = (Math.max(page, 1) - 1) * limit;
+  const page = Math.max(query.page ?? 1, 1);
+  const limit = Math.min(query.pageSize ?? 30, 50);
+  const skip = (page - 1) * limit;
+  const filter: Record<string, unknown> = {};
+  if (query.status && query.status !== "ALL") filter.status = query.status;
+  if (query.date?.trim()) filter.date = query.date.trim();
+  if (query.tableId?.trim()) filter.tableId = query.tableId.trim();
+  if (query.from?.trim() || query.to?.trim()) {
+    const range: Record<string, string> = {};
+    if (query.from?.trim()) range.$gte = query.from.trim();
+    if (query.to?.trim()) range.$lte = query.to.trim();
+    filter.date = range;
+  }
+  const q = query.q?.trim();
+  if (q) {
+    const pattern = escapeRegexLiteral(q);
+    filter.$or = [
+      { code: { $regex: pattern, $options: "i" } },
+      { guestName: { $regex: pattern, $options: "i" } },
+      { tableName: { $regex: pattern, $options: "i" } },
+    ];
+  }
   const items = await db
     .collection<ReservationDoc>(COLLECTIONS.tableReservations)
-    .find({})
+    .find(filter)
     .sort({ date: -1, startMinutes: 1 })
     .skip(skip)
     .limit(limit)
     .toArray();
-  return { items, page: Math.max(page, 1) };
+  const total = await db.collection(COLLECTIONS.tableReservations).countDocuments(filter);
+  return { items, page, pageSize: limit, total };
+}
+
+export async function listReservationsForScheduleDate(date: string, limit = 200) {
+  const db = await getDb();
+  const items = await db
+    .collection<ReservationDoc>(COLLECTIONS.tableReservations)
+    .find({ date })
+    .sort({ startMinutes: 1, tableName: 1 })
+    .limit(Math.min(limit, 200))
+    .toArray();
+  return items;
+}
+
+export async function reservationCountsByDate(from: string, to: string) {
+  const db = await getDb();
+  const rows = await db
+    .collection(COLLECTIONS.tableReservations)
+    .aggregate<{ _id: string; count: number }>([
+      { $match: { date: { $gte: from, $lte: to } } },
+      { $group: { _id: "$date", count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ])
+    .toArray();
+  return rows;
 }
 
 export async function findReservationForGuest(code: string, email?: string, phone?: string) {
@@ -365,6 +440,73 @@ export async function listMenu(publishedOnly = false) {
     .sort({ category: 1, sortOrder: 1, "name.en": 1 })
     .limit(200)
     .toArray();
+}
+
+export type MenuListQuery = {
+  page?: number;
+  pageSize?: number;
+  q?: string;
+  category?: "food" | "drink" | "ALL";
+  published?: "true" | "false" | "ALL";
+  sort?: "sortOrder" | "name" | "updatedAt";
+  dir?: "asc" | "desc";
+};
+
+export async function listMenuForAdmin(query: MenuListQuery = {}) {
+  return listMenuForAdminQuery(query);
+}
+
+export async function listMenuForAdminQuery(query: MenuListQuery = {}) {
+  const db = await getDb();
+  const page = Math.max(query.page ?? 1, 1);
+  const limit = Math.min(query.pageSize ?? 20, 50);
+  const skip = (page - 1) * limit;
+  const filter: Record<string, unknown> = {};
+  if (query.category && query.category !== "ALL") filter.category = query.category;
+  if (query.published === "true") filter.published = true;
+  if (query.published === "false") filter.published = false;
+  const q = query.q?.trim();
+  if (q) {
+    const pattern = escapeRegexLiteral(q);
+    filter.$or = [
+      { "name.en": { $regex: pattern, $options: "i" } },
+      { "name.ru": { $regex: pattern, $options: "i" } },
+    ];
+  }
+  const sortField =
+    query.sort === "updatedAt" ? "updatedAt" : query.sort === "name" ? "name.en" : "sortOrder";
+  const sortDir = query.dir === "desc" ? -1 : 1;
+  const items = await db
+    .collection<MenuItemDoc>(COLLECTIONS.menuItems)
+    .find(filter)
+    .sort({ category: 1, [sortField]: sortDir, "name.en": 1 })
+    .skip(skip)
+    .limit(limit)
+    .toArray();
+  const total = await db.collection(COLLECTIONS.menuItems).countDocuments(filter);
+  const published = await db.collection(COLLECTIONS.menuItems).countDocuments({ ...filter, published: true });
+  const drafts = await db.collection(COLLECTIONS.menuItems).countDocuments({ ...filter, published: false });
+  return { items, total, page, pageSize: limit, stats: { published, drafts } };
+}
+
+export async function listOrdersForBoard(limitPerStatus = 15) {
+  const db = await getDb();
+  const statuses: OrderStatus[] = ["RECEIVED", "PREPARING", "READY", "COMPLETED", "CANCELLED"];
+  const buckets: Record<string, OrderDoc[]> = {};
+  let activeTotal = 0;
+  for (const status of statuses) {
+    const items = await db
+      .collection<OrderDoc>(COLLECTIONS.diningOrders)
+      .find({ status })
+      .sort({ createdAt: -1 })
+      .limit(limitPerStatus)
+      .toArray();
+    buckets[status] = items;
+    if (status === "RECEIVED" || status === "PREPARING" || status === "READY") {
+      activeTotal += await db.collection(COLLECTIONS.diningOrders).countDocuments({ status });
+    }
+  }
+  return { buckets, activeTotal };
 }
 
 export async function createMenuItem(input: Omit<MenuItemDoc, "_id" | "version" | "createdAt" | "updatedAt">) {
@@ -499,12 +641,45 @@ export async function createOrder(input: {
   return doc;
 }
 
+export type OrderListQuery = {
+  page?: number;
+  pageSize?: number;
+  q?: string;
+  status?: OrderStatus | "ALL";
+};
+
 export async function listOrders(page = 1) {
+  return listOrdersQuery({ page });
+}
+
+export async function listOrdersQuery(query: OrderListQuery) {
   const db = await getDb();
-  const limit = 30;
-  const skip = (Math.max(page, 1) - 1) * limit;
-  const items = await db.collection<OrderDoc>(COLLECTIONS.diningOrders).find({}).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray();
-  return { items, page: Math.max(page, 1) };
+  const page = Math.max(query.page ?? 1, 1);
+  const limit = Math.min(query.pageSize ?? 30, 50);
+  const skip = (page - 1) * limit;
+  const filter: Record<string, unknown> = {};
+  if (query.status && query.status !== "ALL") filter.status = query.status;
+  const q = query.q?.trim();
+  if (q) {
+    const pattern = escapeRegexLiteral(q);
+    filter.$or = [
+      { code: { $regex: pattern, $options: "i" } },
+      { guestName: { $regex: pattern, $options: "i" } },
+      { reservationCode: { $regex: pattern, $options: "i" } },
+    ];
+  }
+  const items = await db
+    .collection<OrderDoc>(COLLECTIONS.diningOrders)
+    .find(filter)
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .toArray();
+  const total = await db.collection(COLLECTIONS.diningOrders).countDocuments(filter);
+  const active = await db.collection(COLLECTIONS.diningOrders).countDocuments({
+    status: { $in: ["RECEIVED", "PREPARING", "READY"] as OrderStatus[] },
+  });
+  return { items, page, pageSize: limit, total, stats: { active } };
 }
 
 export async function findOrderForGuest(code: string, email?: string, phone?: string) {

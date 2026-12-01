@@ -18,12 +18,14 @@ export function AboutIntroScene({
   statement,
   image,
   alt,
+  anchorId,
 }: {
   sceneTag: string;
   headline: string;
   statement: string;
   image: string;
   alt: string;
+  anchorId?: string;
 }) {
   const root = useRef<HTMLElement>(null);
 
@@ -72,8 +74,9 @@ export function AboutIntroScene({
   return (
     <section
       ref={root}
+      id={anchorId}
       data-cinema="about-intro"
-      className="home-ivory-blue relative h-[220svh] text-paper motion-reduce:h-auto"
+      className="home-ivory-blue relative h-[220svh] scroll-mt-24 text-paper motion-reduce:h-auto"
     >
       <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-[5vw] pb-8 pt-20 motion-reduce:relative motion-reduce:min-h-[100svh] md:px-[7vw] md:pb-10 md:pt-24">
         <div className="relative z-20 flex items-center justify-between">

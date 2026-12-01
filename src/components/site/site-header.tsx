@@ -9,11 +9,11 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "", key: "home" },
-  { href: "/about", key: "about" },
+  { href: "#story", key: "about" },
   { href: "/rooms", key: "rooms" },
   { href: "/restaurant", key: "restaurant" },
-  { href: "/reviews", key: "reviews" },
-  { href: "/events", key: "events" },
+  { href: "#guest-voices", key: "reviews" },
+  { href: "#events", key: "events" },
   { href: "/contact", key: "contact" },
 ] as const;
 

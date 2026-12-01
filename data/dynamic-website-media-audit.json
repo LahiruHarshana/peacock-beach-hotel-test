@@ -1,0 +1,252 @@
+{
+  "generatedAt": "2026-12-01T16:36:11.846Z",
+  "database": "peacock_beach_staging",
+  "envFile": ".env.staging.local",
+  "summary": {
+    "rooms": 0,
+    "publishedRooms": 0,
+    "events": 0,
+    "menuItems": 0,
+    "protectedMediaAssets": 39
+  },
+  "rooms": [],
+  "events": [],
+  "menuItems": [],
+  "siteSettings": null,
+  "protectedMediaAssets": [
+    {
+      "_id": "6b0ef66b9bae1f89042dca21",
+      "publicId": "peacock-test/website/restaurant/food1",
+      "originalSourcePath": "/foods/food1.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142698/peacock-test/website/restaurant/food1.webp"
+    },
+    {
+      "_id": "6b0ef66d9bae1f89042dca22",
+      "publicId": "peacock-test/website/restaurant/food2",
+      "originalSourcePath": "/foods/food2.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142700/peacock-test/website/restaurant/food2.webp"
+    },
+    {
+      "_id": "6b0ef66e9bae1f89042dca23",
+      "publicId": "peacock-test/website/restaurant/food3",
+      "originalSourcePath": "/foods/food3.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142701/peacock-test/website/restaurant/food3.webp"
+    },
+    {
+      "_id": "6b0ef6709bae1f89042dca24",
+      "publicId": "peacock-test/website/restaurant/food4",
+      "originalSourcePath": "/foods/food4.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142703/peacock-test/website/restaurant/food4.webp"
+    },
+    {
+      "_id": "6b0ef6719bae1f89042dca25",
+      "publicId": "peacock-test/website/restaurant/images",
+      "originalSourcePath": "/foods/images.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142704/peacock-test/website/restaurant/images.webp"
+    },
+    {
+      "_id": "6b0ef6739bae1f89042dca26",
+      "publicId": "peacock-test/website/restaurant/pasted-2026-11-26-at-9-07-34-pm",
+      "originalSourcePath": "/foods/Pasted 2026-11-26 at 9.07.34 PM.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142706/peacock-test/website/restaurant/pasted-2026-11-26-at-9-07-34-pm.webp"
+    },
+    {
+      "_id": "6b0ef6749bae1f89042dca27",
+      "publicId": "peacock-test/website/general/girl1",
+      "originalSourcePath": "/girl/girl1.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142707/peacock-test/website/general/girl1.webp"
+    },
+    {
+      "_id": "6b0ef6759bae1f89042dca28",
+      "publicId": "peacock-test/website/general/girl2",
+      "originalSourcePath": "/girl/girl2.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142709/peacock-test/website/general/girl2.webp"
+    },
+    {
+      "_id": "6b0ef6779bae1f89042dca29",
+      "publicId": "peacock-test/website/general/girl3",
+      "originalSourcePath": "/girl/girl3.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142710/peacock-test/website/general/girl3.webp"
+    },
+    {
+      "_id": "6b0ef6789bae1f89042dca2a",
+      "publicId": "peacock-test/website/general/girl4",
+      "originalSourcePath": "/girl/girl4.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142712/peacock-test/website/general/girl4.webp"
+    },
+    {
+      "_id": "6b0ef67a9bae1f89042dca2b",
+      "publicId": "peacock-test/website/general/girl5",
+      "originalSourcePath": "/girl/girl5.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142713/peacock-test/website/general/girl5.webp"
+    },
+    {
+      "_id": "6b0ef67c9bae1f89042dca2c",
+      "publicId": "peacock-test/website/general/girl6",
+      "originalSourcePath": "/girl/girl6.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142715/peacock-test/website/general/girl6.webp"
+    },
+    {
+      "_id": "6b0ef67d9bae1f89042dca2d",
+      "publicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-12-40-pm-1",
+      "originalSourcePath": "/images/ChatGPT Image Nov 27, 2026, 07_12_40 PM-1.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142716/peacock-test/website/general/chatgpt-image-nov-27-2026-07-12-40-pm-1.webp"
+    },
+    {
+      "_id": "6b0ef67f9bae1f89042dca2e",
+      "publicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-12-42-pm-2",
+      "originalSourcePath": "/images/ChatGPT Image Nov 27, 2026, 07_12_42 PM-2.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142718/peacock-test/website/general/chatgpt-image-nov-27-2026-07-12-42-pm-2.webp"
+    },
+    {
+      "_id": "6b0ef6809bae1f89042dca30",
+      "publicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-54-pm-1",
+      "originalSourcePath": "/images/ChatGPT Image Nov 27, 2026, 07_15_54 PM-1.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142719/peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-54-pm-1.webp"
+    },
+    {
+      "_id": "6b0ef6829bae1f89042dca32",
+      "publicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-56-pm-2",
+      "originalSourcePath": "/images/ChatGPT Image Nov 27, 2026, 07_15_56 PM-2.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142721/peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-56-pm-2.webp"
+    },
+    {
+      "_id": "6b0ef6839bae1f89042dca33",
+      "publicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-58-pm-3",
+      "originalSourcePath": "/images/ChatGPT Image Nov 27, 2026, 07_15_58 PM-3.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142723/peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-58-pm-3.webp"
+    },
+    {
+      "_id": "6b0ef6859bae1f89042dca34",
+      "publicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-59-pm-4",
+      "originalSourcePath": "/images/ChatGPT Image Nov 27, 2026, 07_15_59 PM-4.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142724/peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-59-pm-4.webp"
+    },
+    {
+      "_id": "6b0ef6869bae1f89042dca35",
+      "publicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-16-01-pm-5",
+      "originalSourcePath": "/images/ChatGPT Image Nov 27, 2026, 07_16_01 PM-5.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142726/peacock-test/website/general/chatgpt-image-nov-27-2026-07-16-01-pm-5.webp"
+    },
+    {
+      "_id": "6b0ef6ad9bae1f89042dca96",
+      "publicId": "peacock-test/website/general/dsc08330-edit",
+      "originalSourcePath": "/images/DSC08330-Edit.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142765/peacock-test/website/general/dsc08330-edit.webp"
+    },
+    {
+      "_id": "6b0ef6af9bae1f89042dca97",
+      "publicId": "peacock-test/website/general/tropical-caf-breakfast-by-the-beach",
+      "originalSourcePath": "/images/Tropical Café Breakfast by the Beach.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142766/peacock-test/website/general/tropical-caf-breakfast-by-the-beach.webp"
+    },
+    {
+      "_id": "6b0ef6b19bae1f89042dca98",
+      "publicId": "peacock-test/website/general/tropical-resort-lounge-with-coffee",
+      "originalSourcePath": "/images/Tropical Resort Lounge with Coffee.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142768/peacock-test/website/general/tropical-resort-lounge-with-coffee.webp"
+    },
+    {
+      "_id": "6b0ef6b39bae1f89042dca9a",
+      "publicId": "peacock-test/website/general/dsc04309-edit",
+      "originalSourcePath": "/new-img/DSC04309-Edit.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142770/peacock-test/website/general/dsc04309-edit.webp"
+    },
+    {
+      "_id": "6b0ef6c29bae1f89042dcb3f",
+      "publicId": "peacock-test/website/general/dsc04348",
+      "originalSourcePath": "/new-img/DSC04348.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142785/peacock-test/website/general/dsc04348.webp"
+    },
+    {
+      "_id": "6b0ef6c49bae1f89042dcb40",
+      "publicId": "peacock-test/website/general/dsc04380-edit",
+      "originalSourcePath": "/new-img/DSC04380-Edit.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142787/peacock-test/website/general/dsc04380-edit.webp"
+    },
+    {
+      "_id": "6b0ef6c79bae1f89042dcb64",
+      "publicId": "peacock-test/website/general/dsc04385",
+      "originalSourcePath": "/new-img/DSC04385.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142790/peacock-test/website/general/dsc04385.webp"
+    },
+    {
+      "_id": "6b0ef6ca9bae1f89042dcb7d",
+      "publicId": "peacock-test/website/general/dsc04421",
+      "originalSourcePath": "/new-img/DSC04421.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142793/peacock-test/website/general/dsc04421.webp"
+    },
+    {
+      "_id": "6b0ef6d09bae1f89042dcbb5",
+      "publicId": "peacock-test/website/general/dsc08285-edit",
+      "originalSourcePath": "/new-img/DSC08285-Edit.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142799/peacock-test/website/general/dsc08285-edit.webp"
+    },
+    {
+      "_id": "6b0ef6d29bae1f89042dcc0e",
+      "publicId": "peacock-test/website/general/dsc08295-hdr",
+      "originalSourcePath": "/new-img/DSC08295-HDR.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142801/peacock-test/website/general/dsc08295-hdr.webp"
+    },
+    {
+      "_id": "6b0ef6f79bae1f89042dcc2e",
+      "publicId": "peacock-test/website/general/dsc08285-edit-1",
+      "originalSourcePath": "/p-images/DSC08285-Edit-1.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142839/peacock-test/website/general/dsc08285-edit-1.webp"
+    },
+    {
+      "_id": "6b0ef71c9bae1f89042dcc3e",
+      "publicId": "peacock-test/website/general/dsc08320-hdr-edit-2",
+      "originalSourcePath": "/p-images/DSC08320-HDR-Edit-2.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142875/peacock-test/website/general/dsc08320-hdr-edit-2.webp"
+    },
+    {
+      "_id": "6b0ef7419bae1f89042dcc53",
+      "publicId": "peacock-test/website/general/dsc08336-edit",
+      "originalSourcePath": "/p-images/DSC08336-Edit.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142912/peacock-test/website/general/dsc08336-edit.webp"
+    },
+    {
+      "_id": "6b0ef7669bae1f89042dcc60",
+      "publicId": "peacock-test/website/general/dsc08350-hdr",
+      "originalSourcePath": "/p-images/DSC08350-HDR.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142949/peacock-test/website/general/dsc08350-hdr.webp"
+    },
+    {
+      "_id": "6b0ef7689bae1f89042dcc61",
+      "publicId": "peacock-test/website/rooms/room-coastal-balcony",
+      "originalSourcePath": "/rooms/room-coastal-balcony.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142951/peacock-test/website/rooms/room-coastal-balcony.webp"
+    },
+    {
+      "_id": "6b0ef7699bae1f89042dcc62",
+      "publicId": "peacock-test/website/rooms/room-family-four-poster",
+      "originalSourcePath": "/rooms/room-family-four-poster.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142953/peacock-test/website/rooms/room-family-four-poster.webp"
+    },
+    {
+      "_id": "6b0ef76b9bae1f89042dcc63",
+      "publicId": "peacock-test/website/rooms/room-marble-sea-suite",
+      "originalSourcePath": "/rooms/room-marble-sea-suite.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142954/peacock-test/website/rooms/room-marble-sea-suite.webp"
+    },
+    {
+      "_id": "6b0ef76c9bae1f89042dcc64",
+      "publicId": "peacock-test/website/rooms/room-sunset-ocean-suite",
+      "originalSourcePath": "/rooms/room-sunset-ocean-suite.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142955/peacock-test/website/rooms/room-sunset-ocean-suite.webp"
+    },
+    {
+      "_id": "6b0ef76e9bae1f89042dcc65",
+      "publicId": "peacock-test/website/rooms/room-twin-balcony",
+      "originalSourcePath": "/rooms/room-twin-balcony.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142957/peacock-test/website/rooms/room-twin-balcony.webp"
+    },
+    {
+      "_id": "6b0ef7709bae1f89042dcc67",
+      "publicId": "peacock-test/website/rooms/room-vaulted-garden",
+      "originalSourcePath": "/rooms/room-vaulted-garden.webp",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142959/peacock-test/website/rooms/room-vaulted-garden.webp"
+    }
+  ]
+}

@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
         ]
       : [],
   },
+  async redirects() {
+    return [
+      { source: "/:locale(en|ru)/about", destination: "/:locale#story", permanent: true },
+      { source: "/:locale(en|ru)/reviews", destination: "/:locale#guest-voices", permanent: true },
+      { source: "/:locale(en|ru)/events", destination: "/:locale#events", permanent: true },
+    ];
+  },
   async headers() {
     const headers = [
       { key: "X-Content-Type-Options", value: "nosniff" },

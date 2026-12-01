@@ -1,4 +1,4 @@
-export const ROLES = ["OWNER", "EDITOR", "REVIEW_MODERATOR"] as const;
+export const ROLES = ["OWNER", "EDITOR", "REVIEW_MODERATOR", "GUEST_RELATIONS"] as const;
 export type UserRole = (typeof ROLES)[number];
 
 export const PERMISSIONS = [
@@ -14,6 +14,18 @@ export const PERMISSIONS = [
   "users:manage",
   "dining:read",
   "dining:write",
+  "enquiries:read",
+  "enquiries:read-pii",
+  "enquiries:write",
+  "enquiries:assign",
+  "enquiries:notes",
+  "enquiries:follow-ups",
+  "enquiries:reports",
+  "enquiries:export",
+  "content:read",
+  "content:write",
+  "content:publish",
+  "content:approve",
 ] as const;
 
 export type AdminPermission = (typeof PERMISSIONS)[number];
@@ -27,10 +39,23 @@ const rolePermissions: Record<UserRole, readonly AdminPermission[]> = {
     "events:write",
     "reviews:read",
     "media:write",
+    "content:read",
+    "content:write",
     "dining:read",
     "dining:write",
   ],
   REVIEW_MODERATOR: ["reviews:read", "reviews:moderate"],
+  /**
+   * Shared enquiry inbox; no assign/reports/export, settings, or content administration.
+   * Owner approval required before assigning this role to production accounts.
+   */
+  GUEST_RELATIONS: [
+    "enquiries:read",
+    "enquiries:read-pii",
+    "enquiries:write",
+    "enquiries:notes",
+    "enquiries:follow-ups",
+  ],
 };
 
 export function roleHasPermission(role: UserRole, permission: AdminPermission): boolean {

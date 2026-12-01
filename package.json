@@ -10,6 +10,7 @@
     "db:revoke-staff": "tsx scripts/revoke-staff.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:integration": "PEACOCK_RUN_INTEGRATION=1 vitest run tests/integration",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "scan-secrets": "tsx scripts/scan-secrets.ts",
@@ -24,7 +25,10 @@
     "db:seed-dining": "tsx scripts/seed-demo-data.ts --dining-only",
     "db:seed-menu": "tsx scripts/seed-menu.ts",
     "db:export-live": "tsx scripts/export-live-db.ts",
-    "db:seed-live": "tsx scripts/seed-live.ts"
+    "db:seed-live": "tsx scripts/seed-live.ts",
+    "media:import-existing:dry-run": "tsx scripts/import-existing-website-media.ts",
+    "media:import-existing:apply": "PEACOCK_MEDIA_IMPORT_APPLY=1 tsx scripts/import-existing-website-media.ts --apply",
+    "media:audit-dynamic": "tsx scripts/audit-dynamic-website-media.ts"
   },
   "dependencies": {
     "@auth/mongodb-adapter": "^3.11.1",

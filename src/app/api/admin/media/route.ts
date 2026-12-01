@@ -6,6 +6,7 @@ import { requireAdminPermission } from "@/lib/auth/session";
 import { destroyAsset } from "@/lib/media/cloudinary";
 import { canDestroyAsset } from "@/lib/media/policy";
 import { listMediaAssets } from "@/server/repositories/media";
+import { inspectMediaUsage } from "@/server/services/media-usage";
 import { writeAuditLog } from "@/server/audit/write-audit-log";
 
 export async function GET() {
@@ -29,6 +30,10 @@ export async function DELETE(req: Request) {
     }
     if (!canDestroyAsset(parsed.data.publicId)) {
       return jsonError("FORBIDDEN", "This asset is outside the active test namespace.", requestId, 403);
+    }
+    const usage = await inspectMediaUsage(parsed.data.publicId);
+    if (!usage.deletionEligible) {
+      return jsonError("CONFLICT", usage.blockReason ?? "This asset is still referenced.", requestId, 409);
     }
     await destroyAsset(parsed.data.publicId, "image");
     const db = await getDb();

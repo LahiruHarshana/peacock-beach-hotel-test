@@ -1,31 +1,112 @@
-import { AdminPage, adminTableClass } from "@/components/admin/admin-page";
-import { StatusControl } from "@/components/admin/dining-desk";
-import { listOrders } from "@/server/repositories/dining";
+import { Suspense } from "react";
+import { AdminPage } from "@/components/admin/admin-page";
+import { AdminListToolbar } from "@/components/admin-v2/filters/admin-list-toolbar";
+import { AdminPagination } from "@/components/admin-v2/tables/admin-pagination";
+import { AdminCard, AdminCardBody } from "@/components/admin-v2/ui/admin-card";
+import { OrdersWorkspace, type OrderRow } from "@/components/admin-v2/modules/dining/orders-workspace";
+import { listOrdersForBoard, listOrdersQuery, type OrderStatus } from "@/server/repositories/dining";
 
-const statuses = ["RECEIVED", "PREPARING", "READY", "COMPLETED", "CANCELLED"];
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-export default async function AdminOrdersPage() {
-  const { items } = await listOrders();
+export default async function AdminOrdersPage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const page = Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1;
+  const pageSize = Number(Array.isArray(sp.pageSize) ? sp.pageSize[0] : sp.pageSize) || 30;
+  const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q) ?? "";
+  const status = (Array.isArray(sp.status) ? sp.status[0] : sp.status) ?? "ALL";
+
+  const [listResult, boardResult] = await Promise.all([
+    listOrdersQuery({
+    page,
+    pageSize,
+    q,
+    status:
+      status === "ALL"
+        ? "ALL"
+        : (["RECEIVED", "PREPARING", "READY", "COMPLETED", "CANCELLED"] as const).includes(status as OrderStatus)
+          ? (status as OrderStatus)
+          : "ALL",
+    }),
+    listOrdersForBoard(),
+  ]);
+
+  const { items, total, pageSize: limit } = listResult;
+
+  const orders: OrderRow[] = items.map((item) => ({
+    id: String(item._id),
+    code: item.code,
+    guestName: item.guestName,
+    reservationCode: item.reservationCode,
+    currency: item.currency,
+    total: item.total,
+    itemsSummary: item.items.map((line) => `${line.quantity}× ${line.name.en}`).join(", "),
+    status: item.status,
+    version: item.version,
+    createdAt: item.createdAt.toISOString(),
+  }));
+
   return (
     <AdminPage title="Orders" lede="Guests pay at the restaurant. Update the status as the kitchen works.">
-      <div className={adminTableClass()}>
-        <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-mocha/10 text-[0.65rem] uppercase tracking-[0.14rem] text-mocha/75">
-            <tr><th className="px-5 py-4">Code</th><th className="px-5 py-4">Guest</th><th className="px-5 py-4">Reservation</th><th className="px-5 py-4">Total</th><th className="px-5 py-4">Items</th><th className="px-5 py-4">Status</th></tr>
-          </thead>
-          <tbody>
-            {items.length === 0 ? <tr><td className="px-5 py-10 text-mocha/75" colSpan={6}>No orders yet.</td></tr> : items.map((item) => (
-              <tr key={String(item._id)} className="border-b border-mocha/5">
-                <td className="px-5 py-4">{item.code}</td>
-                <td className="px-5 py-4">{item.guestName}</td>
-                <td className="px-5 py-4">{item.reservationCode ?? "—"}</td>
-                <td className="px-5 py-4">{item.currency} {item.total}</td>
-                <td className="px-5 py-4">{item.items.map((line) => `${line.quantity}× ${line.name.en}`).join(", ")}</td>
-                <td className="px-5 py-4"><StatusControl id={String(item._id)} version={item.version} status={item.status} kind="orders" options={statuses} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="mb-6 grid gap-3 sm:grid-cols-2">
+        <AdminCard>
+          <AdminCardBody className="py-4">
+            <p className="text-xs text-[var(--admin-text-secondary)]">Matching orders</p>
+            <p className="text-2xl font-semibold">{total}</p>
+          </AdminCardBody>
+        </AdminCard>
+        <AdminCard>
+          <AdminCardBody className="py-4">
+            <p className="text-xs text-[var(--admin-text-secondary)]">Active (all pages)</p>
+            <p className="text-2xl font-semibold">{boardResult.activeTotal}</p>
+          </AdminCardBody>
+        </AdminCard>
+      </div>
+      <Suspense fallback={null}>
+        <AdminListToolbar
+          searchValue={q}
+          searchPlaceholder="Search code, guest, or reservation…"
+          filters={[
+            {
+              name: "status",
+              label: "Status",
+              value: status,
+              options: [
+                { value: "ALL", label: "All statuses" },
+                { value: "RECEIVED", label: "Received" },
+                { value: "PREPARING", label: "Preparing" },
+                { value: "READY", label: "Ready" },
+                { value: "COMPLETED", label: "Completed" },
+                { value: "CANCELLED", label: "Cancelled" },
+              ],
+            },
+          ]}
+        />
+      </Suspense>
+      <OrdersWorkspace
+        orders={orders}
+        boardActiveTotal={boardResult.activeTotal}
+        boardBuckets={Object.fromEntries(
+          Object.entries(boardResult.buckets).map(([status, docs]) => [
+            status,
+            docs.map((item) => ({
+              id: String(item._id),
+              code: item.code,
+              guestName: item.guestName,
+              reservationCode: item.reservationCode,
+              currency: item.currency,
+              total: item.total,
+              itemsSummary: item.items.map((line) => `${line.quantity}× ${line.name.en}`).join(", "),
+              status: item.status,
+              version: item.version,
+              createdAt: item.createdAt.toISOString(),
+            })),
+          ]),
+        )}
+      />
+      <div className="mt-4">
+        <Suspense fallback={null}>
+          <AdminPagination page={page} pageSize={limit} total={total} />
+        </Suspense>
       </div>
     </AdminPage>
   );

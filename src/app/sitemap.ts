@@ -6,7 +6,7 @@ import { listPublishedRooms } from "@/server/repositories/rooms";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const appUrl = getEnv().APP_URL;
-  const staticPaths = ["", "/about", "/rooms", "/restaurant", "/reviews", "/events", "/contact"];
+  const staticPaths = ["", "/rooms", "/restaurant", "/contact"];
   const locales = ["en", "ru"] as const;
   const entries: MetadataRoute.Sitemap = [];
 

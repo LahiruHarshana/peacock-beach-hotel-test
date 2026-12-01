@@ -1,0 +1,21 @@
+export type SiteSettingsFields = {
+  brandName: { en: string; ru: string };
+  whatsappE164: string | null;
+  telegramUrl: string | null;
+  address: { en: string; ru: string };
+  mapUrl: string | null;
+  metaDescription: { en: string; ru: string };
+  aboutBody: { en: string; ru: string };
+  restaurantIntro: { en: string; ru: string };
+  heroImagePublicId: string | null;
+  homeHeroTheme: "dark" | "light";
+  storyImagePublicId: string | null;
+  socialImagePublicId: string | null;
+  restaurantImagePublicId: string | null;
+  galleryRoomsImagePublicId: string | null;
+  galleryRestaurantImagePublicId: string | null;
+  galleryEventsImagePublicId: string | null;
+  galleryAboutImagePublicId: string | null;
+  reviewsImagePublicId: string | null;
+  closerImagePublicId: string | null;
+};

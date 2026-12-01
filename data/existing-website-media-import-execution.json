@@ -1,0 +1,80 @@
+{
+  "mode": "apply",
+  "generatedAt": "2026-12-01T16:36:14.941Z",
+  "environment": "development",
+  "database": "peacock_beach_staging",
+  "inventorySummary": {
+    "localFiles": 50,
+    "images": 44,
+    "videos": 0,
+    "slotMappings": 49,
+    "unresolvedPaths": 0,
+    "duplicateChecksumGroups": 0
+  },
+  "cloudinary": {
+    "reused": 44,
+    "uploaded": 0,
+    "skippedSvg": 0,
+    "errors": [
+      {
+        "publicId": "peacock-test/website/general/dsc08330-edit",
+        "message": "Checksum conflict for peacock-test/website/general/dsc08330-edit"
+      },
+      {
+        "publicId": "peacock-test/website/general/dsc08285-edit-1",
+        "message": "Checksum conflict for peacock-test/website/general/dsc08285-edit-1"
+      },
+      {
+        "publicId": "peacock-test/website/general/dsc08320-hdr-edit-2",
+        "message": "Checksum conflict for peacock-test/website/general/dsc08320-hdr-edit-2"
+      },
+      {
+        "publicId": "peacock-test/website/general/dsc08336-edit",
+        "message": "Checksum conflict for peacock-test/website/general/dsc08336-edit"
+      },
+      {
+        "publicId": "peacock-test/website/general/dsc08350-hdr",
+        "message": "Checksum conflict for peacock-test/website/general/dsc08350-hdr"
+      }
+    ]
+  },
+  "mongodb": {
+    "mediaRegistered": 0,
+    "mediaSkippedExisting": 39,
+    "slotMappingsWritten": 0,
+    "slotMappingsSkipped": 49,
+    "errors": []
+  },
+  "mappingConflicts": [],
+  "importTarget": "staging",
+  "cloudinaryNamespace": "peacock-test/website",
+  "probe": {
+    "plannedUploads": 0,
+    "plannedReuse": 44,
+    "plannedSkipSvg": 0,
+    "mongoRecordsExisting": 44,
+    "mongoRecordsMissing": 0,
+    "identityConflicts": [
+      {
+        "publicId": "peacock-test/website/general/dsc08330-edit",
+        "message": "Mongo checksum mismatch for /images/DSC08330-Edit.JPG"
+      },
+      {
+        "publicId": "peacock-test/website/general/dsc08285-edit-1",
+        "message": "Mongo checksum mismatch for /p-images/DSC08285-Edit (1).JPG"
+      },
+      {
+        "publicId": "peacock-test/website/general/dsc08320-hdr-edit-2",
+        "message": "Mongo checksum mismatch for /p-images/DSC08320-HDR-Edit-2.JPG"
+      },
+      {
+        "publicId": "peacock-test/website/general/dsc08336-edit",
+        "message": "Mongo checksum mismatch for /p-images/DSC08336-Edit.JPG"
+      },
+      {
+        "publicId": "peacock-test/website/general/dsc08350-hdr",
+        "message": "Mongo checksum mismatch for /p-images/DSC08350-HDR.JPG"
+      }
+    ]
+  }
+}

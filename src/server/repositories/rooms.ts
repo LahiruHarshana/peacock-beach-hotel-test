@@ -2,6 +2,7 @@ import "server-only";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { COLLECTIONS } from "@/lib/db/collections";
+import { escapeRegexLiteral } from "@/lib/admin/list-params";
 import { DomainError } from "@/lib/errors/api";
 import type { Locale } from "@/lib/validation/schemas";
 
@@ -52,19 +53,54 @@ export async function getPublishedRoomBySlug(slug: string) {
     .findOne({ slug, status: "PUBLISHED" }, { projection: publicProjection });
 }
 
-export async function listRoomsForAdmin(page = 1, pageSize = 20) {
+export type RoomListQuery = {
+  page?: number;
+  pageSize?: number;
+  q?: string;
+  status?: "DRAFT" | "PUBLISHED" | "ALL";
+  sort?: "sortOrder" | "updatedAt" | "name";
+  dir?: "asc" | "desc";
+};
+
+function roomListFilter(query: RoomListQuery) {
+  const filter: Record<string, unknown> = {};
+  if (query.status && query.status !== "ALL") filter.status = query.status;
+  const q = query.q?.trim();
+  if (q) {
+    const pattern = escapeRegexLiteral(q);
+    filter.$or = [
+      { slug: { $regex: pattern, $options: "i" } },
+      { "name.en": { $regex: pattern, $options: "i" } },
+      { "name.ru": { $regex: pattern, $options: "i" } },
+    ];
+  }
+  return filter;
+}
+
+export async function listRoomsForAdmin(page = 1, pageSize = 20, query: Omit<RoomListQuery, "page" | "pageSize"> = {}) {
+  return listRoomsForAdminQuery({ page, pageSize, ...query });
+}
+
+export async function listRoomsForAdminQuery(query: RoomListQuery) {
   const db = await getDb();
-  const skip = (Math.max(page, 1) - 1) * Math.min(pageSize, 50);
-  const limit = Math.min(pageSize, 50);
+  const page = Math.max(query.page ?? 1, 1);
+  const limit = Math.min(query.pageSize ?? 20, 50);
+  const skip = (page - 1) * limit;
+  const filter = roomListFilter(query);
+  const sortField =
+    query.sort === "updatedAt" ? "updatedAt" : query.sort === "name" ? "name.en" : "sortOrder";
+  const sortDir = query.dir === "desc" ? -1 : 1;
   const items = await db
     .collection<RoomDoc>(COLLECTIONS.rooms)
-    .find({})
-    .sort({ sortOrder: 1, updatedAt: -1 })
+    .find(filter)
+    .sort({ [sortField]: sortDir, updatedAt: -1 })
     .skip(skip)
     .limit(limit)
     .toArray();
-  const total = await db.collection(COLLECTIONS.rooms).countDocuments();
-  return { items, total, page: Math.max(page, 1), pageSize: limit };
+  const total = await db.collection(COLLECTIONS.rooms).countDocuments(filter);
+  const published = await db.collection(COLLECTIONS.rooms).countDocuments({ ...filter, status: "PUBLISHED" });
+  const drafts = await db.collection(COLLECTIONS.rooms).countDocuments({ ...filter, status: "DRAFT" });
+  return { items, total, page, pageSize: limit, stats: { published, drafts } };
 }
 
 export async function getRoomById(id: string) {

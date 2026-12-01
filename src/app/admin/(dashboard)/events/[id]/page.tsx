@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin/admin-page";
-import { EventEditor } from "@/components/admin/event-editor";
+import { EventEditorV2 } from "@/components/admin-v2/modules/events/event-editor-v2";
+import { listMediaAssets } from "@/server/repositories/media";
 import { getEventById } from "@/server/repositories/events";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -11,12 +12,14 @@ function dateInput(value: Date) {
 
 export default async function AdminEditEventPage({ params }: PageProps) {
   const { id } = await params;
-  const event = await getEventById(id).catch(() => null);
+  const [event, assets] = await Promise.all([getEventById(id).catch(() => null), listMediaAssets(30).catch(() => [])]);
   if (!event) notFound();
+  const library = assets.map((a) => ({ publicId: String(a.publicId), url: String(a.secureUrl ?? "") }));
 
   return (
     <AdminPage title="Edit event" lede={event.slug}>
-      <EventEditor
+      <EventEditorV2
+        library={library}
         mode="edit"
         initial={{
           id,

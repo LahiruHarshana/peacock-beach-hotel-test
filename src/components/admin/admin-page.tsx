@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { AdminPageHeader } from "@/components/admin-v2/layout/admin-page-header";
+import { cn } from "@/lib/utils";
 
 export function AdminPage({
-  eyebrow = "Staff",
   title,
   lede,
   action,
@@ -14,30 +16,27 @@ export function AdminPage({
   children: ReactNode;
 }) {
   return (
-    <div className="px-5 py-8 sm:px-8 lg:px-10">
-      <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-4 flex items-center gap-3">
-            <span className="h-px w-5 bg-walnut" />
-            <p className="text-[0.65rem] font-medium uppercase tracking-[0.16rem] text-mocha/75">{eyebrow}</p>
-          </div>
-          <h1 className="text-4xl font-medium leading-none tracking-[-0.055em] sm:text-5xl">
-            {title}
-            <span className="font-serif font-normal italic">.</span>
-          </h1>
-          {lede ? <p className="mt-4 max-w-2xl text-sm leading-6 text-mocha/75">{lede}</p> : null}
-        </div>
-        {action}
-      </div>
+    <section className="mx-auto w-full max-w-7xl">
+      <AdminPageHeader title={title} description={lede} actions={action} />
       {children}
-    </div>
+    </section>
   );
 }
 
 export function adminPrimaryLinkClass() {
-  return "inline-flex h-11 items-center rounded-full bg-mocha px-5 text-xs font-medium uppercase tracking-[0.12rem] text-ivory transition-transform hover:-translate-y-0.5";
+  return cn(
+    "inline-flex h-10 items-center rounded-lg bg-[var(--admin-primary)] px-4 text-sm font-medium text-white transition-colors hover:bg-[var(--admin-primary-hover)]",
+  );
 }
 
 export function adminTableClass() {
-  return "overflow-x-auto rounded-[1.4rem] bg-greige ring-1 ring-mocha/[0.06]";
+  return "overflow-x-auto rounded-[var(--admin-radius-lg)] border border-[var(--admin-border)] bg-[var(--admin-surface)] shadow-[var(--admin-shadow-sm)]";
+}
+
+export function AdminPrimaryLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={adminPrimaryLinkClass()}>
+      {children}
+    </Link>
+  );
 }

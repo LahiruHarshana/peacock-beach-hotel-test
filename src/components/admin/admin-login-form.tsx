@@ -3,15 +3,16 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Eye, EyeOff } from "lucide-react";
+import { AdminButton } from "@/components/admin-v2/ui/admin-button";
+import { AdminCard, AdminCardBody } from "@/components/admin-v2/ui/admin-card";
 
 export function AdminLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,25 +40,62 @@ export function AdminLoginForm() {
     router.refresh();
   }
 
+  const inputClass =
+    "h-11 w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] px-3 text-sm text-[var(--admin-text-primary)] outline-none placeholder:text-[var(--admin-text-secondary)] focus:border-[var(--admin-primary)]";
+
   return (
-    <form onSubmit={onSubmit} className="mt-10 space-y-5 rounded-[1.6rem] bg-ivory p-6 shadow-[0_24px_80px_rgb(8_43_45_/_0.1)] ring-1 ring-mocha/[0.06] sm:p-8">
-      <div>
-        <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" required autoComplete="username" />
-      </div>
-      <div>
-        <Label htmlFor="password">Password</Label>
-        <Input id="password" name="password" type="password" required autoComplete="current-password" />
-      </div>
-      {error ? (
-        <p className="text-sm text-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <Button type="submit" disabled={loading} className="w-full">
-        {loading ? "Signing in…" : "Sign in"}
-      </Button>
-      <p className="text-xs leading-5 text-mocha/75">Staff accounts are invite-only. No public registration.</p>
-    </form>
+    <AdminCard>
+      <AdminCardBody>
+        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[var(--admin-text-primary)]">
+              Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoComplete="username"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[var(--admin-text-primary)]">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                className={inputClass}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-[var(--admin-text-secondary)] hover:bg-[var(--admin-surface-muted)]"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+          {error ? (
+            <p className="text-sm text-[var(--admin-error)]" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <AdminButton type="submit" disabled={loading} className="w-full">
+            {loading ? "Signing in…" : "Sign in"}
+          </AdminButton>
+          <p className="text-xs leading-5 text-[var(--admin-text-secondary)]">
+            Staff accounts are invite-only. No public registration.
+          </p>
+        </form>
+      </AdminCardBody>
+    </AdminCard>
   );
 }

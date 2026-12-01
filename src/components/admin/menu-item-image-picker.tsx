@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { resolveMenuImage } from "@/lib/dining/resolve-menu-image";
 import { Label } from "@/components/ui/label";
@@ -68,15 +68,10 @@ type Props = {
 
 export function MenuItemImagePicker({ sortOrder, initialImage = "", name = "image" }: Props) {
   const [image, setImage] = useState(initialImage ?? "");
-  const [sort, setSort] = useState(sortOrder);
   const [uploading, setUploading] = useState(false);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
 
-  useEffect(() => {
-    setSort(sortOrder);
-  }, [sortOrder]);
-
-  const displaySrc = localPreview ?? previewUrl(image, sort);
+  const displaySrc = localPreview ?? previewUrl(image, sortOrder);
 
   const hint = useMemo(() => {
     if (image.trim()) return "Saved image path or URL";

@@ -123,8 +123,7 @@ const approvedLocalizedSchema = localizedStringSchema.superRefine((value, ctx) =
   }
 });
 
-export const siteSettingsUpdateSchema = z
-  .object({
+const siteSettingsFieldsSchema = z.object({
     brandName: approvedLocalizedSchema,
     metaDescription: approvedLocalizedSchema,
     whatsappE164: z
@@ -155,6 +154,18 @@ export const siteSettingsUpdateSchema = z
     galleryAboutImagePublicId: z.string().trim().min(1).max(200).nullable(),
     reviewsImagePublicId: z.string().trim().min(1).max(200).nullable(),
     closerImagePublicId: z.string().trim().min(1).max(200).nullable(),
+  });
+
+export const siteSettingsUpdateSchema = siteSettingsFieldsSchema
+  .extend({
+    version: z.number().int().min(1),
+  })
+  .strict();
+
+export const siteSettingsPatchSchema = siteSettingsFieldsSchema
+  .partial()
+  .extend({
+    version: z.number().int().min(1),
   })
   .strict();
 

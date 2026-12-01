@@ -2,6 +2,7 @@ import "server-only";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { COLLECTIONS } from "@/lib/db/collections";
+import { escapeRegexLiteral } from "@/lib/admin/list-params";
 import { DomainError } from "@/lib/errors/api";
 
 export type EventDoc = {
@@ -45,19 +46,74 @@ export async function getPublishedEventBySlug(slug: string) {
     .findOne({ slug, status: "PUBLISHED" }, { projection: publicProjection });
 }
 
+export type EventListQuery = {
+  page?: number;
+  pageSize?: number;
+  q?: string;
+  status?: "DRAFT" | "PUBLISHED" | "ALL";
+  when?: "upcoming" | "past" | "all";
+};
+
 export async function listEventsForAdmin(page = 1, pageSize = 20) {
+  return listEventsForAdminQuery({ page, pageSize });
+}
+
+export type EventRangeQuery = {
+  from: Date;
+  to: Date;
+  status?: "DRAFT" | "PUBLISHED" | "ALL";
+};
+
+export async function listEventsInRange(query: EventRangeQuery) {
   const db = await getDb();
-  const skip = (Math.max(page, 1) - 1) * Math.min(pageSize, 50);
-  const limit = Math.min(pageSize, 50);
+  const filter: Record<string, unknown> = {
+    startAt: { $lte: query.to },
+    endAt: { $gte: query.from },
+  };
+  if (query.status && query.status !== "ALL") filter.status = query.status;
+  return db
+    .collection<EventDoc>(COLLECTIONS.events)
+    .find(filter)
+    .sort({ startAt: 1 })
+    .limit(200)
+    .project({
+      slug: 1,
+      title: 1,
+      startAt: 1,
+      endAt: 1,
+      status: 1,
+    })
+    .toArray();
+}
+
+export async function listEventsForAdminQuery(query: EventListQuery) {
+  const db = await getDb();
+  const page = Math.max(query.page ?? 1, 1);
+  const limit = Math.min(query.pageSize ?? 20, 50);
+  const skip = (page - 1) * limit;
+  const filter: Record<string, unknown> = {};
+  if (query.status && query.status !== "ALL") filter.status = query.status;
+  const q = query.q?.trim();
+  if (q) {
+    const pattern = escapeRegexLiteral(q);
+    filter.$or = [
+      { slug: { $regex: pattern, $options: "i" } },
+      { "title.en": { $regex: pattern, $options: "i" } },
+      { "title.ru": { $regex: pattern, $options: "i" } },
+    ];
+  }
+  const now = new Date();
+  if (query.when === "upcoming") filter.endAt = { $gte: now };
+  if (query.when === "past") filter.endAt = { $lt: now };
   const items = await db
     .collection<EventDoc>(COLLECTIONS.events)
-    .find({})
+    .find(filter)
     .sort({ startAt: -1 })
     .skip(skip)
     .limit(limit)
     .toArray();
-  const total = await db.collection(COLLECTIONS.events).countDocuments();
-  return { items, total, page: Math.max(page, 1), pageSize: limit };
+  const total = await db.collection(COLLECTIONS.events).countDocuments(filter);
+  return { items, total, page, pageSize: limit };
 }
 
 export async function getEventById(id: string) {

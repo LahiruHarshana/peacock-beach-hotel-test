@@ -60,6 +60,9 @@ export function isSelectablePublicId(
 ): boolean {
   if (hasUnsafeMediaPath(publicId)) return false;
   if (matchesNamespace(publicId, writableMediaNamespace(environment), category)) return true;
+  if (/^peacock-test\/website\/(general|restaurant|rooms)\//.test(publicId)) return true;
+  if (/^peacock\/prod\/website\/(general|restaurant|rooms)\//.test(publicId)) return true;
+  if (/^peacock\/dev\/website\/(general|restaurant|rooms)\//.test(publicId)) return true;
   if (environment === "staging") return false;
   return matchesNamespace(publicId, LEGACY_MEDIA_ROOT, category);
 }

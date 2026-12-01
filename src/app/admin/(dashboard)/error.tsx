@@ -1,5 +1,8 @@
 "use client";
 
+import { AdminButton } from "@/components/admin-v2/ui/admin-button";
+import { AdminCard, AdminCardBody } from "@/components/admin-v2/ui/admin-card";
+
 export default function AdminDashboardError({
   reset,
 }: {
@@ -7,12 +10,16 @@ export default function AdminDashboardError({
   reset: () => void;
 }) {
   return (
-    <div className="px-5 py-16 sm:px-8">
-      <h1 className="font-serif text-3xl">The admin desk is unavailable</h1>
-      <p className="mt-4 max-w-md text-mocha/75">The page could not be loaded. Try again in a moment.</p>
-      <button type="button" className="mt-6 underline" onClick={() => reset()}>
-        Try again
-      </button>
-    </div>
+    <section className="mx-auto w-full max-w-7xl px-0 py-8">
+      <AdminCard>
+        <AdminCardBody>
+          <h1 className="text-xl font-semibold text-[var(--admin-text-primary)]">The admin desk is unavailable</h1>
+          <p className="mt-2 text-sm text-[var(--admin-text-secondary)]">The page could not be loaded. Try again in a moment.</p>
+          <AdminButton type="button" className="mt-4" onClick={() => reset()}>
+            Try again
+          </AdminButton>
+        </AdminCardBody>
+      </AdminCard>
+    </section>
   );
 }

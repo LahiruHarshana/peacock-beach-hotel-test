@@ -15,7 +15,7 @@ export async function POST(req: Request, { params }: Params) {
     if (!parsed.success) {
       return jsonError("VALIDATION_ERROR", "Invalid moderation payload.", requestId, 422);
     }
-    await moderateReview(id, parsed.data.action, user.id);
+    await moderateReview(id, parsed.data.action, user.id, parsed.data.version);
     await writeAuditLog({
       actorId: user.id,
       action: `review.${parsed.data.action.toLowerCase()}`,

@@ -4,14 +4,14 @@ import { fallbackSiteSettings, getSiteSettings } from "@/server/repositories/sit
 
 const primaryLinks = [
   { href: "", key: "home" },
-  { href: "/about", key: "about" },
+  { href: "#story", key: "about" },
   { href: "/rooms", key: "rooms" },
   { href: "/restaurant", key: "restaurant" },
 ] as const;
 
 const experienceLinks = [
-  { href: "/reviews", key: "reviews" },
-  { href: "/events", key: "events" },
+  { href: "#guest-voices", key: "reviews" },
+  { href: "#events", key: "events" },
   { href: "/contact", key: "contact" },
 ] as const;
 

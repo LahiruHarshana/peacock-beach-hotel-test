@@ -13,4 +13,10 @@ export const COLLECTIONS = {
   menuItems: "menu_items",
   diningOrders: "dining_orders",
   roomEnquiries: "room_enquiries",
+  enquiryNotes: "enquiry_notes",
+  enquiryActivities: "enquiry_activities",
+  enquiryFollowUps: "enquiry_follow_ups",
+  websiteMediaSlotMappings: "website_media_slot_mappings",
+  websiteContentDrafts: "website_content_drafts",
+  websiteContentRevisions: "website_content_revisions",
 } as const;

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin/admin-page";
-import { RoomEditor } from "@/components/admin/room-editor";
+import { RoomEditorV2 } from "@/components/admin-v2/modules/rooms/room-editor-v2";
 import { cloudinaryImageUrl } from "@/lib/media/cloudinary";
 import { getRoomById } from "@/server/repositories/rooms";
 
@@ -21,7 +21,7 @@ export default async function AdminEditRoomPage({ params }: PageProps) {
 
   return (
     <AdminPage title="Edit room" lede={room.slug}>
-      <RoomEditor
+      <RoomEditorV2
         mode="edit"
         initial={{
           id,

@@ -1,10 +1,10 @@
 import { AdminPage } from "@/components/admin/admin-page";
-import { EventEditor } from "@/components/admin/event-editor";
+import { EventEditorV2 } from "@/components/admin-v2/modules/events/event-editor-v2";
 
 export default function AdminNewEventPage() {
   return (
     <AdminPage title="New event" lede="Drafts stay off the public events page until you publish them.">
-      <EventEditor mode="create" />
+      <EventEditorV2 mode="create" />
     </AdminPage>
   );
 }

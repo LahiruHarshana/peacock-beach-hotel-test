@@ -1,33 +1,128 @@
-import { AdminPage, adminTableClass } from "@/components/admin/admin-page";
-import { StatusControl } from "@/components/admin/dining-desk";
-import { formatMinutes } from "@/lib/dining/slots";
-import { listReservations } from "@/server/repositories/dining";
+import { Suspense } from "react";
+import { AdminPage } from "@/components/admin/admin-page";
+import { AdminListToolbar } from "@/components/admin-v2/filters/admin-list-toolbar";
+import { AdminPagination } from "@/components/admin-v2/tables/admin-pagination";
+import { AdminCard, AdminCardBody } from "@/components/admin-v2/ui/admin-card";
+import { ReservationsWorkspace, type ReservationRow } from "@/components/admin-v2/modules/dining/reservations-workspace";
+import { hotelTodayDateString } from "@/lib/admin/timezone";
+import {
+  listReservationsForScheduleDate,
+  listReservationsQuery,
+  listTables,
+  reservationCountsByDate,
+  type ReservationStatus,
+} from "@/server/repositories/dining";
 
-const statuses = ["CONFIRMED", "SEATED", "COMPLETED", "NO_SHOW", "CANCELLED"];
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-export default async function AdminReservationsPage() {
-  const { items } = await listReservations();
+function toRow(r: Awaited<ReturnType<typeof listReservationsQuery>>["items"][number]): ReservationRow {
+  return {
+    id: String(r._id),
+    code: r.code,
+    date: r.date,
+    startMinutes: r.startMinutes,
+    endMinutes: r.endMinutes,
+    guestName: r.guestName,
+    email: r.email,
+    phone: r.phone,
+    guests: r.guests,
+    tableId: r.tableId,
+    tableName: r.tableName,
+    status: r.status,
+    notes: r.notes,
+    orderCode: r.orderCode,
+    version: r.version,
+    createdAt: r.createdAt.toISOString(),
+  };
+}
+
+function monthBounds(dateStr: string) {
+  const [y, m] = dateStr.split("-").map(Number);
+  const from = `${y}-${String(m).padStart(2, "0")}-01`;
+  const last = new Date(y!, m!, 0).getDate();
+  const to = `${y}-${String(m).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
+  return { from, to };
+}
+
+export default async function AdminReservationsPage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const page = Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1;
+  const pageSize = Number(Array.isArray(sp.pageSize) ? sp.pageSize[0] : sp.pageSize) || 30;
+  const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q) ?? "";
+  const status = (Array.isArray(sp.status) ? sp.status[0] : sp.status) ?? "ALL";
+  const tableId = (Array.isArray(sp.tableId) ? sp.tableId[0] : sp.tableId) ?? "";
+  const scheduleDate = (Array.isArray(sp.scheduleDate) ? sp.scheduleDate[0] : sp.scheduleDate) ?? hotelTodayDateString();
+  const from = (Array.isArray(sp.from) ? sp.from[0] : sp.from) ?? monthBounds(scheduleDate).from;
+  const to = (Array.isArray(sp.to) ? sp.to[0] : sp.to) ?? monthBounds(scheduleDate).to;
+
+  const today = hotelTodayDateString();
+
+  const [listResult, scheduleItems, countRows, tables] = await Promise.all([
+    listReservationsQuery({
+      page,
+      pageSize,
+      q,
+      status: status === "ALL" ? "ALL" : (status as ReservationStatus),
+      tableId: tableId || undefined,
+    }),
+    listReservationsForScheduleDate(scheduleDate),
+    reservationCountsByDate(from, to),
+    listTables(),
+  ]);
+
+  const todayCount = countRows.find((c) => c._id === today)?.count ?? 0;
+
+  const listRows = listResult.items.map(toRow);
+  const scheduleRows = scheduleItems.map(toRow);
+  const calendarCounts = countRows.map((c) => ({ date: c._id, count: c.count }));
+
   return (
     <AdminPage title="Reservations" lede="Confirmed reservations hold a table for the seating length.">
-      <div className={adminTableClass()}>
-        <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-mocha/10 text-[0.65rem] uppercase tracking-[0.14rem] text-mocha/75">
-            <tr><th className="px-5 py-4">Code</th><th className="px-5 py-4">When</th><th className="px-5 py-4">Table</th><th className="px-5 py-4">Guest</th><th className="px-5 py-4">Order</th><th className="px-5 py-4">Status</th></tr>
-          </thead>
-          <tbody>
-            {items.length === 0 ? <tr><td className="px-5 py-10 text-mocha/75" colSpan={6}>No reservations yet.</td></tr> : items.map((item) => (
-              <tr key={String(item._id)} className="border-b border-mocha/5">
-                <td className="px-5 py-4">{item.code}</td>
-                <td className="px-5 py-4">{item.date} {formatMinutes(item.startMinutes)}</td>
-                <td className="px-5 py-4">{item.tableName} · {item.guests}</td>
-                <td className="px-5 py-4">{item.guestName}</td>
-                <td className="px-5 py-4">{item.orderCode ?? "—"}</td>
-                <td className="px-5 py-4"><StatusControl id={String(item._id)} version={item.version} status={item.status} kind="reservations" options={statuses} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="mb-6 grid gap-3 sm:grid-cols-2">
+        <AdminCard>
+          <AdminCardBody className="py-4">
+            <p className="text-xs text-[var(--admin-text-secondary)]">Today ({today})</p>
+            <p className="text-2xl font-semibold">{todayCount}</p>
+          </AdminCardBody>
+        </AdminCard>
+        <AdminCard>
+          <AdminCardBody className="py-4">
+            <p className="text-xs text-[var(--admin-text-secondary)]">Matching list</p>
+            <p className="text-2xl font-semibold">{listResult.total}</p>
+          </AdminCardBody>
+        </AdminCard>
+      </div>
+      <Suspense fallback={null}>
+        <AdminListToolbar
+          searchValue={q}
+          searchPlaceholder="Search code, guest, or table…"
+          filters={[
+            {
+              name: "status",
+              label: "Status",
+              value: status,
+              options: [{ value: "ALL", label: "All" }, ...STATUSES.map((s) => ({ value: s, label: s }))],
+            },
+            {
+              name: "tableId",
+              label: "Table",
+              value: tableId || "ALL",
+              options: [
+                { value: "ALL", label: "All tables" },
+                ...tables.map((t) => ({ value: String(t._id), label: t.name })),
+              ],
+            },
+          ]}
+        />
+      </Suspense>
+      <ReservationsWorkspace listRows={listRows} scheduleRows={scheduleRows} calendarCounts={calendarCounts} scheduleDate={scheduleDate} />
+      <div className="mt-4">
+        <Suspense fallback={null}>
+          <AdminPagination page={page} pageSize={listResult.pageSize} total={listResult.total} />
+        </Suspense>
       </div>
     </AdminPage>
   );
 }
+
+const STATUSES = ["CONFIRMED", "SEATED", "COMPLETED", "NO_SHOW", "CANCELLED"];
