@@ -27,5 +27,159 @@
     },
     "requestId": "req_092ec531-e889-473c-a122-045dfd0b236f",
     "summary": "PREPARING"
+  },
+  {
+    "_id": {
+      "$oid": "6b0eb89c398595c63ed7cae4"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "media.verify",
+    "targetType": "media",
+    "targetId": "peacock/dev/rooms/pyvztzhdxcdurqamg3xl",
+    "at": {
+      "$date": "2026-12-01T12:07:56.395Z"
+    },
+    "requestId": "req_f8348b13-9800-49df-b0b9-18af29996a24",
+    "summary": "Verified upload peacock/dev/rooms/pyvztzhdxcdurqamg3xl"
+  },
+  {
+    "_id": {
+      "$oid": "6b0eb8c2398595c63ed7cae5"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "room.update",
+    "targetType": "room",
+    "targetId": "6ae97514d535558aca088470",
+    "at": {
+      "$date": "2026-12-01T12:08:34.157Z"
+    },
+    "requestId": "req_9ee24c3d-d8ee-42ab-96d5-7770ed9653ce",
+    "summary": "Updated room 6ae97514d535558aca088470"
+  },
+  {
+    "_id": {
+      "$oid": "6b0eb8e4398595c63ed7cae6"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "media.verify",
+    "targetType": "media",
+    "targetId": "peacock/dev/rooms/d4stmdj76j1ycyzoofdf",
+    "at": {
+      "$date": "2026-12-01T12:09:08.528Z"
+    },
+    "requestId": "req_50a9bd03-d558-40c3-babe-4b4d0cfd83c3",
+    "summary": "Verified upload peacock/dev/rooms/d4stmdj76j1ycyzoofdf"
+  },
+  {
+    "_id": {
+      "$oid": "6b0eb9eb398595c63ed7cae7"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "media.verify",
+    "targetType": "media",
+    "targetId": "peacock/dev/rooms/u1oj15om97fhn5bllfti",
+    "at": {
+      "$date": "2026-12-01T12:13:31.547Z"
+    },
+    "requestId": "req_d925d166-05c7-43a3-ac4c-ce97fec74270",
+    "summary": "Verified upload peacock/dev/rooms/u1oj15om97fhn5bllfti"
+  },
+  {
+    "_id": {
+      "$oid": "6b0eba14398595c63ed7cae8"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "media.verify",
+    "targetType": "media",
+    "targetId": "peacock/dev/rooms/fygjehto2ratoh9rnd0f",
+    "at": {
+      "$date": "2026-12-01T12:14:12.597Z"
+    },
+    "requestId": "req_e096e2af-0ed3-40ba-adb2-7907102c6c02",
+    "summary": "Verified upload peacock/dev/rooms/fygjehto2ratoh9rnd0f"
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebac1398595c63ed7cae9"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "media.verify",
+    "targetType": "media",
+    "targetId": "peacock/dev/rooms/betbvspvarvyzt8sfqpw",
+    "at": {
+      "$date": "2026-12-01T12:17:05.787Z"
+    },
+    "requestId": "req_6652c028-8959-455e-af7e-8c57d51f44ad",
+    "summary": "Verified upload peacock/dev/rooms/betbvspvarvyzt8sfqpw"
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebac4398595c63ed7caea"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "room.update",
+    "targetType": "room",
+    "targetId": "6ae97514d535558aca088470",
+    "at": {
+      "$date": "2026-12-01T12:17:08.690Z"
+    },
+    "requestId": "req_f2ddabe3-fae9-486d-8a7c-cb183c08defc",
+    "summary": "Updated room 6ae97514d535558aca088470"
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebafc398595c63ed7caeb"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "media.verify",
+    "targetType": "media",
+    "targetId": "peacock/dev/rooms/oaejis4e467w6r2ubopr",
+    "at": {
+      "$date": "2026-12-01T12:18:04.420Z"
+    },
+    "requestId": "req_c57d18d3-732d-46eb-9b79-5ad5025ca05d",
+    "summary": "Verified upload peacock/dev/rooms/oaejis4e467w6r2ubopr"
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebb10398595c63ed7caec"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "room.update",
+    "targetType": "room",
+    "targetId": "6ae97514d535558aca088471",
+    "at": {
+      "$date": "2026-12-01T12:18:24.290Z"
+    },
+    "requestId": "req_9c168eff-2b3d-4cbd-be00-5fc467a6e6f6",
+    "summary": "Updated room 6ae97514d535558aca088471"
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebb26398595c63ed7caed"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "media.verify",
+    "targetType": "media",
+    "targetId": "peacock/dev/rooms/boeeoyikgrd7mpzuoqsl",
+    "at": {
+      "$date": "2026-12-01T12:18:46.900Z"
+    },
+    "requestId": "req_7e9ae6fe-3a5e-4670-8edb-c13ab79b3fc5",
+    "summary": "Verified upload peacock/dev/rooms/boeeoyikgrd7mpzuoqsl"
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebb29398595c63ed7caee"
+    },
+    "actorId": "6ae47f60cdaec1b1bda2e6a3",
+    "action": "room.update",
+    "targetType": "room",
+    "targetId": "6ae97515d535558aca088472",
+    "at": {
+      "$date": "2026-12-01T12:18:49.034Z"
+    },
+    "requestId": "req_af15c178-8ca1-4747-bdf4-197a2ba2c971",
+    "summary": "Updated room 6ae97515d535558aca088472"
   }
 ]

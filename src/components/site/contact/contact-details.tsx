@@ -12,8 +12,9 @@ export function ContactDirections({
   address,
   directionsLabel,
   mapPending,
-  mapUrl,
-  mapIsEmbed,
+  directionsUrl,
+  embedUrl,
+  placeName,
   image,
   alt,
 }: {
@@ -22,8 +23,9 @@ export function ContactDirections({
   address: string;
   directionsLabel: string;
   mapPending: string;
-  mapUrl: string | null;
-  mapIsEmbed: boolean;
+  directionsUrl: string | null;
+  embedUrl: string | null;
+  placeName: string;
   image: string;
   alt: string;
 }) {
@@ -66,9 +68,9 @@ export function ContactDirections({
             {title}
           </h2>
           <p className="mt-4 max-w-lg text-sm leading-7 text-mist md:mt-6">{address}</p>
-          {mapUrl ? (
+          {directionsUrl ? (
             <div className="mt-6 md:mt-8">
-              <EventsTextLink href={mapUrl}>{directionsLabel}</EventsTextLink>
+              <EventsTextLink href={directionsUrl}>{directionsLabel}</EventsTextLink>
             </div>
           ) : (
             <p className="mt-6 text-sm text-mist md:mt-8">{mapPending}</p>
@@ -79,8 +81,20 @@ export function ContactDirections({
           data-contact-dir-frame
           className="relative order-1 aspect-[5/4] w-full overflow-hidden rounded-[20px] border border-line bg-canvas shadow-[0_24px_72px_rgb(8_43_45_/_0.1)] will-change-[clip-path] md:order-2"
         >
-          {mapIsEmbed && mapUrl ? (
-            <iframe title={title} src={mapUrl} className="absolute inset-0 h-full w-full border-0" loading="lazy" />
+          {embedUrl ? (
+            <>
+              <iframe
+                title={title}
+                src={embedUrl}
+                className="absolute inset-0 h-full w-full border-0 grayscale-[0.15] contrast-[1.02]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+              {directionsUrl ? (
+                <ContactMapOverlay placeName={placeName} directionsLabel={directionsLabel} directionsUrl={directionsUrl} />
+              ) : null}
+            </>
           ) : (
             <div data-contact-dir-media className="relative h-full w-full will-change-transform">
               <Image src={image} alt={alt} fill className="object-cover" sizes="(min-width:1024px) 46vw, 100vw" />
@@ -89,6 +103,33 @@ export function ContactDirections({
         </div>
       </div>
     </section>
+  );
+}
+
+function ContactMapOverlay({
+  placeName,
+  directionsLabel,
+  directionsUrl,
+}: {
+  placeName: string;
+  directionsLabel: string;
+  directionsUrl: string;
+}) {
+  return (
+    <div className="pointer-events-none absolute inset-x-4 bottom-4 flex justify-end md:inset-x-5 md:bottom-5">
+      <div className="pointer-events-auto w-full max-w-xs rounded-2xl border border-paper/15 bg-canvas/85 p-4 shadow-[0_20px_60px_rgb(8_43_45_/_0.18)] backdrop-blur-md sm:max-w-sm">
+        <p className="text-[0.62rem] font-medium uppercase tracking-[0.18em] text-signal">Peacock</p>
+        <p className="mt-2 text-sm font-medium tracking-[-0.02em] text-paper">{placeName}</p>
+        <a
+          href={directionsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-full border border-paper/20 bg-paper px-4 text-[0.62rem] font-medium uppercase tracking-[0.16em] text-canvas transition-colors hover:bg-signal hover:text-canvas"
+        >
+          {directionsLabel}
+        </a>
+      </div>
+    </div>
   );
 }
 

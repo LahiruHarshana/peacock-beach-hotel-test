@@ -1,30 +1,73 @@
 [
   {
     "_id": {
-      "$oid": "6ae97514d535558aca088470"
+      "$oid": "6b0ebed5e761a46640def807"
     },
-    "slug": "ocean-view-suite",
+    "slug": "sunset-ocean-suite",
     "name": {
-      "en": "Ocean view suite",
-      "ru": "Люкс с видом на океан"
+      "en": "Sunset ocean suite",
+      "ru": "Люкс с видом на закат"
     },
     "description": {
-      "en": "A corner suite with floor-to-ceiling windows toward the bay, king bed, and a shaded balcony for late-afternoon tea.",
-      "ru": "Угловой люкс с панорамными окнами на залив, кровать king size и тенистый балкон для послеобеденного чая."
+      "en": "Vaulted wood ceiling, floor-to-ceiling glass to the bay, and a shaded balcony for golden-hour light over Unawatuna.",
+      "ru": "Деревянный сводчатый потолок, панорамное остекление на залив и тенистый балкон для света заката над Унаватуной."
     },
     "capacity": 2,
     "amenities": [
       "Sea view",
-      "Air conditioning",
       "Balcony",
-      "Breakfast available"
+      "Air conditioning",
+      "King bed"
     ],
     "images": [
       {
-        "publicId": "peacock/dev/rooms/seed-ocean-suite",
+        "publicId": "peacock/dev/rooms/room-sunset-ocean-suite",
         "alt": {
-          "en": "Ocean view suite",
-          "ru": "Люкс с видом на океан"
+          "en": "Sunset ocean suite",
+          "ru": "Люкс с видом на закат"
+        },
+        "order": 0
+      }
+    ],
+    "priceDisplay": 195,
+    "currency": "USD",
+    "status": "PUBLISHED",
+    "sortOrder": 1,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed5e761a46640def808"
+    },
+    "slug": "marble-sea-suite",
+    "name": {
+      "en": "Marble sea suite",
+      "ru": "Мраморный люкс у моря"
+    },
+    "description": {
+      "en": "Upholstered king bed, polished marble floor, and wide glass doors to a balcony above the shoreline.",
+      "ru": "Кровать king с мягким изголовьем, полированный мраморный пол и широкие стеклянные двери на балкон над береговой линией."
+    },
+    "capacity": 2,
+    "amenities": [
+      "Sea view",
+      "Balcony",
+      "Air conditioning",
+      "Marble bathroom"
+    ],
+    "images": [
+      {
+        "publicId": "peacock/dev/rooms/room-marble-sea-suite",
+        "alt": {
+          "en": "Marble sea suite",
+          "ru": "Мраморный люкс у моря"
         },
         "order": 0
       }
@@ -32,85 +75,42 @@
     "priceDisplay": 185,
     "currency": "USD",
     "status": "PUBLISHED",
-    "sortOrder": 1,
-    "version": 1,
-    "seedSource": "demo",
-    "createdAt": {
-      "$date": "2026-11-03T05:45:47.245Z"
-    },
-    "updatedAt": {
-      "$date": "2026-11-03T05:45:47.245Z"
-    }
-  },
-  {
-    "_id": {
-      "$oid": "6ae97514d535558aca088471"
-    },
-    "slug": "garden-deluxe",
-    "name": {
-      "en": "Garden deluxe",
-      "ru": "Делюкс с видом на сад"
-    },
-    "description": {
-      "en": "Ground-floor room opening to the courtyard garden — quiet after dusk, with space for a rollaway bed on request.",
-      "ru": "Номер на первом этаже с выходом во внутренний сад — тихо после заката, по запросу возможна дополнительная кровать."
-    },
-    "capacity": 3,
-    "amenities": [
-      "Garden view",
-      "Air conditioning",
-      "Shower",
-      "Desk"
-    ],
-    "images": [
-      {
-        "publicId": "peacock/dev/rooms/seed-garden-deluxe",
-        "alt": {
-          "en": "Garden deluxe",
-          "ru": "Делюкс с видом на сад"
-        },
-        "order": 0
-      }
-    ],
-    "priceDisplay": 142,
-    "currency": "USD",
-    "status": "PUBLISHED",
     "sortOrder": 2,
     "version": 1,
     "seedSource": "demo",
     "createdAt": {
-      "$date": "2026-11-03T05:45:47.245Z"
+      "$date": "2026-12-01T12:34:29.146Z"
     },
     "updatedAt": {
-      "$date": "2026-11-03T05:45:47.245Z"
+      "$date": "2026-12-01T12:34:29.146Z"
     }
   },
   {
     "_id": {
-      "$oid": "6ae97515d535558aca088472"
+      "$oid": "6b0ebed5e761a46640def809"
     },
-    "slug": "family-beach-room",
+    "slug": "coastal-balcony-room",
     "name": {
-      "en": "Family beach room",
-      "ru": "Семейный номер у пляжа"
+      "en": "Coastal balcony room",
+      "ru": "Номер с прибрежным балконом"
     },
     "description": {
-      "en": "Two connecting zones for families — one queen and twin beds, short walk to the sand, and room for beach gear by the door.",
-      "ru": "Две смежные зоны для семьи — одна queen и две односпальные кровати, короткая дорога к пляжу, место для пляжных вещей у двери."
+      "en": "Wood-framed queen bed, botanical details, and sliding doors to a small balcony facing palms and the coast.",
+      "ru": "Кровать queen в деревянной раме, ботанические акценты и раздвижные двери на небольшой балкон с пальмами и берегом."
     },
-    "capacity": 4,
+    "capacity": 2,
     "amenities": [
-      "Beach access",
+      "Sea view",
+      "Balcony",
       "Air conditioning",
-      "Mini fridge",
-      "Safe"
+      "Garden outlook"
     ],
     "images": [
       {
-        "publicId": "peacock/dev/rooms/seed-courtyard",
+        "publicId": "peacock/dev/rooms/room-coastal-balcony",
         "alt": {
-          "en": "Family beach room",
-          "ru": "Семейный номер у пляжа"
+          "en": "Coastal balcony room",
+          "ru": "Номер с прибрежным балконом"
         },
         "order": 0
       }
@@ -122,10 +122,139 @@
     "version": 1,
     "seedSource": "demo",
     "createdAt": {
-      "$date": "2026-11-03T05:45:47.245Z"
+      "$date": "2026-12-01T12:34:29.146Z"
     },
     "updatedAt": {
-      "$date": "2026-11-03T05:45:47.245Z"
+      "$date": "2026-12-01T12:34:29.146Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed5e761a46640def80a"
+    },
+    "slug": "twin-balcony-room",
+    "name": {
+      "en": "Twin balcony room",
+      "ru": "Двухместный номер с балконом"
+    },
+    "description": {
+      "en": "Twin beds under a pitched wood ceiling, with morning light from glass doors to a balcony table overlooking the bay.",
+      "ru": "Две односпальные кровати под деревянным скатным потолком и утренний свет через стеклянные двери на балкон с видом на залив."
+    },
+    "capacity": 2,
+    "amenities": [
+      "Twin beds",
+      "Sea view",
+      "Balcony",
+      "Air conditioning"
+    ],
+    "images": [
+      {
+        "publicId": "peacock/dev/rooms/room-twin-balcony",
+        "alt": {
+          "en": "Twin balcony room",
+          "ru": "Двухместный номер с балконом"
+        },
+        "order": 0
+      }
+    ],
+    "priceDisplay": 152,
+    "currency": "USD",
+    "status": "PUBLISHED",
+    "sortOrder": 4,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed5e761a46640def80b"
+    },
+    "slug": "vaulted-garden-double",
+    "name": {
+      "en": "Vaulted garden double",
+      "ru": "Двухместный под деревянным сводом"
+    },
+    "description": {
+      "en": "Warm wood ceiling, soft daylight through patterned curtains, and a calm double room set back from the beach path.",
+      "ru": "Тёплый деревянный потолок, мягкий дневной свет сквозь узорные шторы и спокойный двухместный номер в стороне от пляжной тропы."
+    },
+    "capacity": 2,
+    "amenities": [
+      "Garden light",
+      "Air conditioning",
+      "Wood ceiling",
+      "Desk"
+    ],
+    "images": [
+      {
+        "publicId": "peacock/dev/rooms/room-vaulted-garden",
+        "alt": {
+          "en": "Vaulted garden double",
+          "ru": "Двухместный под деревянным сводом"
+        },
+        "order": 0
+      }
+    ],
+    "priceDisplay": 142,
+    "currency": "USD",
+    "status": "PUBLISHED",
+    "sortOrder": 5,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed5e761a46640def80c"
+    },
+    "slug": "family-four-poster",
+    "name": {
+      "en": "Family four-poster",
+      "ru": "Семейный номер с балдахином"
+    },
+    "description": {
+      "en": "Colonial four-poster with mosquito netting plus a second single bed — suited to families who want space without a second room.",
+      "ru": "Колониальная кровать с балдахином и сеткой плюс вторая односпальная кровать — для семей, которым нужно место без второго номера."
+    },
+    "capacity": 4,
+    "amenities": [
+      "Four-poster bed",
+      "Extra single bed",
+      "Air conditioning",
+      "Mosquito net"
+    ],
+    "images": [
+      {
+        "publicId": "peacock/dev/rooms/room-family-four-poster",
+        "alt": {
+          "en": "Family four-poster",
+          "ru": "Семейный номер с балдахином"
+        },
+        "order": 0
+      }
+    ],
+    "priceDisplay": 178,
+    "currency": "USD",
+    "status": "PUBLISHED",
+    "sortOrder": 6,
+    "version": 1,
+    "seedSource": "demo",
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
     }
   }
 ]

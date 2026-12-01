@@ -232,5 +232,232 @@
     "uploadedBy": "seed-demo",
     "usage": "general",
     "width": 1600
+  },
+  {
+    "_id": {
+      "$oid": "6b0eb89c9bae1f89042d918e"
+    },
+    "publicId": "peacock/dev/rooms/pyvztzhdxcdurqamg3xl",
+    "resourceType": "image",
+    "bytes": 2370864,
+    "createdAt": {
+      "$date": "2026-12-01T12:07:56.274Z"
+    },
+    "format": "webp",
+    "height": 4672,
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796126873/peacock/dev/rooms/pyvztzhdxcdurqamg3xl.webp",
+    "uploadedBy": "6ae47f60cdaec1b1bda2e6a3",
+    "usage": "rooms",
+    "width": 7008
+  },
+  {
+    "_id": {
+      "$oid": "6b0eb8e49bae1f89042d91ad"
+    },
+    "publicId": "peacock/dev/rooms/d4stmdj76j1ycyzoofdf",
+    "resourceType": "image",
+    "bytes": 2370864,
+    "createdAt": {
+      "$date": "2026-12-01T12:09:08.429Z"
+    },
+    "format": "webp",
+    "height": 4672,
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796126945/peacock/dev/rooms/d4stmdj76j1ycyzoofdf.webp",
+    "uploadedBy": "6ae47f60cdaec1b1bda2e6a3",
+    "usage": "rooms",
+    "width": 7008
+  },
+  {
+    "_id": {
+      "$oid": "6b0eb9eb9bae1f89042d9570"
+    },
+    "resourceType": "image",
+    "publicId": "peacock/dev/rooms/u1oj15om97fhn5bllfti",
+    "bytes": 2119602,
+    "createdAt": {
+      "$date": "2026-12-01T12:13:31.448Z"
+    },
+    "format": "webp",
+    "height": 4672,
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796127208/peacock/dev/rooms/u1oj15om97fhn5bllfti.webp",
+    "uploadedBy": "6ae47f60cdaec1b1bda2e6a3",
+    "usage": "rooms",
+    "width": 7008
+  },
+  {
+    "_id": {
+      "$oid": "6b0eba149bae1f89042d96bd"
+    },
+    "publicId": "peacock/dev/rooms/fygjehto2ratoh9rnd0f",
+    "resourceType": "image",
+    "bytes": 2170304,
+    "createdAt": {
+      "$date": "2026-12-01T12:14:12.490Z"
+    },
+    "format": "webp",
+    "height": 4672,
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796127249/peacock/dev/rooms/fygjehto2ratoh9rnd0f.webp",
+    "uploadedBy": "6ae47f60cdaec1b1bda2e6a3",
+    "usage": "rooms",
+    "width": 7008
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebac19bae1f89042d9773"
+    },
+    "publicId": "peacock/dev/rooms/betbvspvarvyzt8sfqpw",
+    "resourceType": "image",
+    "bytes": 2370864,
+    "createdAt": {
+      "$date": "2026-12-01T12:17:05.689Z"
+    },
+    "format": "webp",
+    "height": 4672,
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796127422/peacock/dev/rooms/betbvspvarvyzt8sfqpw.webp",
+    "uploadedBy": "6ae47f60cdaec1b1bda2e6a3",
+    "usage": "rooms",
+    "width": 7008
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebafc9bae1f89042d9787"
+    },
+    "publicId": "peacock/dev/rooms/oaejis4e467w6r2ubopr",
+    "resourceType": "image",
+    "bytes": 2119602,
+    "createdAt": {
+      "$date": "2026-12-01T12:18:04.327Z"
+    },
+    "format": "webp",
+    "height": 4672,
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796127481/peacock/dev/rooms/oaejis4e467w6r2ubopr.webp",
+    "uploadedBy": "6ae47f60cdaec1b1bda2e6a3",
+    "usage": "rooms",
+    "width": 7008
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebb269bae1f89042d979c"
+    },
+    "resourceType": "image",
+    "publicId": "peacock/dev/rooms/boeeoyikgrd7mpzuoqsl",
+    "bytes": 2170304,
+    "createdAt": {
+      "$date": "2026-12-01T12:18:46.813Z"
+    },
+    "format": "webp",
+    "height": 4672,
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796127524/peacock/dev/rooms/boeeoyikgrd7mpzuoqsl.webp",
+    "uploadedBy": "6ae47f60cdaec1b1bda2e6a3",
+    "usage": "rooms",
+    "width": 7008
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed69bae1f89042d9906"
+    },
+    "publicId": "peacock/dev/rooms/room-coastal-balcony",
+    "bytes": 198868,
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "format": "webp",
+    "height": 1466,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796128462/peacock/dev/rooms/room-coastal-balcony.webp",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 2200
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed69bae1f89042d9907"
+    },
+    "publicId": "peacock/dev/rooms/room-twin-balcony",
+    "bytes": 209202,
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "format": "webp",
+    "height": 1466,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796128463/peacock/dev/rooms/room-twin-balcony.webp",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 2200
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed79bae1f89042d9908"
+    },
+    "publicId": "peacock/dev/rooms/room-vaulted-garden",
+    "bytes": 237106,
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "format": "webp",
+    "height": 1466,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796128464/peacock/dev/rooms/room-vaulted-garden.webp",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 2200
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed89bae1f89042d9909"
+    },
+    "publicId": "peacock/dev/rooms/room-marble-sea-suite",
+    "bytes": 164188,
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "format": "webp",
+    "height": 2200,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796128465/peacock/dev/rooms/room-marble-sea-suite.webp",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 1466
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed89bae1f89042d990a"
+    },
+    "publicId": "peacock/dev/rooms/room-family-four-poster",
+    "bytes": 211766,
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "format": "webp",
+    "height": 1466,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796128466/peacock/dev/rooms/room-family-four-poster.webp",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 2200
+  },
+  {
+    "_id": {
+      "$oid": "6b0ebed99bae1f89042d990b"
+    },
+    "publicId": "peacock/dev/rooms/room-sunset-ocean-suite",
+    "bytes": 227768,
+    "createdAt": {
+      "$date": "2026-12-01T12:34:29.146Z"
+    },
+    "format": "webp",
+    "height": 1466,
+    "resourceType": "image",
+    "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796128467/peacock/dev/rooms/room-sunset-ocean-suite.webp",
+    "seedSource": "demo",
+    "uploadedBy": "seed-demo",
+    "usage": "rooms",
+    "width": 2200
   }
 ]

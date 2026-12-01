@@ -9,6 +9,7 @@ import { girlPhoto } from "@/lib/content/girl-photos";
 import { homePhoto } from "@/lib/content/home-photos";
 import { publicText } from "@/lib/content/public-copy";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { resolveContactMap } from "@/lib/maps/google-maps";
 import { fallbackSiteSettings, getSiteSettings } from "@/server/repositories/site-settings";
 
 export async function generateMetadata({ params }: LocalePageProps) {
@@ -26,10 +27,11 @@ export default async function ContactPage({ params }: LocalePageProps) {
   const settings = await getSiteSettings().catch(() => fallbackSiteSettings);
   const lang = locale === "ru" ? "ru" : "en";
   const address = publicText(settings.address[lang], t("addressPending"));
-  const mapIsEmbed = Boolean(settings.mapUrl && /google\.[^/]+\/maps|maps\.google\./.test(settings.mapUrl));
+  const map = resolveContactMap(settings.mapUrl);
+  const brandName = publicText(settings.brandName[lang], "Peacock Beach Hotel");
 
   const methods = [
-    { index: "01", label: t("address"), value: address, href: settings.mapUrl ?? undefined },
+    { index: "01", label: t("address"), value: address, href: map.directionsUrl ?? undefined },
     ...(settings.whatsappE164
       ? [{ index: "02", label: enquiry("whatsapp"), value: settings.whatsappE164, href: `https://wa.me/${settings.whatsappE164.replace(/\D/g, "")}` }]
       : []),
@@ -56,8 +58,9 @@ export default async function ContactPage({ params }: LocalePageProps) {
         address={address}
         directionsLabel={t("directions")}
         mapPending={t("mapPending")}
-        mapUrl={settings.mapUrl}
-        mapIsEmbed={mapIsEmbed}
+        directionsUrl={map.directionsUrl}
+        embedUrl={map.embedUrl}
+        placeName={brandName}
         image={homePhoto("terrace")}
         alt={t("title")}
       />

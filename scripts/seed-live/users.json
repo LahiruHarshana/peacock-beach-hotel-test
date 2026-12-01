@@ -7,12 +7,12 @@
     "name": "Hotel Owner",
     "role": "OWNER",
     "status": "ACTIVE",
-    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$8faEd/wDuJAqo3WyBTgc1w$gyvBAgSVCRkjI65SLQn0mQ00wW5W6h6KtukJHGE8kiE",
+    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$s7jJYtUpAQaCs16Os1eK3A$UvkSdA81gRrzkzFRLo6KO+jHESitXEAoXZu8rkq8r1Q",
     "createdAt": {
       "$date": "2026-10-30T11:28:32.752Z"
     },
     "updatedAt": {
-      "$date": "2026-11-23T03:36:19.208Z"
+      "$date": "2026-12-01T07:07:39.082Z"
     },
     "tokenVersion": 3
   },
@@ -25,13 +25,13 @@
       "$date": "2026-11-03T05:45:47.245Z"
     },
     "name": "Content Editor",
-    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$AL4tu8cKz2jT0PVN6c28wA$7rIUz9+FRzu1xtMyV/ju2hQHa0+1Fwl6hgLxuFYmVIQ",
+    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$s7jJYtUpAQaCs16Os1eK3A$UvkSdA81gRrzkzFRLo6KO+jHESitXEAoXZu8rkq8r1Q",
     "role": "EDITOR",
     "seedSource": "demo",
     "status": "ACTIVE",
     "tokenVersion": 0,
     "updatedAt": {
-      "$date": "2026-11-03T05:45:47.245Z"
+      "$date": "2026-12-01T07:07:39.082Z"
     }
   },
   {
@@ -43,13 +43,13 @@
       "$date": "2026-11-03T05:45:47.245Z"
     },
     "name": "Review Moderator",
-    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$AL4tu8cKz2jT0PVN6c28wA$7rIUz9+FRzu1xtMyV/ju2hQHa0+1Fwl6hgLxuFYmVIQ",
+    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$s7jJYtUpAQaCs16Os1eK3A$UvkSdA81gRrzkzFRLo6KO+jHESitXEAoXZu8rkq8r1Q",
     "role": "REVIEW_MODERATOR",
     "seedSource": "demo",
     "status": "ACTIVE",
     "tokenVersion": 0,
     "updatedAt": {
-      "$date": "2026-11-03T05:45:47.245Z"
+      "$date": "2026-12-01T07:07:39.082Z"
     }
   }
 ]

@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "_id": {
+      "$oid": "6b0eb85b9bae1f89042d9178"
+    },
+    "bucket": "login:admin@peacockbeach.local:1995696",
+    "count": 2,
+    "expiresAt": {
+      "$date": "2026-12-01T12:36:51.649Z"
+    },
+    "scope": "login:admin@peacockbeach.local"
+  }
+]

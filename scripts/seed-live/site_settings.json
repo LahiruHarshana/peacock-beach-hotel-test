@@ -17,12 +17,12 @@
     "galleryAboutImagePublicId": "peacock/dev/general/seed-story",
     "galleryEventsImagePublicId": "peacock/dev/events/seed-monsoon",
     "galleryRestaurantImagePublicId": "peacock/dev/restaurant/seed-dining",
-    "galleryRoomsImagePublicId": "peacock/dev/rooms/seed-ocean-suite",
+    "galleryRoomsImagePublicId": "peacock/dev/rooms/room-sunset-ocean-suite",
     "heroImagePublicId": "peacock/dev/general/seed-hero",
     "lastUpdatedAt": {
-      "$date": "2026-11-03T05:45:47.245Z"
+      "$date": "2026-12-01T12:34:29.146Z"
     },
-    "mapUrl": "https://maps.google.com/?q=Unawatuna+Beach+Sri+Lanka",
+    "mapUrl": "https://maps.app.goo.gl/Dnf7xhUE5m5vkWi37",
     "metaDescription": {
       "en": "Beachfront rooms and dining in Unawatuna. Enquire directly for availability — no instant booking on this website.",
       "ru": "Номера и ресторан у пляжа в Унаватуне. Уточняйте наличие напрямую — мгновенное бронирование на сайте недоступно."

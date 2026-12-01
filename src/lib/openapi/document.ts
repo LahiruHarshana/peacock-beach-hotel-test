@@ -34,7 +34,7 @@ function jsonRequest(schema: string, example: unknown) {
 const versionExample = { version: 1 };
 const lookupExample = { code: "SEEDR001", email: "nimal@example.com" };
 const roomExample = {
-  slug: "ocean-view-suite",
+  slug: "sunset-ocean-suite",
   name: copy,
   description,
   capacity: 2,
@@ -486,7 +486,7 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
             checkOut: "2026-12-05",
             guests: 2,
             channel: "whatsapp",
-            roomSlug: "ocean-view-suite",
+            roomSlug: "sunset-ocean-suite",
             locale: "en",
           }),
           responses: {
