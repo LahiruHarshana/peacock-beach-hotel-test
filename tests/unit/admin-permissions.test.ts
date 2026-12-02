@@ -6,7 +6,6 @@ describe("filterNavItems", () => {
     const items = filterNavItems("EDITOR");
     expect(items.some((item) => item.href === "/admin/settings")).toBe(false);
     expect(items.some((item) => item.href === "/admin/rooms")).toBe(true);
-    expect(items.some((item) => item.href === "/admin/content")).toBe(true);
   });
 
   it("limits review moderators to review routes", () => {

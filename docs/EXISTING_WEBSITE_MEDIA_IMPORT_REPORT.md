@@ -1,21 +1,19 @@
 # Existing website media import report
 
-**Staging apply executed:** 2026-12-01  
-**Evidence:** `data/existing-website-media-import-execution.json`, `data/dynamic-website-media-audit.json`
+**Last staging apply:** 2026-12-02 (`data/existing-website-media-import-execution.json`)  
+**Production apply:** not executed (owner-only)
 
-## Discovery totals
+## Discovery totals (current repository)
 
 | Item | Count |
 | --- | ---: |
-| Original assets discovered (`public/**`) | 50 |
-| Original images (raster) | 44 |
-| Original videos | **0** (verified — no `<video>` / video files in repo) |
+| Files under `public/**` | 51 |
+| Raster images | 45 |
+| Videos | **0** (verified — see Phase 04 report §2) |
 | Content slot mappings | 49 |
-| Importable images (WebP-first; skips JPEG when WebP twin exists) | 39 |
+| Hardcoded path change | `/images/correct.jpeg` → `home-photos.lounge` + `site-images.thatchedLounge` |
 
-## Staging probe (read-only)
-
-Command:
+## Staging Cloudinary probe (executed)
 
 ```bash
 PEACOCK_MEDIA_IMPORT_PROBE_CLOUDINARY=1 \
@@ -24,7 +22,12 @@ PEACOCK_MEDIA_IMPORT_TARGET=staging \
 pnpm media:import-existing:dry-run
 ```
 
-Results: `peacock-test/website` namespace — **44** assets would upload, **0** reuse, **44** Mongo records missing (pre-apply).
+| Result | Value |
+| --- | ---: |
+| Namespace | `peacock-test/website` |
+| Planned upload | 1 (`correct.jpeg`) |
+| Planned reuse | 40 |
+| JPEG archival twins skipped | 5 (post-04.1 twin logic) |
 
 ## Staging apply (executed)
 
@@ -35,27 +38,44 @@ PEACOCK_MEDIA_IMPORT_TARGET=staging \
 pnpm media:import-existing:apply
 ```
 
-| Item | First apply | Second apply (idempotency) |
+| Result | First apply | Second apply (idempotency) |
 | --- | ---: | ---: |
-| Cloudinary uploaded | 39 | 0 |
-| Cloudinary reused | — | 44 |
-| Mongo registered | 39 | 0 |
-| Mongo skipped (existing) | — | 39 |
-| Slot mappings written | 49 | 0 |
-| Slot mappings skipped | — | 49 |
+| Cloudinary uploaded | 1 | 0 |
+| Cloudinary reused | 40 | 41 |
+| Mongo registered (new) | 1 | 0 |
+| Mongo skipped | 39 | 40 |
+| Slot mappings written | 0 | 0 |
+| Slot mappings skipped | 49 | 49 |
 
-**Note:** Five JPG camera masters share slug stems with on-site WebP assets. They are **not** displayed publicly. First apply attempted overlapping IDs; import now **excludes JPEG when a WebP twin exists** to prevent checksum conflicts.
+Slot mappings were already present; apply refreshed slot `publicPath` values for updated hardcoded modules (including `correct.jpeg`).
 
-## Protected assets
+**Archival JPG / WebP:** `DSC08285-Edit (1).JPG` is skipped as an archival twin of live WebP `DSC08285-Edit-1.webp` (`isArchivalJpegTwin` compares proposed public IDs). Public site keeps WebP only.
 
-- `isExistingWebsiteAsset` / `isProtected` set on registered staging assets
-- Deletion blocked in admin when protected or referenced (drafts, slots, DB entities)
+**Reconciliation:** `pnpm media:reconcile` → `data/media-reconciliation-table.json`. Phase 04.1 report documents 41 reuse vs 40 unique IDs on staging.
 
-## Public website
+**Production read-only audit (not run):**
 
-**No rendering changes.** Imports do not switch live `Image src` to Cloudinary URLs.
+```bash
+PEACOCK_MEDIA_IMPORT_ALLOW_PRODUCTION=1 \
+PEACOCK_ENV_FILE=.env.production.local \
+pnpm media:audit-production-readonly
+```
 
-## Production (not executed)
+## Dynamic database audit (staging)
+
+```bash
+PEACOCK_ENV_FILE=.env.staging.local pnpm media:audit-dynamic
+```
+
+Output: `data/dynamic-website-media-audit.json` — **40** protected `media_assets` on staging; no published rooms/events/menu in staging DB (public site uses hardcoded photography + local paths).
+
+## CMS integration
+
+- **Website Content Studio:** `/admin/content` (nav: *Website content*)
+- **All repository files:** tab **All repository media** (51 entries with local previews)
+- **Slots API:** `GET /api/admin/website-media/slots?section=` with section-scoped `content:read` (or section permissions)
+
+## Production prerequisites (owner)
 
 ```bash
 PEACOCK_MEDIA_IMPORT_APPLY=1 \
@@ -65,9 +85,4 @@ PEACOCK_MEDIA_IMPORT_TARGET=production \
 pnpm media:import-existing:apply
 ```
 
-Owner must verify manifest, dynamic audit, and visual baselines before running.
-
-## Related
-
-- [`docs/ADMIN_UPGRADE_PHASE_04_CMS_REPORT.md`](ADMIN_UPGRADE_PHASE_04_CMS_REPORT.md) — Content Studio + workflow
-- [`docs/EXISTING_WEBSITE_MEDIA_INVENTORY.md`](EXISTING_WEBSITE_MEDIA_INVENTORY.md) — inventory reference
+Additive only. Does not switch public rendering or overwrite published content.

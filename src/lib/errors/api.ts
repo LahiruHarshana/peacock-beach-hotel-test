@@ -37,7 +37,10 @@ export function getRequestId(req?: NextRequest): string {
 }
 
 export function mapThrownError(error: unknown, requestId: string): Response {
-  if (error instanceof Error && error.name === "CrmTransactionUnavailableError") {
+  if (
+    error instanceof Error &&
+    (error.name === "CrmTransactionUnavailableError" || error.name === "CmsTransactionUnavailableError")
+  ) {
     return jsonError("INTERNAL_ERROR", error.message, requestId, 503);
   }
   if (error instanceof AuthError) {

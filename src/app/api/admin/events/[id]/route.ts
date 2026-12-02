@@ -4,6 +4,8 @@ import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/erro
 import { requireAdminPermission } from "@/lib/auth/session";
 import { deleteEventIfVersionMatches, updateEventIfVersionMatches } from "@/server/repositories/events";
 import { writeAuditLog } from "@/server/audit/write-audit-log";
+import { getEventById } from "@/server/repositories/events";
+import { recordDirectEditRevision } from "@/server/services/website-content-revisions";
 import { z } from "zod";
 
 type Params = { params: Promise<{ id: string }> };
@@ -24,6 +26,10 @@ export async function PATCH(req: Request, { params }: Params) {
     const { version, status, ...update } = parsed.data;
     void status;
     await updateEventIfVersionMatches(id, version, update);
+    const event = await getEventById(id);
+    if (event?.slug) {
+      await recordDirectEditRevision({ entityKey: `event:${event.slug}`, actorId: user.id, summary: `event.update ${id}` });
+    }
     await writeAuditLog({
       actorId: user.id,
       action: "event.update",

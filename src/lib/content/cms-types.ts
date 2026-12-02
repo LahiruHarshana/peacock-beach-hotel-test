@@ -5,7 +5,8 @@ export type ContentEntityKind =
   | "room"
   | "event"
   | "menu_item"
-  | "site_settings";
+  | "site_settings"
+  | "repository_file";
 
 export type ContentStudioSectionId =
   | "homepage"
@@ -16,7 +17,8 @@ export type ContentStudioSectionId =
   | "reviews"
   | "contact"
   | "footer"
-  | "settings";
+  | "settings"
+  | "media_archive";
 
 export type ContentMediaField = {
   key: string;
@@ -41,7 +43,13 @@ export type ContentEntityView = {
   liveStatus?: string;
 };
 
-export type WebsiteContentDraftStatus = "DRAFT" | "IN_REVIEW" | "APPROVED" | "PUBLISHED" | "ARCHIVED";
+export type WebsiteContentDraftStatus =
+  | "DRAFT"
+  | "IN_REVIEW"
+  | "CHANGES_REQUESTED"
+  | "APPROVED"
+  | "PUBLISHED"
+  | "ARCHIVED";
 
 export type WebsiteContentDraftDoc = {
   _id: import("mongodb").ObjectId;
@@ -60,6 +68,8 @@ export type WebsiteContentDraftDoc = {
   approvedBy?: string;
   approvedAt?: Date;
   publishedAt?: Date;
+  approvedContentVersion?: number;
+  translationFields?: Record<string, { en?: string; ru?: string }>;
 };
 
 export type ContentSectionDefinition = {
@@ -67,4 +77,13 @@ export type ContentSectionDefinition = {
   label: string;
   readPermission: AdminPermission;
   writePermission: AdminPermission;
+};
+
+export type ContentCompareRow = {
+  key: string;
+  kind: "media" | "text";
+  status: "unchanged" | "changed" | "added" | "removed";
+  label: string;
+  live?: unknown;
+  draft?: unknown;
 };

@@ -3,7 +3,7 @@
  * Dry-run by default. Apply requires explicit authorization flags.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "dotenv";
 import { readFileSync } from "node:fs";
@@ -12,12 +12,13 @@ import { v2 as cloudinary } from "cloudinary";
 import { COLLECTIONS } from "../src/lib/db/collections";
 import { isAllowedImage } from "../src/lib/media/policy";
 import { assertNamedEnvironment, DATABASE_NAMES } from "../src/lib/security/database-target";
+import { websiteImportNamespace, resolveWebsiteImportTarget } from "../src/lib/media/website-import-ids";
 import {
   buildMediaInventory,
+  isArchivalJpegTwin,
   type LocalMediaFileRecord,
   type MediaInventory,
 } from "./lib/existing-website-media-core";
-import { websiteImportNamespace, type MediaImportTarget } from "../src/lib/media/website-import-ids";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, "..");
@@ -29,6 +30,8 @@ type ExecutionReport = {
   generatedAt: string;
   environment: string;
   database: string;
+  importTarget: string;
+  cloudinaryNamespace: string;
   inventorySummary: {
     localFiles: number;
     images: number;
@@ -41,41 +44,32 @@ type ExecutionReport = {
     reused: number;
     uploaded: number;
     skippedSvg: number;
+    skippedJpegTwin: number;
     errors: Array<{ publicId: string; message: string }>;
   };
   mongodb: {
     mediaRegistered: number;
     mediaSkippedExisting: number;
+    mediaUpdatedMetadata: number;
     slotMappingsWritten: number;
     slotMappingsSkipped: number;
     errors: Array<{ key: string; message: string }>;
   };
   mappingConflicts: Array<{ publicPath: string; publicIds: string[] }>;
-  importTarget: MediaImportTarget;
-  cloudinaryNamespace: string;
   probe?: {
     plannedUploads: number;
     plannedReuse: number;
     plannedSkipSvg: number;
+    plannedSkipJpegTwin: number;
     mongoRecordsExisting: number;
     mongoRecordsMissing: number;
     identityConflicts: Array<{ publicId: string; message: string }>;
   };
 };
 
-function resolveImportTarget(): MediaImportTarget {
-  const raw = process.env.PEACOCK_MEDIA_IMPORT_TARGET ?? process.env.PEACOCK_ENV ?? "development";
-  if (raw === "staging" || raw === "production") return raw;
-  return "development";
-}
-
 function loadEnv() {
   const apply = process.argv.includes("--apply");
-  const envFile =
-    process.env.PEACOCK_ENV_FILE ??
-    (apply || process.env.PEACOCK_MEDIA_IMPORT_PROBE_CLOUDINARY === "1"
-      ? ".env.staging.local"
-      : ".env.local");
+  const envFile = process.env.PEACOCK_ENV_FILE ?? (apply ? ".env.staging.local" : ".env.local");
   const parsed = parse(readFileSync(resolve(repoRoot, envFile), "utf8"));
   for (const [key, value] of Object.entries(parsed)) {
     if (process.env[key] === undefined) process.env[key] = value;
@@ -145,6 +139,12 @@ function detectMappingConflicts(inventory: MediaInventory) {
     .map(([publicPath, ids]) => ({ publicPath, publicIds: [...ids].sort() }));
 }
 
+function importableImages(inventory: MediaInventory) {
+  return inventory.localFiles.filter(
+    (f) => f.fileExists && f.mediaType === "image" && !isArchivalJpegTwin(f, inventory.localFiles),
+  );
+}
+
 async function planCloudinary(file: LocalMediaFileRecord) {
   if (!file.fileExists) return { action: "missing" as const };
   if (file.mediaType === "vector") return { action: "skip_svg" as const };
@@ -179,43 +179,45 @@ async function registerMediaAsset(
   bytes: number,
   format: string,
 ) {
-  const existing = await db.collection(COLLECTIONS.mediaAssets).findOne({
-    $or: [{ publicId: file.proposedPublicId }, { originalSourcePath: file.publicPath }],
-  });
+  const existing = await db.collection(COLLECTIONS.mediaAssets).findOne({ publicId: file.proposedPublicId });
   if (existing?.checksum && file.checksumSha256 && existing.checksum !== file.checksumSha256) {
-    throw new Error(`Checksum conflict for ${file.proposedPublicId}`);
-  }
-  if (existing && existing.publicId !== file.proposedPublicId) {
-    throw new Error(`originalSourcePath already mapped to ${existing.publicId}`);
+    if (existing.originalSourcePath === file.publicPath) {
+      // Metadata refresh for same path (e.g. slot path change in code)
+    } else {
+      throw new Error(`Checksum conflict for ${file.proposedPublicId}`);
+    }
   }
   const now = new Date();
+  const setOnInsert = {
+    publicId: file.proposedPublicId,
+    resourceType: "image" as const,
+    createdAt: now,
+  };
+  const setFields = {
+    secureUrl,
+    bytes,
+    format,
+    width,
+    height,
+    usage: file.cloudinaryCategory,
+    originalFileName: file.originalFileName,
+    originalSourcePath: file.publicPath,
+    sourceType: "LOCAL_EXISTING",
+    checksum: file.checksumSha256,
+    isExistingWebsiteAsset: true,
+    isProtected: true,
+    updatedAt: now,
+  };
   await db.collection(COLLECTIONS.mediaAssets).updateOne(
     { publicId: file.proposedPublicId, resourceType: "image" },
-    {
-      $setOnInsert: {
-        publicId: file.proposedPublicId,
-        resourceType: "image" as const,
-        createdAt: now,
-        isExistingWebsiteAsset: true,
-        isProtected: true,
-      },
-      $set: {
-        secureUrl,
-        bytes,
-        format,
-        width,
-        height,
-        usage: file.cloudinaryCategory,
-        originalFileName: file.originalFileName,
-        originalSourcePath: file.publicPath,
-        sourceType: "LOCAL_EXISTING",
-        checksum: file.checksumSha256,
-        updatedAt: now,
-      },
-    },
+    { $setOnInsert: setOnInsert, $set: setFields },
     { upsert: true },
   );
-  return existing ? "skipped" : "registered";
+  if (!existing) return "registered" as const;
+  if (existing.originalSourcePath !== file.publicPath || existing.checksum !== file.checksumSha256) {
+    return "updated" as const;
+  }
+  return "skipped" as const;
 }
 
 async function registerSlotMappings(db: Awaited<ReturnType<MongoClient["db"]>>, inventory: MediaInventory) {
@@ -253,45 +255,47 @@ async function registerSlotMappings(db: Awaited<ReturnType<MongoClient["db"]>>, 
 async function main() {
   const { apply, envFile, parsed } = loadEnv();
   assertApplyAuthorized(apply, parsed);
-  const importTarget = resolveImportTarget();
+  const importTarget = resolveWebsiteImportTarget(process.env.PEACOCK_MEDIA_IMPORT_TARGET);
   const inventory = buildMediaInventory(repoRoot, importTarget);
   mkdirSync(dirname(outManifest), { recursive: true });
   writeFileSync(outManifest, `${JSON.stringify(inventory, null, 2)}\n`);
 
-  const probe = {
-    plannedUploads: 0,
-    plannedReuse: 0,
-    plannedSkipSvg: 0,
-    mongoRecordsExisting: 0,
-    mongoRecordsMissing: 0,
-    identityConflicts: [] as Array<{ publicId: string; message: string }>,
-  };
+  const importable = importableImages(inventory);
+  const probe = process.env.PEACOCK_MEDIA_IMPORT_PROBE_CLOUDINARY === "1" || apply;
 
   const report: ExecutionReport = {
     mode: apply ? "apply" : "dry-run",
     generatedAt: new Date().toISOString(),
-    environment: process.env.PEACOCK_ENV ?? importTarget,
+    environment: process.env.PEACOCK_ENV ?? "development",
     database: parsed.MONGODB_DB ?? "(not loaded)",
-    inventorySummary: inventorySummary(inventory),
-    cloudinary: { reused: 0, uploaded: 0, skippedSvg: 0, errors: [] },
-    mongodb: { mediaRegistered: 0, mediaSkippedExisting: 0, slotMappingsWritten: 0, slotMappingsSkipped: 0, errors: [] },
-    mappingConflicts: detectMappingConflicts(inventory),
     importTarget,
     cloudinaryNamespace: websiteImportNamespace(importTarget),
-    probe,
+    inventorySummary: inventorySummary(inventory),
+    cloudinary: { reused: 0, uploaded: 0, skippedSvg: 0, skippedJpegTwin: 0, errors: [] },
+    mongodb: {
+      mediaRegistered: 0,
+      mediaSkippedExisting: 0,
+      mediaUpdatedMetadata: 0,
+      slotMappingsWritten: 0,
+      slotMappingsSkipped: 0,
+      errors: [],
+    },
+    mappingConflicts: detectMappingConflicts(inventory),
+    probe: probe
+      ? {
+          plannedUploads: 0,
+          plannedReuse: 0,
+          plannedSkipSvg: 0,
+          plannedSkipJpegTwin: inventory.localFiles.filter((f) => isArchivalJpegTwin(f, inventory.localFiles)).length,
+          mongoRecordsExisting: 0,
+          mongoRecordsMissing: 0,
+          identityConflicts: [],
+        }
+      : undefined,
   };
 
-  const importable = inventory.localFiles.filter((f) => {
-    if (!f.fileExists || f.mediaType !== "image") return false;
-    if (/\.jpe?g$/i.test(f.publicPath)) {
-      const webpTwin = f.publicPath.replace(/\.jpe?g$/i, ".webp");
-      if (inventory.localFiles.some((other) => other.publicPath === webpTwin)) return false;
-    }
-    return true;
-  });
-  const probeMode = process.env.PEACOCK_MEDIA_IMPORT_PROBE_CLOUDINARY === "1";
   let cloudinaryReady = false;
-  if (apply || probeMode) {
+  if (probe) {
     try {
       configureCloudinary(parsed);
       cloudinaryReady = true;
@@ -300,108 +304,117 @@ async function main() {
     }
   }
 
-  let mongoDb: Awaited<ReturnType<MongoClient["db"]>> | null = null;
-  let mongoClient: MongoClient | null = null;
-  if ((apply || probeMode) && parsed.MONGODB_URI && parsed.MONGODB_DB) {
-    mongoClient = new MongoClient(parsed.MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
-    await mongoClient.connect();
-    mongoDb = mongoClient.db(parsed.MONGODB_DB);
+  let dbClient: MongoClient | null = null;
+  if ((apply || probe) && parsed.MONGODB_URI && parsed.MONGODB_DB) {
+    dbClient = new MongoClient(parsed.MONGODB_URI, { serverSelectionTimeoutMS: 12000 });
+    await dbClient.connect();
   }
 
-  try {
-    for (const file of importable) {
-      if (mongoDb) {
-        const doc = await mongoDb.collection(COLLECTIONS.mediaAssets).findOne({
-          $or: [{ publicId: file.proposedPublicId }, { originalSourcePath: file.publicPath }],
-        });
-        if (doc) {
-          probe.mongoRecordsExisting += 1;
-          if (doc.checksum && file.checksumSha256 && doc.checksum !== file.checksumSha256) {
-            probe.identityConflicts.push({
+  for (const file of inventory.localFiles) {
+    if (isArchivalJpegTwin(file, inventory.localFiles)) {
+      report.cloudinary.skippedJpegTwin += 1;
+      continue;
+    }
+    if (!importable.includes(file)) continue;
+    if (!cloudinaryReady) continue;
+
+    try {
+      const plan = await planCloudinary(file);
+      if (plan.action === "skip_svg") {
+        report.cloudinary.skippedSvg += 1;
+        if (report.probe) report.probe.plannedSkipSvg += 1;
+        continue;
+      }
+      if (plan.action === "reuse") {
+        report.cloudinary.reused += 1;
+        if (report.probe) report.probe.plannedReuse += 1;
+        if (dbClient && report.probe) {
+          const db = dbClient.db(parsed.MONGODB_DB!);
+          const exists = await db.collection(COLLECTIONS.mediaAssets).findOne({ publicId: file.proposedPublicId });
+          if (exists) report.probe.mongoRecordsExisting += 1;
+          else report.probe.mongoRecordsMissing += 1;
+          if (exists?.checksum && exists.checksum !== file.checksumSha256 && exists.originalSourcePath !== file.publicPath) {
+            report.probe.identityConflicts.push({
               publicId: file.proposedPublicId,
               message: `Mongo checksum mismatch for ${file.publicPath}`,
             });
           }
-        } else {
-          probe.mongoRecordsMissing += 1;
         }
+        if (apply && dbClient) {
+          const db = dbClient.db(parsed.MONGODB_DB!);
+          const status = await registerMediaAsset(
+            db,
+            file,
+            plan.secureUrl,
+            file.width,
+            file.height,
+            file.bytes,
+            file.format,
+          );
+          if (status === "registered") report.mongodb.mediaRegistered += 1;
+          else if (status === "updated") report.mongodb.mediaUpdatedMetadata += 1;
+          else report.mongodb.mediaSkippedExisting += 1;
+        }
+        continue;
       }
-
-      if (!cloudinaryReady) continue;
-
-      try {
-        const plan = await planCloudinary(file);
-        if (plan.action === "skip_svg") {
-          report.cloudinary.skippedSvg += 1;
-          probe.plannedSkipSvg += 1;
+      if (plan.action === "upload") {
+        if (report.probe) report.probe.plannedUploads += 1;
+        if (dbClient && report.probe) {
+          const db = dbClient.db(parsed.MONGODB_DB!);
+          const exists = await db.collection(COLLECTIONS.mediaAssets).findOne({ publicId: file.proposedPublicId });
+          if (exists) report.probe.mongoRecordsExisting += 1;
+          else report.probe.mongoRecordsMissing += 1;
+        }
+        if (!apply) {
+          console.log(`[dry-run] would upload ${file.publicPath} → ${file.proposedPublicId}`);
           continue;
         }
-        if (plan.action === "reuse") {
-          report.cloudinary.reused += 1;
-          probe.plannedReuse += 1;
-          if (apply && mongoDb) {
-            const status = await registerMediaAsset(
-              mongoDb,
-              file,
-              plan.secureUrl,
-              file.width,
-              file.height,
-              file.bytes,
-              file.format,
-            );
-            if (status === "registered") report.mongodb.mediaRegistered += 1;
-            else report.mongodb.mediaSkippedExisting += 1;
-          }
-          continue;
-        }
-        if (plan.action === "upload") {
-          probe.plannedUploads += 1;
-          if (!apply) continue;
-          const uploaded = await uploadOriginal(file);
-          report.cloudinary.uploaded += 1;
-          if (mongoDb) {
-            const status = await registerMediaAsset(
-              mongoDb,
-              file,
-              String(uploaded.secure_url),
-              uploaded.width ?? file.width,
-              uploaded.height ?? file.height,
-              uploaded.bytes ?? file.bytes,
-              String(uploaded.format),
-            );
-            if (status === "registered") report.mongodb.mediaRegistered += 1;
-            else report.mongodb.mediaSkippedExisting += 1;
-          }
-        }
-      } catch (error) {
-        report.cloudinary.errors.push({
-          publicId: file.proposedPublicId,
-          message:
-          error instanceof Error
-            ? error.message
-            : typeof error === "object" && error && "message" in error
-              ? String((error as { message?: string }).message)
-              : String(error),
-        });
+        const uploaded = await uploadOriginal(file);
+        report.cloudinary.uploaded += 1;
+        const db = dbClient!.db(parsed.MONGODB_DB!);
+        const status = await registerMediaAsset(
+          db,
+          file,
+          String(uploaded.secure_url),
+          uploaded.width ?? file.width,
+          uploaded.height ?? file.height,
+          uploaded.bytes ?? file.bytes,
+          String(uploaded.format),
+        );
+        if (status === "registered") report.mongodb.mediaRegistered += 1;
+        else if (status === "updated") report.mongodb.mediaUpdatedMetadata += 1;
+        else report.mongodb.mediaSkippedExisting += 1;
       }
+    } catch (error) {
+      report.cloudinary.errors.push({
+        publicId: file.proposedPublicId,
+        message: error instanceof Error ? error.message : String(error),
+      });
     }
+  }
 
-    if (apply && mongoDb) {
-      const slotResult = await registerSlotMappings(mongoDb, inventory);
+  if (apply && dbClient) {
+    try {
+      const db = dbClient.db(parsed.MONGODB_DB!);
+      const slotResult = await registerSlotMappings(db, inventory);
       report.mongodb.slotMappingsWritten = slotResult.written;
       report.mongodb.slotMappingsSkipped = slotResult.skipped;
-    } else {
-      console.log(
-        `[${report.mode}] target=${importTarget} namespace=${report.cloudinaryNamespace} files=${importable.length} slots=${inventory.slotMappings.length} env=${envFile}`,
-      );
-      if (probeMode) {
-        console.log(
-          `[probe] uploads=${probe.plannedUploads} reuse=${probe.plannedReuse} mongo_missing=${probe.mongoRecordsMissing} mongo_existing=${probe.mongoRecordsExisting}`,
-        );
-      }
+    } catch (error) {
+      report.mongodb.errors.push({ key: "slot_mappings", message: error instanceof Error ? error.message : String(error) });
     }
-  } finally {
-    await mongoClient?.close().catch(() => undefined);
+  }
+
+  if (dbClient) await dbClient.close();
+
+  if (!apply) {
+    console.log(
+      `[dry-run] ${importable.length} importable image(s); ${inventory.slotMappings.length} slot mappings; env: ${envFile}; namespace: ${report.cloudinaryNamespace}`,
+    );
+    if (report.probe) {
+      console.log(
+        `[probe] uploads=${report.probe.plannedUploads} reuse=${report.probe.plannedReuse} mongoMissing=${report.probe.mongoRecordsMissing}`,
+      );
+    }
   }
 
   writeFileSync(outReport, `${JSON.stringify(report, null, 2)}\n`);

@@ -78,19 +78,7 @@ export async function inspectMediaUsage(publicId: string): Promise<MediaUsageRep
     }
   }
 
-  const draftHits = await db
-    .collection(COLLECTIONS.websiteContentDrafts)
-    .find({ "mediaFields.publicId": publicId, status: { $ne: "ARCHIVED" } })
-    .project({ entityKey: 1, status: 1 })
-    .limit(50)
-    .toArray();
-  for (const draft of draftHits) {
-    references.push({
-      resourceType: "content_draft",
-      resourceId: String(draft._id),
-      field: `${draft.entityKey} (${draft.status})`,
-    });
-  }
+  const assetDoc = await db.collection(COLLECTIONS.mediaAssets).findOne({ publicId });
 
   const slotHits = await db
     .collection(COLLECTIONS.websiteMediaSlotMappings)
@@ -106,7 +94,24 @@ export async function inspectMediaUsage(publicId: string): Promise<MediaUsageRep
     });
   }
 
-  const assetDoc = await db.collection(COLLECTIONS.mediaAssets).findOne({ publicId });
+  const draftQuery = assetDoc?.originalSourcePath
+    ? {
+        $or: [{ "mediaFields.publicId": publicId }, { "mediaFields.previewPath": assetDoc.originalSourcePath }],
+      }
+    : { "mediaFields.publicId": publicId };
+  const draftHits = await db
+    .collection(COLLECTIONS.websiteContentDrafts)
+    .find(draftQuery)
+    .project({ entityKey: 1, status: 1 })
+    .limit(50)
+    .toArray();
+  for (const draft of draftHits) {
+    references.push({
+      resourceType: "content_draft",
+      resourceId: String(draft.entityKey),
+      field: String(draft.status ?? "DRAFT"),
+    });
+  }
   if (assetDoc?.isProtected || assetDoc?.isExistingWebsiteAsset) {
     notes.push("Marked as protected original website asset.");
   }

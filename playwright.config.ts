@@ -35,7 +35,7 @@ export default defineConfig({
     },
     {
       name: "chromium-authenticated",
-      testMatch: /admin-(authenticated|crm-workflows)\.spec\.ts/,
+      testMatch: /admin-(authenticated|crm-workflows|content-cms)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         storageState: "tests/e2e/.auth/admin.json",

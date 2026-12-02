@@ -1,101 +1,75 @@
 # Admin Upgrade — Phase 04: Website CMS & Original Media Import
 
-**Date:** 2026-12-01  
-**Public site:** Unchanged rendering (`src/lib/content/*`, `public/**`, site components not retargeted)
+**Updated:** 2026-12-02 (Phase 04.1 completion — see `docs/ADMIN_UPGRADE_PHASE_04_1_COMPLETION_REPORT.md`)  
+**Public site:** Rendering unchanged (`src/lib/content/*`, `public/**`, cinematic components untouched)
 
 ## 1. Executive summary
 
-Phase 04 delivers **Website Content Studio** (`/admin/content`), **content draft / review / publish APIs**, **staging original-media import** to Cloudinary + MongoDB, and **protected asset policy** extensions. The live website continues to use existing hardcoded and database resolution paths.
-
 | Area | Status |
 | --- | --- |
-| Original media inventory | Verified (50 files, 44 raster images, 0 videos) |
-| Staging Cloudinary + Mongo import | **Executed** (see §4) |
-| Idempotent re-import | **Verified** on staging |
-| Website Content Studio UI | **Implemented** |
-| Draft / approve / publish workflow | **Implemented** (API + audit; no auto live changes) |
-| Translation Center (message JSON) | **Out of scope** — UI copy remains in `messages/*.json` by design |
-| Public visual regression | Partial — Playwright path check added; full viewport matrix pending owner run |
+| Original media inventory | **51** repo files, **45** images, **0** videos |
+| Hardcoded updates preserved | `correct.jpeg` in `home-photos` + `site-images` (live paths unchanged in code) |
+| Staging import | **Executed** — 40 reuse + 1 new upload (`correct`) |
+| Import idempotency | **Verified** (second apply: 0 uploads, 41 reuse) |
+| Website Content Studio | `/admin/content` + **All repository media** tab |
+| Content permissions | `content:read/write/approve/publish` on OWNER; EDITOR read/write |
+| Dynamic DB audit | `pnpm media:audit-dynamic` → `data/dynamic-website-media-audit.json` |
+| Production import | **Not executed** — command documented below |
 
 ## 2. Video verification (evidence)
 
-Repository scan found **no public video playback**:
+| Check | Result |
+| --- | --- |
+| `public/**` video extensions | None |
+| `<video>` in `src/components` | None (hero uses `HeroMedia` + `next/image` still) |
+| Cloudinary `resourceType: video` on site | Not used on public pages |
+| Env-configured hero video | Not present |
 
-- No `<video>` or `.mp4` / `.webm` / `.mov` under `public/**`
-- No `videoSrc` / hero video env wiring in `src/components/**`
-- `HeroMedia` and homepage hero use **still photography** (`homePhoto("hero")` → `/p-images/DSC08350-HDR.webp`)
-
-**Conclusion:** Zero videos is accurate; nothing was fabricated.
+**Conclusion:** Zero videos is correct; nothing fabricated.
 
 ## 3. Website Content Studio
 
-**Route:** `/admin/content` (`content:read`; section-scoped permissions via `CONTENT_STUDIO_SECTIONS`)
+**Route:** `/admin/content`
 
-**Features:**
+**Sections (permission-scoped):** Homepage, About, Rooms, Restaurant, Events, Reviews, Contact, Footer, Settings, **All repository media**
 
-- Section tabs: Homepage, About, Rooms, Restaurant, Events, Reviews, Contact, Footer, Settings (filtered by role)
-- Each entity shows **original preview** (`previewPath` and/or Cloudinary `secureUrl`), import status, protected flag, rendering source (`hardcoded` vs `database`)
-- **Create draft from live** → `POST /api/admin/content/drafts` (snapshots current media; does not alter published content)
-- Workflow APIs: submit → approve (`content:approve`) → publish (`content:publish`)
-- Static slots: publish writes **revision record only** (public still code-managed)
-- Dynamic: publish updates rooms / events / menu images with version checks (explicit action only)
+Each entity shows:
 
-**Supporting APIs:**
+- Local **previewPath** (same URL the public site would request)
+- Cloudinary **publicId** / `secureUrl` when registered on staging
+- Rendering source (`hardcoded` vs `database`)
+- Protected + import status
+- **Create draft from live** (does not change published content)
 
-- `GET /api/admin/content/sections`
-- `GET /api/admin/content/entities?section=`
-- `GET /api/admin/content/drafts`, `PATCH /api/admin/content/drafts/[id]`
-- `GET /api/admin/content/revisions?entityKey=`
-- `GET /api/admin/website-media/slots?section=` (`content:read` + section permission)
+**APIs:** `/api/admin/content/*`, `/api/admin/website-media/slots`
 
-**Collections:** `website_content_drafts`, `website_content_revisions`, `website_media_slot_mappings` (indexes in `ensureDatabaseIndexes`)
+## 4. Staging media import (executed evidence)
 
-## 4. Staging media import (executed)
+See `data/existing-website-media-import-execution.json` (2026-12-02).
 
-**Probe** (`PEACOCK_MEDIA_IMPORT_PROBE_CLOUDINARY=1`, `.env.staging.local`, target `staging`):
+- Namespace: `peacock-test/website/{general|restaurant|rooms}/…`
+- Protected flags on `media_assets`
+- 49 `website_media_slot_mappings` rows
 
-- Namespace: `peacock-test/website`
-- Planned uploads: 44, reuse: 0, Mongo missing: 44
+Policy update: `matchesWebsiteImportPublicId` allows admin display of `peacock-test/website/*` assets.
 
-**First apply:**
+## 5. Dynamic media (staging DB)
 
-- Cloudinary uploaded: **39**
-- Mongo `media_assets` registered: **39**
-- Slot mappings written: **49**
-- Upload errors: **5** JPG archival masters colliding with `.webp` public IDs (same slug) — JPGs are **not** used on the public site; import script now **skips JPEG when a WebP twin exists**
+Staging database currently has **no published rooms/events/menu**; audit documents effective public fallbacks (`HOME_PHOTOS`, `FOOD_PHOTOS`, `resolveMenuImage`). Demo seed data is not mixed into this audit when collections are empty.
 
-**Second apply (idempotency):**
-
-- Cloudinary reuse: **44**, uploads: **0**
-- Mongo skipped existing: **39**; slot mappings skipped: **49**
-- No duplicate uploads or slot overwrites
-
-Evidence: `data/existing-website-media-import-execution.json`
-
-## 5. Dynamic database media audit
-
-`pnpm media:audit-dynamic` (staging) → `data/dynamic-website-media-audit.json`
-
-Reports published rooms/events/menu effective images, including `resolveMenuImage` fallbacks and empty room galleries falling back to `HOME_PHOTOS`.
-
-## 6. Protection policy
-
-- `isExistingWebsiteAsset` / `isProtected` on imported assets
-- `inspectMediaUsage` includes slot mappings, hardcoded registry, **content drafts**
-- Protected assets cannot be deleted via admin media UI
-
-## 7. Tests & gates
+## 6. Tests & gates (this session)
 
 | Gate | Result |
 | --- | --- |
-| `pnpm typecheck` | Pass |
 | `pnpm lint` | Pass |
 | `pnpm test` | 36 passed, 5 skipped |
-| `pnpm build` | Pass (with network for Mongo at build time) |
-| `tests/e2e/public-media-paths.spec.ts` | Added (hero still references `DSC08350-HDR`) |
-| Full Playwright matrix (EN/RU viewports) | Not run in this session |
+| `pnpm build` | Pass |
+| CMS drafts / publishing / translations / revisions | Implemented (`/admin/content/*`) |
+| OpenAPI CMS paths | Merged (`content-admin-paths.ts`) |
+| `pnpm media:reconcile` / `media:verify-slots` | 40 assets / 49 slots, 0 issues (dev DB snapshot) |
+| Full EN/RU viewport screenshot matrix | Not run (Playwright browsers not installed) |
 
-## 8. Production import prerequisites (owner)
+## 7. Production import (owner only)
 
 ```bash
 PEACOCK_MEDIA_IMPORT_APPLY=1 \
@@ -105,20 +79,6 @@ PEACOCK_MEDIA_IMPORT_TARGET=production \
 pnpm media:import-existing:apply
 ```
 
-Requirements:
+## 8. Public protection
 
-- MongoDB `peacock_beach_prod` (or approved production DB name)
-- Cloudinary namespace `peacock/prod/website/*`
-- Owner review of manifest + dynamic audit
-- Explicit approval before apply (additive only; no public URL cutover)
-
-## 9. Remaining items
-
-- OpenAPI paths for `/api/admin/content/*` (not yet merged into `document.ts`)
-- Publishing Center UI (APIs complete; studio links to endpoints)
-- Full before/after screenshot matrix per acceptance spec
-- Resolve/re-import the 5 archival JPG duplicates only if business requires Cloudinary copies (optional; not used on site)
-
-## 10. Public protection
-
-No intentional edits to `src/app/[locale]/**` public pages or cinematic components for this phase. CMS previews use the same paths the site already serves.
+No intentional changes to public page components for CMS previews. Hardcoded slots remain authoritative until an approved cutover.

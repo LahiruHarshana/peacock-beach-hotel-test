@@ -9,6 +9,7 @@ import {
   updateSiteSettingsAtomic,
 } from "@/server/repositories/site-settings";
 import { writeAuditLog } from "@/server/audit/write-audit-log";
+import { recordDirectEditRevision } from "@/server/services/website-content-revisions";
 
 function validateImageIds(data: {
   heroImagePublicId: string | null;
@@ -114,6 +115,7 @@ export async function PATCH(req: Request) {
       return jsonError("FORBIDDEN", "An image is outside the active media namespace.", requestId, 403);
     }
     const saved = await updateSiteSettingsAtomic(fields, expectedVersion);
+    await recordDirectEditRevision({ entityKey: "settings:main", actorId: user.id, summary: "settings.patch" });
     await writeAuditLog({
       actorId: user.id,
       action: "settings.patch",
@@ -164,6 +166,7 @@ export async function PUT(req: Request) {
       );
     }
     const saved = await updateSiteSettingsAtomic(fields, expectedVersion);
+    await recordDirectEditRevision({ entityKey: "settings:main", actorId: user.id, summary: "settings.update" });
     await writeAuditLog({
       actorId: user.id,
       action: "settings.update",

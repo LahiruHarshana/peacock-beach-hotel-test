@@ -9,7 +9,7 @@ export async function POST(req: Request, { params }: Params) {
   try {
     const user = await requireAdminPermission("content:publish", req);
     const { id } = await params;
-    const draft = await publishApprovedDraft({ id, actorId: user.id, requestId });
+    const draft = await publishApprovedDraft({ id, actorId: user.id, role: user.role, requestId });
     return jsonSuccess({ draft }, requestId);
   } catch (error) {
     return mapThrownError(error, requestId);

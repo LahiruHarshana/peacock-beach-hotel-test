@@ -1,14 +1,22 @@
 import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/errors/api";
 import { requireAdminPermission } from "@/lib/auth/session";
+import type { WebsiteContentDraftStatus } from "@/lib/content/cms-types";
 import { createDraftFromLiveEntity, listContentDrafts } from "@/server/services/website-content-cms";
 
 export async function GET(req: Request) {
   const requestId = getRequestId();
   try {
     await requireAdminPermission("content:read", req);
-    const entityKey = new URL(req.url).searchParams.get("entityKey") ?? undefined;
-    const items = await listContentDrafts(entityKey);
-    return jsonSuccess({ items }, requestId);
+    const sp = new URL(req.url).searchParams;
+    const result = await listContentDrafts({
+      entityKey: sp.get("entityKey") ?? undefined,
+      status: (sp.get("status") as WebsiteContentDraftStatus | null) ?? undefined,
+      authorId: sp.get("authorId") ?? undefined,
+      q: sp.get("q") ?? undefined,
+      page: Number(sp.get("page")) || undefined,
+      limit: Number(sp.get("limit")) || undefined,
+    });
+    return jsonSuccess(result, requestId);
   } catch (error) {
     return mapThrownError(error, requestId);
   }
@@ -22,7 +30,11 @@ export async function POST(req: Request) {
     if (!body.entityKey?.trim()) {
       return jsonError("VALIDATION_ERROR", "entityKey is required.", requestId, 422);
     }
-    const draft = await createDraftFromLiveEntity({ entityKey: body.entityKey.trim(), actorId: user.id });
+    const draft = await createDraftFromLiveEntity({
+      entityKey: body.entityKey.trim(),
+      actorId: user.id,
+      role: user.role,
+    });
     return jsonSuccess({ draft }, requestId, 201);
   } catch (error) {
     return mapThrownError(error, requestId);

@@ -28,7 +28,10 @@
     "db:seed-live": "tsx scripts/seed-live.ts",
     "media:import-existing:dry-run": "tsx scripts/import-existing-website-media.ts",
     "media:import-existing:apply": "PEACOCK_MEDIA_IMPORT_APPLY=1 tsx scripts/import-existing-website-media.ts --apply",
-    "media:audit-dynamic": "tsx scripts/audit-dynamic-website-media.ts"
+    "media:audit-dynamic": "tsx scripts/audit-dynamic-website-media.ts",
+    "media:reconcile": "tsx scripts/reconcile-website-media.ts",
+    "media:verify-slots": "tsx scripts/verify-media-slot-mappings.ts",
+    "media:audit-production-readonly": "tsx scripts/audit-production-media-readonly.ts"
   },
   "dependencies": {
     "@auth/mongodb-adapter": "^3.11.1",

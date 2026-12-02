@@ -9,7 +9,11 @@ const primaryLinks = [
   { href: "/contact", key: "contact" },
 ] as const;
 
-const experienceLinks = [] as const;
+const experienceLinks: ReadonlyArray<{ href: string; key: "events" | "reviews" | "about" }> = [
+  { href: "/events", key: "events" },
+  { href: "/reviews", key: "reviews" },
+  { href: "/about", key: "about" },
+];
 
 export async function SiteFooter() {
   const t = await getTranslations("Footer");

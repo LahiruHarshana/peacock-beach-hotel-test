@@ -24,8 +24,8 @@ export const PERMISSIONS = [
   "enquiries:export",
   "content:read",
   "content:write",
-  "content:publish",
   "content:approve",
+  "content:publish",
 ] as const;
 
 export type AdminPermission = (typeof PERMISSIONS)[number];
@@ -39,10 +39,10 @@ const rolePermissions: Record<UserRole, readonly AdminPermission[]> = {
     "events:write",
     "reviews:read",
     "media:write",
-    "content:read",
-    "content:write",
     "dining:read",
     "dining:write",
+    "content:read",
+    "content:write",
   ],
   REVIEW_MODERATOR: ["reviews:read", "reviews:moderate"],
   /**

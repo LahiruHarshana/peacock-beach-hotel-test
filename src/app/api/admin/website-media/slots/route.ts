@@ -1,4 +1,4 @@
-import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/errors/api";
+import { getRequestId, jsonSuccess, mapThrownError } from "@/lib/errors/api";
 import { getAdminSessionUser } from "@/lib/auth/session";
 import { roleHasPermission } from "@/lib/auth/roles";
 import { sectionById } from "@/lib/content/cms-sections";
@@ -14,12 +14,25 @@ export async function GET(req: Request) {
     if (section) {
       const def = sectionById(section);
       if (!def || !roleHasPermission(user.role, def.readPermission)) {
-        return jsonError("FORBIDDEN", "Not allowed for this section.", requestId, 403);
+        throw new Error("FORBIDDEN");
       }
     } else if (!roleHasPermission(user.role, "content:read")) {
-      return jsonError("FORBIDDEN", "content:read required.", requestId, 403);
+      throw new Error("FORBIDDEN");
     }
-    const items = await listWebsiteMediaSlotsForAdmin(section ?? undefined);
+    let items = await listWebsiteMediaSlotsForAdmin();
+    if (section) {
+      items = items.filter((slot) => {
+        if (section === "media_archive") return false;
+        const page = slot.page.toLowerCase();
+        if (section === "homepage") return page.includes("home") || page === "multi";
+        if (section === "about") return page.includes("about") || page === "multi";
+        if (section === "rooms") return page.includes("room");
+        if (section === "restaurant") return page.includes("restaurant") || slot.cloudinaryCategory === "restaurant";
+        if (section === "events") return page.includes("event");
+        if (section === "contact") return page.includes("contact") || page === "multi";
+        return true;
+      });
+    }
     return jsonSuccess({ items, count: items.length }, requestId);
   } catch (error) {
     return mapThrownError(error, requestId);

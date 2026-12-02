@@ -1,4 +1,6 @@
 import "server-only";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { resolveMenuImage } from "@/lib/dining/resolve-menu-image";
 import { HOME_PHOTOS } from "@/lib/content/home-photos";
 import type {
@@ -45,11 +47,16 @@ function slotSections(contentModule: string, page: string): ContentStudioSection
   return ["homepage"];
 }
 
-async function importStatusForPath(publicPath: string, publicId?: string) {
+async function registeredAssetForPath(publicPath: string, fallbackPublicId?: string) {
   const db = await getDb();
   const doc = await db.collection(COLLECTIONS.mediaAssets).findOne({
-    $or: [{ originalSourcePath: publicPath }, ...(publicId ? [{ publicId }] : [])],
+    $or: [{ originalSourcePath: publicPath }, ...(fallbackPublicId ? [{ publicId: fallbackPublicId }] : [])],
   });
+  return doc;
+}
+
+async function importStatusForPath(publicPath: string, publicId?: string) {
+  const doc = await registeredAssetForPath(publicPath, publicId);
   if (doc?.secureUrl) return "registered" as const;
   return "local_only" as const;
 }
@@ -86,9 +93,19 @@ export async function hydrateStaticImportStatus(entities: ContentEntityView[]) {
   for (const entity of entities) {
     for (const field of entity.mediaFields) {
       if (field.previewPath) {
+        const registered = await registeredAssetForPath(field.previewPath, field.publicId ?? undefined);
+        if (registered?.publicId) field.publicId = String(registered.publicId);
         field.importStatus = await importStatusForPath(field.previewPath, field.publicId ?? undefined);
-      }
-      if (field.publicId && canDisplayPublicId(field.publicId)) {
+        if (registered?.secureUrl) {
+          field.secureUrl = String(registered.secureUrl);
+        } else if (field.publicId && canDisplayPublicId(field.publicId)) {
+          try {
+            field.secureUrl = cloudinaryImageUrl(field.publicId, 600);
+          } catch {
+            field.secureUrl = null;
+          }
+        }
+      } else if (field.publicId && canDisplayPublicId(field.publicId)) {
         try {
           field.secureUrl = cloudinaryImageUrl(field.publicId, 600);
         } catch {
@@ -98,6 +115,44 @@ export async function hydrateStaticImportStatus(entities: ContentEntityView[]) {
     }
   }
   return entities;
+}
+
+function repositoryArchiveEntities(): ContentEntityView[] {
+  const manifestPath = join(process.cwd(), "data/existing-website-media-manifest.json");
+  if (!existsSync(manifestPath)) return [];
+  type ManifestFile = {
+    publicPath: string;
+    originalFileName: string;
+    proposedPublicId: string;
+    fileExists: boolean;
+    mediaType: string;
+  };
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { localFiles: ManifestFile[] };
+  const slotPaths = new Set(buildWebsiteMediaSlotMappings().map((slot) => slot.publicPath));
+  return manifest.localFiles
+    .filter((file) => file.fileExists && file.mediaType === "image")
+    .map((file) => ({
+      entityKey: `archive:${file.publicPath}`,
+      kind: "repository_file" as const,
+      sectionId: "media_archive" as const,
+      title: file.originalFileName,
+      subtitle: slotPaths.has(file.publicPath)
+        ? "On public site (hardcoded slot)"
+        : "Repository original (archival / unused in code)",
+      mediaFields: [
+        {
+          key: "file",
+          label: file.publicPath,
+          previewPath: file.publicPath,
+          publicId: file.proposedPublicId,
+          renderingSource: slotPaths.has(file.publicPath) ? ("hardcoded" as const) : ("database" as const),
+          isProtected: true,
+          importStatus: "pending" as const,
+        },
+      ],
+      locale: "all" as const,
+      liveStatus: slotPaths.has(file.publicPath) ? "live_hardcoded" : "repository_only",
+    }));
 }
 
 export async function buildContentStudioSnapshot(sectionId?: ContentStudioSectionId) {
@@ -245,10 +300,15 @@ export async function buildContentStudioSnapshot(sectionId?: ContentStudioSectio
     });
   }
 
+  entities.push(...repositoryArchiveEntities());
   await hydrateStaticImportStatus(entities);
 
   if (!sectionId) return entities;
+  if (sectionId === "media_archive") {
+    return entities.filter((entity) => entity.sectionId === "media_archive");
+  }
   return entities.filter((entity) => {
+    if (entity.sectionId === "media_archive") return false;
     if (entity.kind !== "static_slot") return entity.sectionId === sectionId;
     const slotKey = entity.entityKey.replace(/^static:/, "");
     const slot = buildWebsiteMediaSlotMappings().find((s) => s.slotKey === slotKey);

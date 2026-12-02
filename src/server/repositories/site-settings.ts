@@ -39,7 +39,7 @@ export const fallbackSiteSettings: SiteSettingsDoc = {
     en: "Peacock Beach Hotel",
     ru: "Peacock Beach Hotel",
   },
-  whatsappE164: null,
+  whatsappE164: "+94787866151",
   telegramUrl: null,
   address: {
     en: "CONTENT REQUIRED — Unawatuna address pending client approval",

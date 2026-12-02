@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T16:36:11.846Z",
+  "generatedAt": "2026-12-02T03:46:40.912Z",
   "database": "peacock_beach_staging",
   "envFile": ".env.staging.local",
   "summary": {
@@ -7,7 +7,7 @@
     "publishedRooms": 0,
     "events": 0,
     "menuItems": 0,
-    "protectedMediaAssets": 39
+    "protectedMediaAssets": 40
   },
   "rooms": [],
   "events": [],
@@ -247,6 +247,12 @@
       "publicId": "peacock-test/website/rooms/room-vaulted-garden",
       "originalSourcePath": "/rooms/room-vaulted-garden.webp",
       "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796142959/peacock-test/website/rooms/room-vaulted-garden.webp"
+    },
+    {
+      "_id": "6b0f94829bae1f89042e1390",
+      "publicId": "peacock-test/website/general/correct",
+      "originalSourcePath": "/images/correct.jpeg",
+      "secureUrl": "https://res.cloudinary.com/j2zrkybc/image/upload/v1796183169/peacock-test/website/general/correct.jpg"
     }
   ]
 }

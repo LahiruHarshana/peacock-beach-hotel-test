@@ -8,10 +8,6 @@ import { GIRL_PHOTOS } from "@/lib/content/girl-photos";
 import { HOME_PHOTOS } from "@/lib/content/home-photos";
 import { ROOM_HIGHLIGHT_IMAGES } from "@/lib/content/room-highlight-photos";
 import { SITE_IMAGES } from "@/lib/content/site-images";
-import {
-  proposedWebsiteImportPublicId,
-  type MediaImportTarget,
-} from "@/lib/media/website-import-ids";
 
 export type WebsiteMediaSlotMapping = {
   slotKey: string;
@@ -36,9 +32,21 @@ export const EXISTING_ROOM_STILL_PUBLIC_IDS: Record<string, string> = {
   "/rooms/room-sunset-ocean-suite.webp": "peacock/dev/rooms/room-sunset-ocean-suite",
 };
 
+const ASSET_SLUG = /[^a-z0-9]+/gi;
+
 function normalizePublicPath(path: string): string {
   const decoded = decodeURI(path.trim());
   return decoded.startsWith("/") ? decoded : `/${decoded}`;
+}
+
+function slugFromPublicPath(publicPath: string): string {
+  const base = publicPath.split("/").pop() ?? "asset";
+  const stem = base.replace(/\.(webp|jpe?g|png|avif)$/i, "");
+  return stem
+    .replace(ASSET_SLUG, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase()
+    .slice(0, 72);
 }
 
 export function inferCloudinaryCategory(publicPath: string): WebsiteMediaSlotMapping["cloudinaryCategory"] {
@@ -47,12 +55,15 @@ export function inferCloudinaryCategory(publicPath: string): WebsiteMediaSlotMap
   return "general";
 }
 
-/** Deterministic import ID for a local original file. */
-export function proposedPublicIdForLocalPath(
-  publicPath: string,
-  target: MediaImportTarget = "development",
-): string {
-  return proposedWebsiteImportPublicId(publicPath, target);
+/** Deterministic import ID for a local original (development namespace). */
+export function proposedPublicIdForLocalPath(publicPath: string): string {
+  const normalized = normalizePublicPath(publicPath);
+  const roomId = EXISTING_ROOM_STILL_PUBLIC_IDS[normalized];
+  if (roomId) return roomId;
+  const category = inferCloudinaryCategory(normalized);
+  const slug = slugFromPublicPath(normalized);
+  const name = slug.replace(/--+/g, "-").slice(0, 80);
+  return `peacock/dev/${category}/${name}`;
 }
 
 function mapRecord(
@@ -127,7 +138,7 @@ export function buildWebsiteMediaSlotMappings(): WebsiteMediaSlotMapping[] {
     contentModule: "typography-mask-hero",
     slot: "placeholder",
     locale: "all",
-    proposedPublicId: proposedWebsiteImportPublicId("/hero-placeholder.svg", "development"),
+    proposedPublicId: "peacock/dev/general/hero-placeholder-svg",
     cloudinaryCategory: "general",
   };
 

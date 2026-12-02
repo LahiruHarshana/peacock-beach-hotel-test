@@ -10,6 +10,7 @@ export const CONTENT_STUDIO_SECTIONS: ContentSectionDefinition[] = [
   { id: "contact", label: "Contact", readPermission: "content:read", writePermission: "content:write" },
   { id: "footer", label: "Footer", readPermission: "content:read", writePermission: "content:write" },
   { id: "settings", label: "Website settings", readPermission: "users:manage", writePermission: "users:manage" },
+  { id: "media_archive", label: "All repository media", readPermission: "content:read", writePermission: "content:write" },
 ];
 
 export function sectionById(id: ContentStudioSectionId) {

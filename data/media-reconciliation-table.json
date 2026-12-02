@@ -1,0 +1,549 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-02T05:53:12.659Z",
+    "database": "peacock_beach_staging",
+    "importTarget": "development",
+    "importableImages": 40,
+    "protectedMongoRecords": 40,
+    "uniqueCloudinaryPublicIds": 40,
+    "slotMappings": 49,
+    "archivalJpegSkipped": 5,
+    "missingMongo": 0,
+    "explainCountGap": "Cloudinary reuse count can exceed unique Mongo rows when one asset serves multiple slots; archival JPEGs are excluded from import."
+  },
+  "rows": [
+    {
+      "originalPath": "/foods/food1.webp",
+      "checksumSha256": "1deaeddb3b267d781ae12279474225ae09f387338421ea0a5ea9ad792483ff9d",
+      "cloudinaryPublicId": "peacock/dev/restaurant/food1",
+      "mongoId": "6b0ef66b9bae1f89042dca21",
+      "mongoPublicId": "peacock-test/website/restaurant/food1",
+      "isProtected": true,
+      "slotKeys": [
+        "food-photos.torchedCocktail"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/foods/food2.webp",
+      "checksumSha256": "fbc86d96f5babc0ce7004d0bfd0db51bef63167f66c4da5eb6e9f49c20a517b2",
+      "cloudinaryPublicId": "peacock/dev/restaurant/food2",
+      "mongoId": "6b0ef66d9bae1f89042dca22",
+      "mongoPublicId": "peacock-test/website/restaurant/food2",
+      "isProtected": true,
+      "slotKeys": [
+        "food-photos.searedCatch"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/foods/food3.webp",
+      "checksumSha256": "6c4dd47000280ab8d6c96d7bc9d32f2ae9fb5336373143d3c3274e37cb102009",
+      "cloudinaryPublicId": "peacock/dev/restaurant/food3",
+      "mongoId": "6b0ef66e9bae1f89042dca23",
+      "mongoPublicId": "peacock-test/website/restaurant/food3",
+      "isProtected": true,
+      "slotKeys": [
+        "food-photos.kitchenFlame"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/foods/food4.webp",
+      "checksumSha256": "3bd3abde07daed407c0929928e3634b260a1a902496e0925a7eb5b50346df680",
+      "cloudinaryPublicId": "peacock/dev/restaurant/food4",
+      "mongoId": "6b0ef6709bae1f89042dca24",
+      "mongoPublicId": "peacock-test/website/restaurant/food4",
+      "isProtected": true,
+      "slotKeys": [
+        "food-photos.skilletToss"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/foods/images.webp",
+      "checksumSha256": "6fbcb96f1d9547756cabbe702178264ee9359d32198fd891eb6e4b312e8d2cde",
+      "cloudinaryPublicId": "peacock/dev/restaurant/images",
+      "mongoId": "6b0ef6719bae1f89042dca25",
+      "mongoPublicId": "peacock-test/website/restaurant/images",
+      "isProtected": true,
+      "slotKeys": [
+        "food-photos.searedSalmon"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/foods/Pasted 2026-11-26 at 9.07.34 PM.webp",
+      "checksumSha256": "1c0bfc157e0422f404e1a4f4a898315c4d7f97b2c3c140d6cc17fb79e252dd59",
+      "cloudinaryPublicId": "peacock/dev/restaurant/pasted-2026-11-26-at-9-07-34-pm",
+      "mongoId": "6b0ef6739bae1f89042dca26",
+      "mongoPublicId": "peacock-test/website/restaurant/pasted-2026-11-26-at-9-07-34-pm",
+      "isProtected": true,
+      "slotKeys": [
+        "food-photos.platedMedallion"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/girl/girl1.webp",
+      "checksumSha256": "a209d6201d135498bd0fbe4dbbc503081eb99c4f16065fae3682c956d2953218",
+      "cloudinaryPublicId": "peacock/dev/general/girl1",
+      "mongoId": "6b0ef6749bae1f89042dca27",
+      "mongoPublicId": "peacock-test/website/general/girl1",
+      "isProtected": true,
+      "slotKeys": [
+        "girl-photos.suiteBed"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/girl/girl2.webp",
+      "checksumSha256": "9633c6a57fe2e42f188e04fb2e7c7a283509fdc06b615a1702f8ef99c5c3441d",
+      "cloudinaryPublicId": "peacock/dev/general/girl2",
+      "mongoId": "6b0ef6759bae1f89042dca28",
+      "mongoPublicId": "peacock-test/website/general/girl2",
+      "isProtected": true,
+      "slotKeys": [
+        "girl-photos.soakingTub"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/girl/girl3.webp",
+      "checksumSha256": "3ee4c71b6aa3147e42744e7a372116ecb060b535db6bd67ed501ffa6181a75df",
+      "cloudinaryPublicId": "peacock/dev/general/girl3",
+      "mongoId": "6b0ef6779bae1f89042dca29",
+      "mongoPublicId": "peacock-test/website/general/girl3",
+      "isProtected": true,
+      "slotKeys": [
+        "girl-photos.balconyCurtain"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/girl/girl4.webp",
+      "checksumSha256": "2367688c86ab5f3ada663ccfc738684139bcdd4dd5e267659a5e16d3d082e31d",
+      "cloudinaryPublicId": "peacock/dev/general/girl4",
+      "mongoId": "6b0ef6789bae1f89042dca2a",
+      "mongoPublicId": "peacock-test/website/general/girl4",
+      "isProtected": true,
+      "slotKeys": [
+        "girl-photos.oceanSuite"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/girl/girl5.webp",
+      "checksumSha256": "2bf91048867593485c5597ac4d5cdce566561539ff39a6e478c62c48730cf70e",
+      "cloudinaryPublicId": "peacock/dev/general/girl5",
+      "mongoId": "6b0ef67a9bae1f89042dca2b",
+      "mongoPublicId": "peacock-test/website/general/girl5",
+      "isProtected": true,
+      "slotKeys": [
+        "girl-photos.beachfrontDining"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/girl/girl6.webp",
+      "checksumSha256": "d531b45df2bd71d89451db0605169eafd4b94be7806f7d0c2fab9c44f384a8eb",
+      "cloudinaryPublicId": "peacock/dev/general/girl6",
+      "mongoId": "6b0ef67c9bae1f89042dca2c",
+      "mongoPublicId": "peacock-test/website/general/girl6",
+      "isProtected": true,
+      "slotKeys": [
+        "girl-photos.pavilionLunch"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/ChatGPT Image Nov 27, 2026, 07_12_40 PM-1.webp",
+      "checksumSha256": "cf9a5aadfec1b47633c9ae59073c10e068ad54729a9aca3ea6a5d1d9ab00e7ef",
+      "cloudinaryPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-12-40-pm-1",
+      "mongoId": "6b0ef67d9bae1f89042dca2d",
+      "mongoPublicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-12-40-pm-1",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.terrace",
+        "site-images.terraceMorning"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/ChatGPT Image Nov 27, 2026, 07_12_42 PM-2.webp",
+      "checksumSha256": "da6be40d894642e5ef11054d9555073e4ca1b656c9fbf2876f6e0fe00aad09ec",
+      "cloudinaryPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-12-42-pm-2",
+      "mongoId": "6b0ef67f9bae1f89042dca2e",
+      "mongoPublicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-12-42-pm-2",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.beach",
+        "site-images.beachPergola"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/ChatGPT Image Nov 27, 2026, 07_15_54 PM-1.webp",
+      "checksumSha256": "af3cc1ebf81be84c09202f65595a716b39cbf89ef6c6100245b33f18d48b7808",
+      "cloudinaryPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-15-54-pm-1",
+      "mongoId": "6b0ef6809bae1f89042dca30",
+      "mongoPublicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-54-pm-1",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.nightDining",
+        "site-images.terraceSunset"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/ChatGPT Image Nov 27, 2026, 07_15_56 PM-2.webp",
+      "checksumSha256": "b0b63b082711665f26da0d9aaef983ab2e021d0d4924c71dc322b38f3364c434",
+      "cloudinaryPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-15-56-pm-2",
+      "mongoId": "6b0ef6829bae1f89042dca32",
+      "mongoPublicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-56-pm-2",
+      "isProtected": true,
+      "slotKeys": [],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/ChatGPT Image Nov 27, 2026, 07_15_58 PM-3.webp",
+      "checksumSha256": "01bc48aca2083bbd663da90fb3c62ac0e47bd6af7f090f5803f543cfd5e9bdb4",
+      "cloudinaryPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-15-58-pm-3",
+      "mongoId": "6b0ef6839bae1f89042dca33",
+      "mongoPublicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-58-pm-3",
+      "isProtected": true,
+      "slotKeys": [
+        "site-images.oceanBedroom"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/ChatGPT Image Nov 27, 2026, 07_15_59 PM-4.webp",
+      "checksumSha256": "980e639f075dfcef70be55d93cf4392ed896b06b65608c86032bf04d523ef766",
+      "cloudinaryPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-15-59-pm-4",
+      "mongoId": "6b0ef6859bae1f89042dca34",
+      "mongoPublicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-15-59-pm-4",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.coast",
+        "site-images.oceanTubBalcony"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/ChatGPT Image Nov 27, 2026, 07_16_01 PM-5.webp",
+      "checksumSha256": "9268adcb8132162c933d567f15a465bd3d0e7b97090cd74a900a3dbe5b8fd700",
+      "cloudinaryPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-16-01-pm-5",
+      "mongoId": "6b0ef6869bae1f89042dca35",
+      "mongoPublicId": "peacock-test/website/general/chatgpt-image-nov-27-2026-07-16-01-pm-5",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.courtyard",
+        "site-images.beachPavilion"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/correct.jpeg",
+      "checksumSha256": "6769c9a3cd9cfd9b8ae73e94d594637f8a2e29416de9fc306f0fa3470956a009",
+      "cloudinaryPublicId": "peacock/dev/general/correct",
+      "mongoId": "6b0f94829bae1f89042e1390",
+      "mongoPublicId": "peacock-test/website/general/correct",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.lounge",
+        "site-images.thatchedLounge"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/DSC08330-Edit.webp",
+      "checksumSha256": "89c365809ac0e855836894ced25594422a5ffc3c5fbe3b6c50d3e0d13142cd4a",
+      "cloudinaryPublicId": "peacock/dev/general/dsc08330-edit",
+      "mongoId": "6b0ef6ad9bae1f89042dca96",
+      "mongoPublicId": "peacock-test/website/general/dsc08330-edit",
+      "isProtected": true,
+      "slotKeys": [],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/Tropical Café Breakfast by the Beach.webp",
+      "checksumSha256": "073a44f770f2a96441be44e348df2e63c1b8e9ca75da1c539fd4517ff86183d0",
+      "cloudinaryPublicId": "peacock/dev/general/tropical-caf-breakfast-by-the-beach",
+      "mongoId": "6b0ef6af9bae1f89042dca97",
+      "mongoPublicId": "peacock-test/website/general/tropical-caf-breakfast-by-the-beach",
+      "isProtected": true,
+      "slotKeys": [
+        "site-images.cafeBreakfast"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/images/Tropical Resort Lounge with Coffee.webp",
+      "checksumSha256": "0d08d25ff6a74a3bb5ce440a2e9ff3075eca3ade9f4cce012bcc0df29e753e75",
+      "cloudinaryPublicId": "peacock/dev/general/tropical-resort-lounge-with-coffee",
+      "mongoId": "6b0ef6b19bae1f89042dca98",
+      "mongoPublicId": "peacock-test/website/general/tropical-resort-lounge-with-coffee",
+      "isProtected": true,
+      "slotKeys": [
+        "site-images.loungeCoffee"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/new-img/DSC04309-Edit.webp",
+      "checksumSha256": "10240a222060663501986510a9acb374ca187891c0d0ea589a9b34adab162290",
+      "cloudinaryPublicId": "peacock/dev/general/dsc04309-edit",
+      "mongoId": "6b0ef6b39bae1f89042dca9a",
+      "mongoPublicId": "peacock-test/website/general/dsc04309-edit",
+      "isProtected": true,
+      "slotKeys": [
+        "room-highlight-photos[2]"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/new-img/DSC04348.webp",
+      "checksumSha256": "3a002266b2db039b6328447d3c61ca72c3b436d9765e425e98ab3e20d861dfea",
+      "cloudinaryPublicId": "peacock/dev/general/dsc04348",
+      "mongoId": "6b0ef6c29bae1f89042dcb3f",
+      "mongoPublicId": "peacock-test/website/general/dsc04348",
+      "isProtected": true,
+      "slotKeys": [
+        "room-highlight-photos[1]"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/new-img/DSC04380-Edit.webp",
+      "checksumSha256": "e518dd83211466488f78f2b243ef7e353da632cc9f99df8fe9e4d3fb79351441",
+      "cloudinaryPublicId": "peacock/dev/general/dsc04380-edit",
+      "mongoId": "6b0ef6c49bae1f89042dcb40",
+      "mongoPublicId": "peacock-test/website/general/dsc04380-edit",
+      "isProtected": true,
+      "slotKeys": [
+        "room-highlight-photos[3]"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/new-img/DSC04385.webp",
+      "checksumSha256": "a6546cf3d209e8df30fbba9b40c9b3ff30fa2d19ee2b1aeea4aff02985383f0c",
+      "cloudinaryPublicId": "peacock/dev/general/dsc04385",
+      "mongoId": "6b0ef6c79bae1f89042dcb64",
+      "mongoPublicId": "peacock-test/website/general/dsc04385",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.balcony",
+        "room-highlight-photos[4]"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/new-img/DSC04421.webp",
+      "checksumSha256": "5ae5e4f7438b4224401e2937bf0b86f938824cc732b16769970e6b5bc6c5dc63",
+      "cloudinaryPublicId": "peacock/dev/general/dsc04421",
+      "mongoId": "6b0ef6ca9bae1f89042dcb7d",
+      "mongoPublicId": "peacock-test/website/general/dsc04421",
+      "isProtected": true,
+      "slotKeys": [
+        "room-highlight-photos[5]"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/new-img/DSC08285-Edit.webp",
+      "checksumSha256": "2825db78f91978228de4e8de4f208382c25a4abee28f671619639a51bb78e180",
+      "cloudinaryPublicId": "peacock/dev/general/dsc08285-edit",
+      "mongoId": "6b0ef6d09bae1f89042dcbb5",
+      "mongoPublicId": "peacock-test/website/general/dsc08285-edit",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.seaRoom",
+        "room-highlight-photos[6]"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/new-img/DSC08295-HDR.webp",
+      "checksumSha256": "07aed9169eb57cc20b95ab5d8df7fa2a5502354d882686d1e460a8be3dd8d820",
+      "cloudinaryPublicId": "peacock/dev/general/dsc08295-hdr",
+      "mongoId": "6b0ef6d29bae1f89042dcc0e",
+      "mongoPublicId": "peacock-test/website/general/dsc08295-hdr",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.bedroom",
+        "room-highlight-photos[0]"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/p-images/DSC08285-Edit-1.webp",
+      "checksumSha256": "5c242e65ffe7bf7fcd5500aa7e322444a78ff96a9f36c2cd5ebaf6795f551024",
+      "cloudinaryPublicId": "peacock/dev/general/dsc08285-edit-1",
+      "mongoId": "6b0ef6f79bae1f89042dcc2e",
+      "mongoPublicId": "peacock-test/website/general/dsc08285-edit-1",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.oceanSuiteBedroom"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/p-images/DSC08320-HDR-Edit-2.webp",
+      "checksumSha256": "f7ebe74c27061c526c4c862269d10f2281344604f51db93f61a85f3d81a24610",
+      "cloudinaryPublicId": "peacock/dev/general/dsc08320-hdr-edit-2",
+      "mongoId": "6b0ef71c9bae1f89042dcc3e",
+      "mongoPublicId": "peacock-test/website/general/dsc08320-hdr-edit-2",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.sunsetBalcony"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/p-images/DSC08336-Edit.webp",
+      "checksumSha256": "a61ec65caaf138b3627ac82f5aef7d3b9f1aa9b0141b06faf35d6c066ef99c2e",
+      "cloudinaryPublicId": "peacock/dev/general/dsc08336-edit",
+      "mongoId": "6b0ef7419bae1f89042dcc53",
+      "mongoPublicId": "peacock-test/website/general/dsc08336-edit",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.oceanShowerTub"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/p-images/DSC08350-HDR.webp",
+      "checksumSha256": "0b7775b00bf662b6c0c55252de7bfacdaac7c17036675ac64d562e128f46d771",
+      "cloudinaryPublicId": "peacock/dev/general/dsc08350-hdr",
+      "mongoId": "6b0ef7669bae1f89042dcc60",
+      "mongoPublicId": "peacock-test/website/general/dsc08350-hdr",
+      "isProtected": true,
+      "slotKeys": [
+        "home-photos.hero",
+        "home-photos.balconyTub"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/rooms/room-coastal-balcony.webp",
+      "checksumSha256": "5804b78df51a09fb211add51aa6c9d1a8b62f03561568f78c379d532ed69b97c",
+      "cloudinaryPublicId": "peacock/dev/rooms/room-coastal-balcony",
+      "mongoId": "6b0ef7689bae1f89042dcc61",
+      "mongoPublicId": "peacock-test/website/rooms/room-coastal-balcony",
+      "isProtected": true,
+      "slotKeys": [
+        "public-rooms/rooms/room-coastal-balcony.webp"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/rooms/room-family-four-poster.webp",
+      "checksumSha256": "62fdfcbea4b1cb12b8bb8ff5b964aa02641b1f82f9dad93b55e48e01aedf6c8b",
+      "cloudinaryPublicId": "peacock/dev/rooms/room-family-four-poster",
+      "mongoId": "6b0ef7699bae1f89042dcc62",
+      "mongoPublicId": "peacock-test/website/rooms/room-family-four-poster",
+      "isProtected": true,
+      "slotKeys": [
+        "public-rooms/rooms/room-family-four-poster.webp"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/rooms/room-marble-sea-suite.webp",
+      "checksumSha256": "995158fe4328cc9e1fbf3b26eb7f2b0551e3e76db95b65303c9b42055f581d46",
+      "cloudinaryPublicId": "peacock/dev/rooms/room-marble-sea-suite",
+      "mongoId": "6b0ef76b9bae1f89042dcc63",
+      "mongoPublicId": "peacock-test/website/rooms/room-marble-sea-suite",
+      "isProtected": true,
+      "slotKeys": [
+        "public-rooms/rooms/room-marble-sea-suite.webp"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/rooms/room-sunset-ocean-suite.webp",
+      "checksumSha256": "144e2844f49f8543e9e94e05abcb226608dedca1cdfe0f248f4cb33db22d317d",
+      "cloudinaryPublicId": "peacock/dev/rooms/room-sunset-ocean-suite",
+      "mongoId": "6b0ef76c9bae1f89042dcc64",
+      "mongoPublicId": "peacock-test/website/rooms/room-sunset-ocean-suite",
+      "isProtected": true,
+      "slotKeys": [
+        "public-rooms/rooms/room-sunset-ocean-suite.webp"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/rooms/room-twin-balcony.webp",
+      "checksumSha256": "eed67830fb61fc5efad94ba4f69f948d10a3a7f3a1a956d6f8f255e122e35153",
+      "cloudinaryPublicId": "peacock/dev/rooms/room-twin-balcony",
+      "mongoId": "6b0ef76e9bae1f89042dcc65",
+      "mongoPublicId": "peacock-test/website/rooms/room-twin-balcony",
+      "isProtected": true,
+      "slotKeys": [
+        "public-rooms/rooms/room-twin-balcony.webp"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    },
+    {
+      "originalPath": "/rooms/room-vaulted-garden.webp",
+      "checksumSha256": "41190a93f6ddf43fe97de3fd6907327a68ca3ecb299f0f427a9cb1744f5bc5ab",
+      "cloudinaryPublicId": "peacock/dev/rooms/room-vaulted-garden",
+      "mongoId": "6b0ef7709bae1f89042dcc67",
+      "mongoPublicId": "peacock-test/website/rooms/room-vaulted-garden",
+      "isProtected": true,
+      "slotKeys": [
+        "public-rooms/rooms/room-vaulted-garden.webp"
+      ],
+      "registrationStatus": "registered",
+      "verificationStatus": "checksum_match"
+    }
+  ],
+  "archivalPaths": [
+    "/images/DSC08330-Edit.JPG",
+    "/p-images/DSC08285-Edit (1).JPG",
+    "/p-images/DSC08320-HDR-Edit-2.JPG",
+    "/p-images/DSC08336-Edit.JPG",
+    "/p-images/DSC08350-HDR.JPG"
+  ]
+}

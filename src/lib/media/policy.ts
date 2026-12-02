@@ -8,6 +8,7 @@ export const DEVELOPMENT_MEDIA_NAMESPACE = "peacock/dev";
 export const TEST_MEDIA_NAMESPACE = "peacock-test";
 export const PRODUCTION_MEDIA_NAMESPACE = "peacock/prod";
 export const LEGACY_MEDIA_ROOT = "peacock";
+export const WEBSITE_IMPORT_SEGMENT = "website";
 
 const ASSET_NAME = "[A-Za-z0-9][A-Za-z0-9_-]{0,80}";
 
@@ -43,6 +44,16 @@ function matchesNamespace(publicId: string, namespace: string, category?: string
   );
 }
 
+/** Original-website import assets: `{namespace}/website/{category}/{name}`. */
+export function matchesWebsiteImportPublicId(publicId: string, namespace: string, category?: string): boolean {
+  const categories = category ? [category] : [...MEDIA_CATEGORIES];
+  return categories.some((item) =>
+    new RegExp(`^${namespace.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/${WEBSITE_IMPORT_SEGMENT}/${item}/${ASSET_NAME}$`).test(
+      publicId,
+    ),
+  );
+}
+
 export function isUploadPublicId(
   publicId: string,
   category: string,
@@ -60,9 +71,8 @@ export function isSelectablePublicId(
 ): boolean {
   if (hasUnsafeMediaPath(publicId)) return false;
   if (matchesNamespace(publicId, writableMediaNamespace(environment), category)) return true;
-  if (/^peacock-test\/website\/(general|restaurant|rooms)\//.test(publicId)) return true;
-  if (/^peacock\/prod\/website\/(general|restaurant|rooms)\//.test(publicId)) return true;
-  if (/^peacock\/dev\/website\/(general|restaurant|rooms)\//.test(publicId)) return true;
+  if (matchesWebsiteImportPublicId(publicId, TEST_MEDIA_NAMESPACE, category)) return true;
+  if (matchesWebsiteImportPublicId(publicId, PRODUCTION_MEDIA_NAMESPACE, category)) return true;
   if (environment === "staging") return false;
   return matchesNamespace(publicId, LEGACY_MEDIA_ROOT, category);
 }

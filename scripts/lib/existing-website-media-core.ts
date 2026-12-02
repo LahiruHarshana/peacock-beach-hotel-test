@@ -4,10 +4,13 @@ import { extname, join, relative, resolve } from "node:path";
 import {
   buildWebsiteMediaSlotMappings,
   inferCloudinaryCategory,
-  proposedPublicIdForLocalPath,
   type WebsiteMediaSlotMapping,
 } from "../../src/lib/media/existing-website-media-registry";
-import type { MediaImportTarget } from "../../src/lib/media/website-import-ids";
+import {
+  proposedWebsiteImportPublicId,
+  resolveWebsiteImportTarget,
+  type WebsiteImportTarget,
+} from "../../src/lib/media/website-import-ids";
 
 const MEDIA_EXTENSIONS = new Set([".webp", ".jpg", ".jpeg", ".png", ".gif", ".avif", ".svg", ".mp4", ".webm", ".mov"]);
 const PATH_IN_SOURCE =
@@ -99,14 +102,14 @@ function mediaTypeFromExt(ext: string): LocalMediaFileRecord["mediaType"] {
 function walkPublicMedia(
   dir: string,
   repoRoot: string,
+  importTarget: WebsiteImportTarget,
   acc: LocalMediaFileRecord[],
-  target: MediaImportTarget,
 ) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name.startsWith(".")) continue;
     const abs = join(dir, entry.name);
     if (entry.isDirectory()) {
-      walkPublicMedia(abs, repoRoot, acc, target);
+      walkPublicMedia(abs, repoRoot, importTarget, acc);
       continue;
     }
     const ext = extname(entry.name).toLowerCase();
@@ -129,7 +132,7 @@ function walkPublicMedia(
       checksumSha256,
       storageLocation: "LOCAL_REPOSITORY",
       fileExists: true,
-      proposedPublicId: proposedPublicIdForLocalPath(publicPath, target),
+      proposedPublicId: proposedWebsiteImportPublicId(publicPath, importTarget),
       cloudinaryCategory: inferCloudinaryCategory(publicPath),
       importStatus: "pending",
     });
@@ -163,32 +166,17 @@ export function scanSourcePathReferences(repoRoot: string): string[] {
   return [...paths].sort();
 }
 
-export function applyImportTargetToInventory(
-  inventory: MediaInventory,
-  target: MediaImportTarget,
+export function buildMediaInventory(
+  repoRoot: string,
+  importTarget: WebsiteImportTarget = resolveWebsiteImportTarget(process.env.PEACOCK_MEDIA_IMPORT_TARGET),
 ): MediaInventory {
-  const mapId = (path: string) => proposedPublicIdForLocalPath(path, target);
-  return {
-    ...inventory,
-    slotMappings: inventory.slotMappings.map((slot) => ({
-      ...slot,
-      proposedPublicId: mapId(slot.publicPath),
-    })),
-    localFiles: inventory.localFiles.map((file) => ({
-      ...file,
-      proposedPublicId: mapId(file.publicPath),
-    })),
-  };
-}
-
-export function buildMediaInventory(repoRoot: string, target: MediaImportTarget = "development"): MediaInventory {
   const slotMappings = buildWebsiteMediaSlotMappings().map((slot) => ({
     ...slot,
-    proposedPublicId: proposedPublicIdForLocalPath(slot.publicPath, target),
+    proposedPublicId: proposedWebsiteImportPublicId(slot.publicPath, importTarget),
   }));
   const localFiles: LocalMediaFileRecord[] = [];
   const publicDir = join(repoRoot, "public");
-  if (existsSync(publicDir)) walkPublicMedia(publicDir, repoRoot, localFiles, target);
+  if (existsSync(publicDir)) walkPublicMedia(publicDir, repoRoot, importTarget, localFiles);
   localFiles.sort((a, b) => a.publicPath.localeCompare(b.publicPath));
 
   const byChecksum = new Map<string, string[]>();
@@ -223,7 +211,7 @@ export function buildMediaInventory(repoRoot: string, target: MediaImportTarget 
         checksumSha256: "",
         storageLocation: "LOCAL_REPOSITORY",
         fileExists: false,
-        proposedPublicId: proposedPublicIdForLocalPath(path, target),
+        proposedPublicId: proposedWebsiteImportPublicId(path, importTarget),
         cloudinaryCategory: inferCloudinaryCategory(path),
         importStatus: "skipped_missing",
       });
@@ -239,6 +227,20 @@ export function buildMediaInventory(repoRoot: string, target: MediaImportTarget 
     unresolvedPaths,
     duplicateChecksums,
   };
+}
+
+/** Skip JPG masters when a WebP twin would share the same Cloudinary public ID (live site uses WebP). */
+export function isArchivalJpegTwin(file: LocalMediaFileRecord, allFiles: LocalMediaFileRecord[]): boolean {
+  if (!/^(jpe?g)$/i.test(file.format)) return false;
+  const dir = file.publicPath.slice(0, file.publicPath.lastIndexOf("/"));
+  return allFiles.some(
+    (other) =>
+      other.publicPath !== file.publicPath &&
+      other.fileExists &&
+      other.publicPath.startsWith(`${dir}/`) &&
+      /\.webp$/i.test(other.originalFileName) &&
+      other.proposedPublicId === file.proposedPublicId,
+  );
 }
 
 export async function sha256FileStream(absPath: string): Promise<string> {

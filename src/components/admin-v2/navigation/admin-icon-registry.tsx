@@ -11,7 +11,6 @@ import {
   Inbox,
   LayoutDashboard,
   MessageSquareQuote,
-  PanelsTopLeft,
   Settings,
   ShoppingBag,
   Table2,
@@ -35,7 +34,6 @@ const adminIconMap = {
   inbox: Inbox,
   "alarm-clock": AlarmClock,
   "bar-chart-3": BarChart3,
-  "panels-top-left": PanelsTopLeft,
 } satisfies Record<AdminIconName, LucideIcon>;
 
 export function resolveAdminIcon(name: AdminIconName): LucideIcon {

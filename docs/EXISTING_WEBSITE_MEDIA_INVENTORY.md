@@ -1,6 +1,6 @@
 # Existing website media inventory
 
-**Generated:** 2026-12-01 (dry-run)  
+**Generated:** 2026-12-02 (post staging apply)  
 **Machine-readable manifest:** [`data/existing-website-media-manifest.json`](../data/existing-website-media-manifest.json)  
 **Registry (content slots):** [`src/lib/media/existing-website-media-registry.ts`](../src/lib/media/existing-website-media-registry.ts)
 
@@ -8,9 +8,9 @@
 
 | Metric | Count |
 | --- | ---: |
-| Files under `public/**` (media extensions) | 50 |
-| Raster images inventoried | 44 |
-| Videos | 0 (verified: no `public/**` video files, no `<video>` in `src/`) |
+| Files under `public/**` (media extensions) | 51 |
+| Raster images inventoried | 45 |
+| Videos | 0 |
 | Content slot mappings (hardcoded modules + room stills) | 49 |
 | Unique paths referenced on the live public site | 43 |
 | Unresolved slot paths (file missing on disk) | 0 |
@@ -85,9 +85,9 @@ Full per-file metadata (checksum SHA-256, bytes, dimensions when readable, propo
 | Inventory generated from repository | Done |
 | Checksums computed for on-disk files | Done |
 | Slot mappings defined | Done |
-| Cloudinary upload (staging apply) | **39 uploaded** to `peacock-test/website/*` (2026-12-01) |
-| MongoDB registration (staging) | **39** protected `media_assets` + **49** slot mappings |
-| Cloudinary upload (production) | **Not executed** — owner command in import report |
+| Cloudinary upload (dry-run) | Not executed (no probe in default dry-run) |
+| Cloudinary upload (apply) | **Not executed** — owner action required |
+| MongoDB registration (apply) | **Not executed** |
 | Before/after visual regression | **Not executed** in this pass (public rendering unchanged — no public code edits) |
 | After/after visual regression | Pending owner QA on viewports 1440 / 1280 / 1024 / 768 / 393 px (EN + RU) |
 

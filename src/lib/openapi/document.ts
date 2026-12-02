@@ -77,7 +77,7 @@ const menuExample = {
 const settingsExample = {
   brandName: { en: "Peacock Beach Hotel", ru: "Peacock Beach Hotel" },
   metaDescription: description,
-  whatsappE164: "+94771234567",
+  whatsappE164: "+94787866151",
   telegramUrl: "https://t.me/peacockbeach",
   address: { en: "Matara Road, Unawatuna", ru: "Матара Роуд, Унаватуна" },
   mapUrl: "https://maps.google.com/?q=Unawatuna",
@@ -141,6 +141,7 @@ const errorEnvelope = {
   ],
 } as const;
 
+import { contentAdminOpenApiPaths } from "@/lib/openapi/content-admin-paths";
 import { enquiryAdminOpenApiPaths } from "@/lib/openapi/enquiry-admin-paths";
 
 /** OpenAPI description for Peacock Beach Hotel route handlers. */
@@ -684,7 +685,7 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
           tags: ["Admin — Settings"],
           security: [{ sessionCookie: [] }],
           summary: "Patch one settings section (requires version)",
-          requestBody: jsonRequest("SiteSettingsPatchRequest", { section: "contacts", version: 1, whatsappE164: "+94771234567" }),
+          requestBody: jsonRequest("SiteSettingsPatchRequest", { section: "contacts", version: 1, whatsappE164: "+94787866151" }),
           responses: {
             "200": { description: "Updated" },
             "409": { description: "Version conflict" },
@@ -733,6 +734,7 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
       "/api/admin/dining/orders": { get: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "List orders", responses: { "200": { description: "Orders" } } } },
       "/api/admin/dining/orders/{id}": { patch: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "Change order status", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: jsonRequest("OrderStatusRequest", { status: "PREPARING", version: 1 }), responses: { "200": { description: "Updated" } } } },
       ...enquiryAdminOpenApiPaths(jsonRequest),
+      ...contentAdminOpenApiPaths(),
       "/api/auth/{path}": {
         get: {
           tags: ["Auth"],

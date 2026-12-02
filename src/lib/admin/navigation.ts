@@ -15,8 +15,7 @@ export type AdminIconName =
   | "file-text"
   | "inbox"
   | "alarm-clock"
-  | "bar-chart-3"
-  | "panels-top-left";
+  | "bar-chart-3";
 
 /** @deprecated Use AdminIconName — kept for incremental migration. */
 export type AdminNavIconName = AdminIconName;
@@ -36,7 +35,6 @@ export const ADMIN_NAV_ICON_NAMES = [
   "inbox",
   "alarm-clock",
   "bar-chart-3",
-  "panels-top-left",
 ] as const satisfies readonly AdminIconName[];
 
 export type AdminNavItem = {
@@ -63,16 +61,16 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     id: "content",
     label: "Content management",
     items: [
-      {
-        href: "/admin/content",
-        label: "Content studio",
-        permission: "content:read",
-        icon: "panels-top-left",
-        keywords: ["cms", "website", "media", "publishing"],
-      },
       { href: "/admin/rooms", label: "Rooms", permission: "rooms:read", icon: "bed-double", keywords: ["accommodation"] },
       { href: "/admin/events", label: "Events", permission: "events:read", icon: "calendar-days" },
       { href: "/admin/reviews", label: "Guest reviews", permission: "reviews:read", icon: "message-square-quote" },
+      {
+        href: "/admin/content",
+        label: "Website content",
+        permission: "content:read",
+        icon: "clipboard-list",
+        keywords: ["cms", "studio", "homepage", "media slots"],
+      },
       {
         href: "/admin/media",
         label: "Media library",

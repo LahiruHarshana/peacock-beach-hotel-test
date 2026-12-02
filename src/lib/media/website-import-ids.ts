@@ -2,53 +2,60 @@ import {
   EXISTING_ROOM_STILL_PUBLIC_IDS,
   inferCloudinaryCategory,
 } from "@/lib/media/existing-website-media-registry";
+import { DEVELOPMENT_MEDIA_NAMESPACE, PRODUCTION_MEDIA_NAMESPACE, TEST_MEDIA_NAMESPACE } from "@/lib/media/policy";
+import type { MediaEnvironment } from "@/lib/media/policy";
 
-export type MediaImportTarget = "development" | "staging" | "production";
+const ASSET_SLUG = /[^a-z0-9]+/gi;
 
-const SLUG = /[^a-z0-9]+/gi;
-
-function normalizePath(publicPath: string): string {
-  const decoded = decodeURI(publicPath.trim());
+function normalizePublicPath(path: string): string {
+  const decoded = decodeURI(path.trim());
   return decoded.startsWith("/") ? decoded : `/${decoded}`;
 }
 
-function slugFromPath(publicPath: string): string {
+function slugFromPublicPath(publicPath: string): string {
   const base = publicPath.split("/").pop() ?? "asset";
-  return base
-    .replace(/\.(webp|jpe?g|png|avif)$/i, "")
-    .replace(SLUG, "-")
+  const stem = base.replace(/\.(webp|jpe?g|png|avif|gif)$/i, "");
+  return stem
+    .replace(ASSET_SLUG, "-")
     .replace(/^-+|-+$/g, "")
     .toLowerCase()
     .slice(0, 72);
 }
 
-/** Cloudinary folder root for original-website imports (additive; does not rename live assets). */
-export function websiteImportNamespace(target: MediaImportTarget): string {
-  if (target === "staging") return "peacock-test/website";
-  if (target === "production") return "peacock/prod/website";
-  return "peacock/dev/website";
+export type WebsiteImportTarget = MediaEnvironment | "development";
+
+export function websiteImportNamespace(target: WebsiteImportTarget): string {
+  if (target === "staging") return `${TEST_MEDIA_NAMESPACE}/website`;
+  if (target === "production") return `${PRODUCTION_MEDIA_NAMESPACE}/website`;
+  return `${DEVELOPMENT_MEDIA_NAMESPACE}`;
 }
 
-/**
- * On development, room stills may already exist under peacock/dev/rooms/* — preserve those IDs.
- * Staging/production imports use the website namespace.
- */
-export function proposedWebsiteImportPublicId(publicPath: string, target: MediaImportTarget): string {
-  const normalized = normalizePath(publicPath);
+export function proposedWebsiteImportPublicId(
+  publicPath: string,
+  target: WebsiteImportTarget,
+  options?: { archivalMaster?: boolean },
+): string {
+  const normalized = normalizePublicPath(publicPath);
+  const archivalSuffix = options?.archivalMaster ? "-archival-master" : "";
   if (target === "development") {
     const legacyRoom = EXISTING_ROOM_STILL_PUBLIC_IDS[normalized];
     if (legacyRoom) return legacyRoom;
+    const category = inferCloudinaryCategory(normalized);
+    const slug = slugFromPublicPath(normalized);
+    return `${DEVELOPMENT_MEDIA_NAMESPACE}/${category}/${slug}${archivalSuffix}`;
+  }
+  if (normalized.startsWith("/rooms/")) {
+    const fileName = normalized.split("/").pop()?.replace(/\.(webp|jpe?g|png)$/i, "") ?? "room";
+    return `${websiteImportNamespace(target)}/rooms/${fileName}${archivalSuffix}`;
   }
   const category = inferCloudinaryCategory(normalized);
-  const slug = slugFromPath(normalized);
-  return `${websiteImportNamespace(target)}/${category}/${slug}`;
+  const slug = slugFromPublicPath(normalized);
+  return `${websiteImportNamespace(target)}/${category}/${slug}${archivalSuffix}`;
 }
 
-export function isWebsiteImportPublicId(publicId: string): boolean {
-  return (
-    /^peacock\/dev\/website\//.test(publicId) ||
-    /^peacock-test\/website\//.test(publicId) ||
-    /^peacock\/prod\/website\//.test(publicId) ||
-    Object.values(EXISTING_ROOM_STILL_PUBLIC_IDS).includes(publicId)
-  );
+export function resolveWebsiteImportTarget(value?: string): WebsiteImportTarget {
+  if (value === "staging" || value === "production") return value;
+  if (process.env.PEACOCK_ENV === "staging") return "staging";
+  if (process.env.PEACOCK_ENV === "production") return "production";
+  return "development";
 }

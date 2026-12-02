@@ -12,27 +12,7 @@ export type WebsiteMediaSlotView = WebsiteMediaSlotMapping & {
   mediaAssetPublicId?: string;
 };
 
-import type { ContentStudioSectionId } from "@/lib/content/cms-types";
-
-const MODULE_SECTIONS: Record<string, ContentStudioSectionId[]> = {
-  "home-photos": ["homepage"],
-  "room-highlight-photos": ["homepage", "rooms"],
-  "site-images": ["homepage", "about", "restaurant", "events", "contact"],
-  "girl-photos": ["homepage", "about", "rooms", "restaurant", "reviews", "contact"],
-  "food-photos": ["restaurant"],
-  "public/rooms": ["rooms"],
-  "typography-mask-hero": ["homepage"],
-};
-
-function slotInSection(slot: WebsiteMediaSlotMapping, sectionId: ContentStudioSectionId) {
-  const mapped = MODULE_SECTIONS[slot.contentModule];
-  if (mapped) return mapped.includes(sectionId);
-  return slot.page.includes(sectionId);
-}
-
-export async function listWebsiteMediaSlotsForAdmin(
-  sectionId?: ContentStudioSectionId,
-): Promise<WebsiteMediaSlotView[]> {
+export async function listWebsiteMediaSlotsForAdmin(): Promise<WebsiteMediaSlotView[]> {
   const fallback = buildWebsiteMediaSlotMappings();
   const db = await getDb();
   const stored = await db
@@ -41,17 +21,15 @@ export async function listWebsiteMediaSlotsForAdmin(
     .sort({ slotKey: 1 })
     .limit(500)
     .toArray();
-  const mapSlot = (slot: WebsiteMediaSlotMapping): WebsiteMediaSlotView => ({
-    ...slot,
-    previewPath: slot.publicPath,
-    mediaAssetPublicId: slot.proposedPublicId,
-  });
   if (stored.length === 0) {
-    const items = fallback.map(mapSlot);
-    return sectionId ? items.filter((slot) => slotInSection(slot, sectionId)) : items;
+    return fallback.map((slot) => ({
+      ...slot,
+      previewPath: slot.publicPath,
+      mediaAssetPublicId: slot.proposedPublicId,
+    }));
   }
   const byKey = new Map(fallback.map((slot) => [slot.slotKey, slot]));
-  const items = stored.map((doc) => {
+  return stored.map((doc) => {
     const key = String(doc.slotKey);
     const base = byKey.get(key);
     return {
@@ -69,5 +47,4 @@ export async function listWebsiteMediaSlotsForAdmin(
       mediaAssetPublicId: doc.mediaAssetPublicId ? String(doc.mediaAssetPublicId) : base?.proposedPublicId,
     };
   });
-  return sectionId ? items.filter((slot) => slotInSection(slot, sectionId)) : items;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
@@ -31,6 +32,7 @@ export function ContentStudioWorkspace({
   canApprove,
   canPublish,
 }: Props) {
+  const router = useRouter();
   const [section, setSection] = useState<ContentStudioSectionId>(initialSection);
   const [entities, setEntities] = useState<ContentEntityView[]>(initialEntities);
   const [loading, setLoading] = useState(false);
@@ -67,7 +69,9 @@ export function ContentStudioWorkspace({
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error?.message ?? "Draft creation failed");
+      const draftId = String(json.data.draft._id);
       toast.success(`Draft created for ${entityKey}`);
+      router.push(`/admin/content/drafts/${draftId}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Draft failed");
     } finally {
@@ -138,8 +142,13 @@ export function ContentStudioWorkspace({
                 );
               })}
             </div>
-            {canWrite ? (
+            {canWrite && entity.kind !== "repository_file" ? (
               <div className="mt-4">
+                {entity.mediaFields.some((f) => f.renderingSource === "hardcoded") ? (
+                  <p className="mb-2 text-[10px] text-[var(--admin-text-secondary)]">
+                    Code-managed slot — drafts record intent only; public paths are unchanged until an approved cutover.
+                  </p>
+                ) : null}
                 <AdminLoadingButton
                   type="button"
                   size="sm"

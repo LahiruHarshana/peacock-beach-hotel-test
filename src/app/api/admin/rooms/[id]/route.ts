@@ -4,6 +4,7 @@ import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/erro
 import { requireAdminPermission } from "@/lib/auth/session";
 import { getRoomById, updateRoomIfVersionMatches } from "@/server/repositories/rooms";
 import { writeAuditLog } from "@/server/audit/write-audit-log";
+import { recordDirectEditRevision } from "@/server/services/website-content-revisions";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -42,6 +43,10 @@ export async function PATCH(req: Request, { params }: Params) {
     const { version, status, ...update } = parsed.data;
     void status;
     await updateRoomIfVersionMatches(id, version, update);
+    const room = await getRoomById(id);
+    if (room?.slug) {
+      await recordDirectEditRevision({ entityKey: `room:${room.slug}`, actorId: user.id, summary: `room.update ${id}` });
+    }
     await writeAuditLog({
       actorId: user.id,
       action: "room.update",

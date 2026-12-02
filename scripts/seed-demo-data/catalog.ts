@@ -28,7 +28,7 @@ export const DEMO_SITE_SETTINGS = {
     en: "Beachfront rooms and dining in Unawatuna. Enquire directly for availability — no instant booking on this website.",
     ru: "Номера и ресторан у пляжа в Унаватуне. Уточняйте наличие напрямую — мгновенное бронирование на сайте недоступно.",
   },
-  whatsappE164: "+94771234567",
+  whatsappE164: "+94787866151",
   telegramUrl: "https://t.me/peacockbeachhotel",
   address: {
     en: "Peacock Beach Hotel, Matara Road, Unawatuna, Galle 80600, Sri Lanka",
