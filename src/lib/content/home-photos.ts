@@ -5,7 +5,7 @@ export const HOME_PHOTOS = {
   nightDining: "/images/ChatGPT Image Nov 27, 2026, 07_15_54 PM-1.webp",
   terrace: "/images/ChatGPT Image Nov 27, 2026, 07_12_40 PM-1.webp",
   balcony: "/new-img/DSC04385.webp",
-  lounge: "/images/ChatGPT Image Nov 27, 2026, 07_15_56 PM-2.webp",
+  lounge: "/images/correct.jpeg",
   bedroom: "/new-img/DSC08295-HDR.webp",
   seaRoom: "/new-img/DSC08285-Edit.webp",
   courtyard: "/images/ChatGPT Image Nov 27, 2026, 07_16_01 PM-5.webp",
