@@ -7,6 +7,7 @@ import { buildNotificationDeepLink } from "@/lib/notifications/deep-links";
 import { getNotificationEventDefinition } from "@/lib/notifications/event-registry";
 import type { NotificationEventDoc, NotificationInboxDoc } from "@/lib/notifications/types";
 import { queueExternalDeliveryAttempts } from "@/server/services/notifications/delivery";
+import { getEffectiveNotificationRule } from "@/server/services/notifications/effective-rule";
 import { resolveNotificationRecipients } from "@/server/services/notifications/recipients";
 
 export const NOTIFICATION_BATCH_SIZE = 25;
@@ -25,11 +26,21 @@ export async function claimNotificationEvents(workerId: string, now = new Date()
     const leaseUntil = new Date(now.getTime() + NOTIFICATION_WORKER_LEASE_MS);
     const updated = await db.collection<NotificationEventDoc>(COLLECTIONS.notificationEvents).findOneAndUpdate(
       {
-        processingStatus: { $in: ["PENDING", "FAILED"] },
         attemptCount: { $lt: NOTIFICATION_MAX_ATTEMPTS },
         $and: [
           { $or: [{ nextAttemptAt: null }, { nextAttemptAt: { $lte: now } }] },
-          { $or: [{ claimedUntil: null }, { claimedUntil: { $lte: now } }] },
+          {
+            $or: [
+              {
+                processingStatus: { $in: ["PENDING", "FAILED"] },
+                $or: [{ claimedUntil: null }, { claimedUntil: { $lte: now } }],
+              },
+              {
+                processingStatus: "PROCESSING",
+                claimedUntil: { $lte: now },
+              },
+            ],
+          },
         ],
       },
       {
@@ -86,15 +97,22 @@ export async function processClaimedNotificationEvent(event: NotificationEventDo
     return { created: 0 };
   }
   try {
+    const effectiveRule = await getEffectiveNotificationRule(event.eventType);
+    if (effectiveRule && !effectiveRule.enabled && !def.mandatory) {
+      await finalizeEvent(event, workerId, "PROCESSED");
+      return { created: 0, skipped: "rule_disabled" as const };
+    }
     const recipients = await resolveNotificationRecipients({
       def,
       entityType: event.entityType,
       entityId: event.entityId,
       actorId: event.actorId,
       payload: event.safePayload,
+      rule: effectiveRule,
     });
     const title = def.titleTemplate(event.safePayload);
     const message = def.messageTemplate(event.safePayload);
+    const priority = effectiveRule?.priority ?? def.defaultPriority;
     const deepLinkPath = buildNotificationDeepLink(event.entityType, event.entityId);
     const db = await getDb();
     let created = 0;
@@ -105,7 +123,7 @@ export async function processClaimedNotificationEvent(event: NotificationEventDo
         eventId: event.eventId,
         eventType: event.eventType,
         category: def.category,
-        priority: def.defaultPriority,
+        priority,
         title,
         message,
         entityReference: {
@@ -126,6 +144,7 @@ export async function processClaimedNotificationEvent(event: NotificationEventDo
           notificationId: String(inbox._id),
           recipientId,
           def,
+          deliveryChannels: effectiveRule?.deliveryChannels,
         });
       } catch (error) {
         const code = typeof error === "object" && error && "code" in error ? Number((error as { code: number }).code) : NaN;

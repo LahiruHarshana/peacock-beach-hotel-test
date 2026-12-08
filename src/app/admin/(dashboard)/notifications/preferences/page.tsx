@@ -1,6 +1,6 @@
 import { AuthError, requireAdminPermission } from "@/lib/auth/session";
 import { AdminPageHeader } from "@/components/admin-v2/layout/admin-page-header";
-import { NotificationPreferencesPanel } from "@/components/admin-v2/modules/notifications/notifications-admin-panels";
+import { NotificationsPreferencesWorkspace } from "@/components/admin-v2/modules/notifications/notifications-preferences-workspace";
 import { redirect } from "next/navigation";
 
 export default async function NotificationPreferencesPage() {
@@ -13,7 +13,7 @@ export default async function NotificationPreferencesPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader title="Notification preferences" description="Personal delivery preferences (in-app and optional external channels)." />
-      <NotificationPreferencesPanel />
+      <NotificationsPreferencesWorkspace />
     </div>
   );
 }

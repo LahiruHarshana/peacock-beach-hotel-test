@@ -119,12 +119,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               updatedAt: new Date(),
             };
             if (failed >= MAX_FAILED_LOGINS) {
-              patch.lockedUntil = new Date(Date.now() + LOCKOUT_MS);
+              const lockedUntil = new Date(Date.now() + LOCKOUT_MS);
+              patch.lockedUntil = lockedUntil;
               await recordStaffSecurityEvent({
                 eventType: "staff.locked",
                 targetUserId: String(user._id),
                 outcome: "success",
               }).catch(() => undefined);
+              const { emitNotificationEvent } = await import("@/server/services/notifications/emit");
+              const { scheduleNotificationProcessing } = await import("@/server/services/notifications/schedule");
+              await emitNotificationEvent({
+                eventType: "security.account.lockout",
+                entityType: "staff_user",
+                entityId: String(user._id),
+                deduplicationKey: `lockout:${String(user._id)}:${lockedUntil.toISOString()}`,
+                payload: {},
+              }).catch(() => undefined);
+              scheduleNotificationProcessing();
             }
             await db.collection(COLLECTIONS.users).updateOne({ _id: user._id }, { $set: patch });
             await recordStaffSecurityEvent({

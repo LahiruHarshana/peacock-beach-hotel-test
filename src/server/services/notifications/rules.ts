@@ -6,6 +6,9 @@ import { COLLECTIONS } from "@/lib/db/collections";
 import { getDb } from "@/lib/db/client";
 import { listNotificationEventDefinitions } from "@/lib/notifications/event-registry";
 import type { DeliveryChannel, NotificationPriority, NotificationRuleDoc } from "@/lib/notifications/types";
+import { getEffectiveNotificationRule } from "@/server/services/notifications/effective-rule";
+
+export { getEffectiveNotificationRule };
 
 function defaultRolesForEvent(eventType: string): UserRole[] {
   const def = listNotificationEventDefinitions().find((d) => d.eventType === eventType);

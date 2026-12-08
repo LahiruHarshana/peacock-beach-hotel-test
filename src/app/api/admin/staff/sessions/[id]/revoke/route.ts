@@ -46,6 +46,18 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       metadata: { sessionId: id },
       requestId,
     });
+    if (ok) {
+      const { emitNotificationEvent } = await import("@/server/services/notifications/emit");
+      const { scheduleNotificationProcessing } = await import("@/server/services/notifications/schedule");
+      await emitNotificationEvent({
+        eventType: "security.session.revoked",
+        entityType: "staff_user",
+        entityId: session.userId,
+        actorId: session.userId,
+        payload: { sessionId: id },
+      });
+      scheduleNotificationProcessing();
+    }
     return jsonSuccess({ revoked: ok }, requestId);
   } catch (error) {
     return mapThrownError(error, requestId);

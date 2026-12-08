@@ -39,13 +39,13 @@ export default defineConfig({
       name: "chromium",
       testIgnore: [
         /auth\.setup\.ts/,
-        /admin-(authenticated|analytics|notifications|crm-workflows|content-cms|cms-workflows|cms-authorization|cms-viewports|restaurant-ops|reservation-workflows|food-service-workflows|restaurant-roles|restaurant-viewports|media-workspace|media-mutations|media-viewports|staff-workflows|staff-viewports)\.spec\.ts/,
+        /admin-(authenticated|analytics|notifications|notifications-viewports|crm-workflows|content-cms|cms-workflows|cms-authorization|cms-viewports|restaurant-ops|reservation-workflows|food-service-workflows|restaurant-roles|restaurant-viewports|media-workspace|media-mutations|media-viewports|staff-workflows|staff-viewports)\.spec\.ts/,
       ],
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "chromium-authenticated",
-      testMatch: /admin-(authenticated|analytics|notifications|crm-workflows|content-cms|cms-workflows|cms-authorization|cms-viewports|restaurant-ops|reservation-workflows|food-service-workflows|restaurant-roles|restaurant-viewports|media-workspace|media-mutations|media-viewports|staff-workflows|staff-viewports)\.spec\.ts/,
+      testMatch: /admin-(authenticated|analytics|notifications|notifications-viewports|crm-workflows|content-cms|cms-workflows|cms-authorization|cms-viewports|restaurant-ops|reservation-workflows|food-service-workflows|restaurant-roles|restaurant-viewports|media-workspace|media-mutations|media-viewports|staff-workflows|staff-viewports)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         storageState: "tests/e2e/.auth/admin.json",
@@ -78,6 +78,8 @@ export default defineConfig({
       CLOUDINARY_API_SECRET: "ci-test-secret",
       TRUSTED_PROXY_HOPS: "0",
       NODE_ENV: "development",
+      PEACOCK_NOTIFICATION_PROCESSOR_SECRET:
+        process.env.PEACOCK_NOTIFICATION_PROCESSOR_SECRET ?? "e2e-notification-processor-secret",
       PEACOCK_LEGACY_JWT_ALLOW: "0",
     },
   },

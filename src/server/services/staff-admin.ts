@@ -541,7 +541,18 @@ export async function completePasswordResetWithToken(input: { token: string; new
       },
       session,
     );
+    await emitNotificationEvent(
+      {
+        eventType: "security.password_reset.completed",
+        entityType: "staff_user",
+        entityId: row.userId as string,
+        actorId: row.userId as string,
+        payload: {},
+      },
+      { session },
+    );
   });
+  scheduleNotificationProcessing();
 }
 
 export async function changeOwnPassword(input: {

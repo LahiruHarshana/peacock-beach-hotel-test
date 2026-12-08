@@ -27,6 +27,16 @@ function main() {
       dbName: parsed.MONGODB_DB ?? "",
       authSecret: parsed.AUTH_SECRET ?? "",
     });
+    const mfaKey = parsed.STAFF_MFA_ENCRYPTION_KEY?.trim();
+    if (!mfaKey) {
+      throw new Error("STAFF_MFA_ENCRYPTION_KEY is required in production (32-byte base64).");
+    }
+    if (Buffer.from(mfaKey, "base64").length !== 32) {
+      throw new Error("STAFF_MFA_ENCRYPTION_KEY must decode to 32 bytes.");
+    }
+    if (/generate|ci-only|replace|changeme|development/i.test(mfaKey)) {
+      throw new Error("STAFF_MFA_ENCRYPTION_KEY must not use placeholder material.");
+    }
   } else {
     assertNamedEnvironment(environment, parsed.MONGODB_URI ?? "", parsed.MONGODB_DB ?? "");
     if ((parsed.AUTH_SECRET ?? "").length < 32) {

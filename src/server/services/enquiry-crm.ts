@@ -66,7 +66,8 @@ export async function changeEnquiryStatus(input: {
     );
     await emitNotificationEvent(
       {
-        eventType: "crm.enquiry.status_changed",
+        eventType:
+          input.status === "CONVERTED" ? "crm.enquiry.converted" : "crm.enquiry.status_changed",
         entityType: "room_enquiry",
         entityId: input.enquiryId,
         actorId: input.actorId,
@@ -309,6 +310,20 @@ export async function createFollowUpForEnquiry(input: {
       },
       { session },
     );
+    const enquiry = await getRoomEnquiryById(input.enquiryId);
+    await emitNotificationEvent(
+      {
+        eventType: "crm.follow_up.assigned",
+        entityType: "room_enquiry",
+        entityId: input.enquiryId,
+        actorId: input.actorId,
+        payload: { code: enquiry?.code, assignedStaffId: input.assignedStaffId },
+      },
+      { session },
+    );
+    return followUp;
+  }).then((followUp) => {
+    scheduleNotificationProcessing();
     return followUp;
   });
 }

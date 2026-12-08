@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from "node:fs";
 import { parse } from "dotenv";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import { hashPassword } from "@/lib/auth/password";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { resolveIsolatedTestDatabase } from "@/lib/security/test-database";
@@ -129,6 +129,38 @@ export default async function globalSetup() {
     E2E_RESTAURANT_ROLE_PASSWORD,
     "RESTAURANT_SERVICE",
     "E2E Restaurant Service",
+  );
+
+  const now = new Date();
+  await db.collection(COLLECTIONS.mediaAssets).updateOne(
+    { publicId: "e2e/synthetic/test-asset" },
+    {
+      $set: {
+        publicId: "e2e/synthetic/test-asset",
+        resourceType: "image",
+        displayName: "E2E Synthetic Asset",
+        archiveStatus: "ACTIVE",
+        version: 1,
+        updatedAt: now,
+      },
+      $setOnInsert: { _id: new ObjectId(), createdAt: now },
+    },
+    { upsert: true },
+  );
+
+  await db.collection(COLLECTIONS.diningTables).updateOne(
+    { name: "E2E Availability Table" },
+    {
+      $set: {
+        name: "E2E Availability Table",
+        seats: 6,
+        active: true,
+        sortOrder: 1,
+        updatedAt: now,
+      },
+      $setOnInsert: { _id: new ObjectId(), createdAt: now },
+    },
+    { upsert: true },
   );
 
   await client.close();

@@ -48,9 +48,11 @@ export async function queueExternalDeliveryAttempts(input: {
   notificationId: string;
   recipientId: string;
   def: NotificationEventDefinition;
+  deliveryChannels?: DeliveryChannel[];
 }) {
   const db = await getDb();
-  const channels = input.def.supportedChannels.filter((c) => c !== "IN_APP");
+  const configured = input.deliveryChannels ?? input.def.supportedChannels;
+  const channels = configured.filter((c) => c !== "IN_APP");
   const now = new Date();
   for (const channel of channels) {
     const status = initialExternalStatus(channel);

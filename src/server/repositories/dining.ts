@@ -6,6 +6,9 @@ import { COLLECTIONS } from "@/lib/db/collections";
 import { escapeRegexLiteral } from "@/lib/admin/list-params";
 import { buildSlots, minutesOf, partyFits, rangesOverlap } from "@/lib/dining/slots";
 import { DomainError } from "@/lib/errors/api";
+import { runDiningTransaction } from "@/lib/dining/dining-transaction";
+import { emitNotificationEvent } from "@/server/services/notifications/emit";
+import { scheduleNotificationProcessing } from "@/server/services/notifications/schedule";
 
 export type DiningConfigDoc = {
   _id: "default";
@@ -600,47 +603,63 @@ export async function createOrder(input: {
   }
 
   const now = new Date();
-  const doc: OrderDoc = {
-    _id: new ObjectId(),
-    code: newCode(),
-    guestName: input.guestName.trim(),
-    email: normalizeEmail(input.email),
-    phone: normalizePhone(input.phone),
-    notes: input.notes?.trim() ?? "",
-    locale: input.locale,
-    reservationCode: input.reservationCode?.trim().toUpperCase(),
-    reservationId: linkedReservation ? String(linkedReservation._id) : undefined,
-    source: "PUBLIC",
-    items: lines,
-    total,
-    currency,
-    status: "RECEIVED",
-    statusAt: { receivedAt: now },
-    version: 1,
-    createdAt: now,
-    updatedAt: now,
-  };
-  await db.collection<OrderDoc>(COLLECTIONS.diningOrders).insertOne(doc);
+  const orderId = new ObjectId();
+  const code = newCode();
 
-  if (linkedReservation) {
-    const linked = await db.collection<ReservationDoc>(COLLECTIONS.tableReservations).findOneAndUpdate(
-      {
-        _id: linkedReservation._id,
-        version: linkedReservation.version,
-        orderId: { $exists: false },
-      },
-      {
-        $set: { orderCode: doc.code, orderId: String(doc._id), updatedAt: now },
-        $inc: { version: 1 },
-      },
-      { returnDocument: "after" },
-    );
-    if (!linked) {
-      await db.collection<OrderDoc>(COLLECTIONS.diningOrders).deleteOne({ _id: doc._id });
-      throw new DomainError("CONFLICT", "Could not link the order to this reservation.", 409);
+  const doc = await runDiningTransaction(async ({ session }) => {
+    const orderDoc: OrderDoc = {
+      _id: orderId,
+      code,
+      guestName: input.guestName.trim(),
+      email: normalizeEmail(input.email),
+      phone: normalizePhone(input.phone),
+      notes: input.notes?.trim() ?? "",
+      locale: input.locale,
+      reservationCode: input.reservationCode?.trim().toUpperCase(),
+      reservationId: linkedReservation ? String(linkedReservation._id) : undefined,
+      source: "PUBLIC",
+      items: lines,
+      total,
+      currency,
+      status: "RECEIVED",
+      statusAt: { receivedAt: now },
+      version: 1,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await db.collection<OrderDoc>(COLLECTIONS.diningOrders).insertOne(orderDoc, { session });
+
+    if (linkedReservation) {
+      const linked = await db.collection<ReservationDoc>(COLLECTIONS.tableReservations).findOneAndUpdate(
+        {
+          _id: linkedReservation._id,
+          version: linkedReservation.version,
+          orderId: { $exists: false },
+        },
+        {
+          $set: { orderCode: orderDoc.code, orderId: String(orderDoc._id), updatedAt: now },
+          $inc: { version: 1 },
+        },
+        { returnDocument: "after", session },
+      );
+      if (!linked) {
+        throw new DomainError("CONFLICT", "Could not link the order to this reservation.", 409);
+      }
     }
-  }
 
+    await emitNotificationEvent(
+      {
+        eventType: "dining.order.received",
+        entityType: "dining_order",
+        entityId: String(orderDoc._id),
+        payload: { code: orderDoc.code },
+        deduplicationKey: `dining.order.received:${orderDoc._id}`,
+      },
+      { session },
+    );
+    return orderDoc;
+  });
+  scheduleNotificationProcessing();
   return doc;
 }
 

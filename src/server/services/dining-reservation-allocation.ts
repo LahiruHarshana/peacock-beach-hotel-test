@@ -3,6 +3,8 @@ import { ObjectId, type ClientSession } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { runDiningTransaction } from "@/lib/dining/dining-transaction";
+import { emitNotificationEvent } from "@/server/services/notifications/emit";
+import { scheduleNotificationProcessing } from "@/server/services/notifications/schedule";
 import { DomainError } from "@/lib/errors/api";
 import { buildSlots, minutesOf, partyFits } from "@/lib/dining/slots";
 import {
@@ -287,8 +289,19 @@ async function createReservationWithAllocationAttempt(input: CreateReservationIn
       },
       session,
     );
+    await emitNotificationEvent(
+      {
+        eventType: "dining.reservation.created",
+        entityType: "dining_reservation",
+        entityId: String(reservation._id),
+        actorId: input.actorId ?? null,
+        payload: { code: reservation.code, date: reservation.date, time: String(reservation.startMinutes) },
+      },
+      { session },
+    );
     return reservation;
   });
+  scheduleNotificationProcessing();
 
   if (input.items && input.items.length > 0) {
     try {
@@ -442,7 +455,20 @@ export async function rescheduleReservationWithAllocation(input: {
       },
       session,
     );
+    await emitNotificationEvent(
+      {
+        eventType: "dining.reservation.rescheduled",
+        entityType: "dining_reservation",
+        entityId: input.id,
+        actorId: input.actorId,
+        payload: { code: updated.code, date: input.date },
+      },
+      { session },
+    );
     return updated;
+  }).then((doc) => {
+    scheduleNotificationProcessing();
+    return doc;
   });
 }
 
@@ -491,7 +517,20 @@ export async function checkInReservation(input: {
       },
       session,
     );
+    await emitNotificationEvent(
+      {
+        eventType: "dining.reservation.checked_in",
+        entityType: "dining_reservation",
+        entityId: input.id,
+        actorId: input.actorId,
+        payload: { code: updated.code },
+      },
+      { session },
+    );
     return updated as ReservationDoc;
+  }).then((doc) => {
+    scheduleNotificationProcessing();
+    return doc;
   });
 }
 
@@ -568,7 +607,20 @@ export async function checkInAndSeatReservation(input: {
       },
       session,
     );
+    await emitNotificationEvent(
+      {
+        eventType: "dining.reservation.checked_in",
+        entityType: "dining_reservation",
+        entityId: input.id,
+        actorId: input.actorId,
+        payload: { code: seatedReservation.code },
+      },
+      { session },
+    );
 
     return seatedSession;
+  }).then((doc) => {
+    scheduleNotificationProcessing();
+    return doc;
   });
 }

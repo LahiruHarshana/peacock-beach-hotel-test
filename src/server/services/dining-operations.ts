@@ -528,6 +528,16 @@ export async function transitionReservationStatus(input: {
   actorId: string;
 }) {
   const updated = await setReservationStatus(input.id, input.status, input.version, input.actorId);
+  if (input.status === "CANCELLED") {
+    await emitNotificationEvent({
+      eventType: "dining.reservation.cancelled",
+      entityType: "dining_reservation",
+      entityId: input.id,
+      actorId: input.actorId,
+      payload: { code: updated.code },
+    });
+    scheduleNotificationProcessing();
+  }
   if (input.status !== "CANCELLED" && input.status !== "NO_SHOW") {
     await recordDiningActivity({
       entityType: "reservation",
@@ -719,6 +729,18 @@ export async function transitionKitchenOrderStatus(input: {
         { session },
       );
     }
+    if (input.status === "PREPARING") {
+      await emitNotificationEvent(
+        {
+          eventType: "dining.order.preparing",
+          entityType: "dining_order",
+          entityId: input.id,
+          actorId: input.actorId,
+          payload: { code: updated.code },
+        },
+        { session },
+      );
+    }
     if (input.status === "READY") {
       await emitNotificationEvent(
         {
@@ -730,6 +752,20 @@ export async function transitionKitchenOrderStatus(input: {
         },
         { session },
       );
+    }
+    if (input.status === "COMPLETED") {
+      await emitNotificationEvent(
+        {
+          eventType: "dining.order.completed",
+          entityType: "dining_order",
+          entityId: input.id,
+          actorId: input.actorId,
+          payload: { code: updated.code },
+        },
+        { session },
+      );
+    }
+    if (input.status === "PREPARING" || input.status === "READY" || input.status === "COMPLETED") {
       scheduleNotificationProcessing();
     }
     return updated;

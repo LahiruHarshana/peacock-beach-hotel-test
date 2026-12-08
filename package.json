@@ -37,6 +37,8 @@
     "notifications:process": "tsx scripts/notification-processor.ts",
     "notifications:reminders": "tsx scripts/notification-processor.ts --reminders",
     "media:verify-slots": "tsx scripts/verify-media-slot-mappings.ts",
+    "media:verify-original-checksums": "tsx scripts/verify-original-media-checksums.ts",
+    "mongo:backup-drill": "MONGODB_URI_TEST=mongodb://127.0.0.1:27018/?replicaSet=rs0 tsx scripts/isolated-mongo-backup-drill.ts",
     "media:audit-production-readonly": "tsx scripts/audit-production-media-readonly.ts"
   },
   "dependencies": {
@@ -87,5 +89,11 @@
     "typescript": "^5",
     "vitest": "^4.0.18"
   },
-  "packageManager": "pnpm@10.18.2"
+  "packageManager": "pnpm@10.18.2",
+  "pnpm": {
+    "overrides": {
+      "dompurify": ">=3.5.0",
+      "cross-spawn": ">=7.1.1"
+    }
+  }
 }

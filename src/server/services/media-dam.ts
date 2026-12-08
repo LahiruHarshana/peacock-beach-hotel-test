@@ -110,12 +110,28 @@ export async function runMediaHealthPreflight() {
   });
 
   const checkedAt = new Date();
-  await db.collection(COLLECTIONS.mediaHealthChecks).insertOne({
+  const inserted = await db.collection(COLLECTIONS.mediaHealthChecks).insertOne({
     checkedAt,
     missingRegistrations,
     protectedWithoutFlag,
     registrySlots: registry.length,
   });
+
+  if (missingRegistrations > 0 || protectedWithoutFlag > 0) {
+    const parts: string[] = [];
+    if (missingRegistrations > 0) parts.push(`${missingRegistrations} slot(s) missing DAM registration`);
+    if (protectedWithoutFlag > 0) parts.push(`${protectedWithoutFlag} original asset(s) without protection flags`);
+    const { emitNotificationEvent } = await import("@/server/services/notifications/emit");
+    const { scheduleNotificationProcessing } = await import("@/server/services/notifications/schedule");
+    await emitNotificationEvent({
+      eventType: "media.health.issue",
+      entityType: "media_health",
+      entityId: String(inserted.insertedId),
+      deduplicationKey: `media:health:${missingRegistrations}:${protectedWithoutFlag}:${registry.length}`,
+      payload: { issue: parts.join("; ") },
+    });
+    scheduleNotificationProcessing();
+  }
 
   return {
     checkedAt: checkedAt.toISOString(),

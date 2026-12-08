@@ -30,6 +30,9 @@ export async function patchNotificationPreferences(input: {
   events?: NotificationPreferenceDoc["events"];
   quietHours?: NotificationPreferenceDoc["quietHours"];
 }) {
+  if (input.categories?.security && input.categories.security.inApp === false) {
+    throw new DomainError("FORBIDDEN", "Security notification category cannot be disabled.", 403);
+  }
   const db = await getDb();
   const updated = await db.collection<NotificationPreferenceDoc>(COLLECTIONS.notificationPreferences).findOneAndUpdate(
     { userId: input.userId, version: input.version },

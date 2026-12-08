@@ -4,8 +4,6 @@ import { adminCreateReservationSchema } from "@/lib/validation/dining";
 import { createReservationTransactional } from "@/server/services/dining-operations";
 import { listReservationsQuery, type ReservationListQuery, type ReservationStatus } from "@/server/repositories/dining";
 import { writeAuditLog } from "@/server/audit/write-audit-log";
-import { emitNotificationEvent } from "@/server/services/notifications/emit";
-import { scheduleNotificationProcessing } from "@/server/services/notifications/schedule";
 
 function parseListQuery(url: URL): ReservationListQuery {
   const page = Number(url.searchParams.get("page") ?? "1");
@@ -49,14 +47,6 @@ export async function POST(req: Request) {
       requestId,
       summary: saved.code,
     });
-    await emitNotificationEvent({
-      eventType: "dining.reservation.created",
-      entityType: "dining_reservation",
-      entityId: String(saved._id),
-      actorId: user.id,
-      payload: { code: saved.code, date: saved.date, time: String(saved.startMinutes) },
-    });
-    scheduleNotificationProcessing();
     return jsonSuccess(
       {
         id: String(saved._id),

@@ -51,4 +51,6 @@ export const notificationRulePatchSchema = z.object({
   priority: z.enum(["LOW", "NORMAL", "HIGH", "URGENT"]).optional(),
   recipientRoles: z.array(z.string()).optional(),
   deliveryChannels: z.array(z.enum(["IN_APP", "EMAIL", "SMS", "WHATSAPP", "TELEGRAM", "PUSH"])).optional(),
+  confirmPassword: z.string().min(1).optional(),
+  confirmOtp: z.string().optional(),
 });

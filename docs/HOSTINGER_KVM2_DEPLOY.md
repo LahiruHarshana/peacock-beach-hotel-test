@@ -435,12 +435,22 @@ crontab -e
 
 ```
 */5 * * * * cd /var/www/peacock && set -a && . /etc/peacock/production.env && set +a && /usr/bin/pnpm notifications:process >> /var/log/peacock-notifications.log 2>&1
+# `notifications:process` POSTs to http://127.0.0.1:3000/api/admin/notifications/process — the peacock systemd service must be running.
 15 * * * * cd /var/www/peacock && set -a && . /etc/peacock/production.env && set +a && /usr/bin/pnpm notifications:reminders >> /var/log/peacock-notifications.log 2>&1
 ```
 
 Create the log once: `sudo touch /var/log/peacock-notifications.log && sudo chown peacock:peacock /var/log/peacock-notifications.log`.
 
 Skip this cron until notification delivery is configured. The public site and admin do not depend on it to boot.
+
+After deploy, optional media integrity checks on the server checkout (read-only):
+
+```bash
+pnpm media:verify-slots
+pnpm media:verify-original-checksums
+```
+
+These compare the repo `public/` tree to committed manifest data; they do not modify assets.
 
 ## Security rules that match this app
 

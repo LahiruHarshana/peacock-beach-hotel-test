@@ -1,6 +1,6 @@
 # Phase 09 — Notification Management System
 
-**Status:** Development implementation **COMPLETED** (core); runtime verification **PARTIAL** (see gates below).  
+**Status:** Superseded for sign-off by `docs/ADMIN_PHASE_09_PRODUCT_SIGNOFF.md` (Phase 09.1, 2026-12-08).  
 **Public website / media:** No protected public paths modified.  
 **Phase 10:** Not started.
 
@@ -98,8 +98,7 @@ Registered types include: `crm.enquiry.*`, `crm.follow_up.*`, `dining.reservatio
 ## Remaining limitations
 
 - No durable always-on worker in the Next.js process (by design).
-- Rule overrides in DB do not yet re-filter recipients at process time (registry policies used; rules UI is primarily catalog + stored overrides).
-- Media and additional dining/CMS lifecycle events need further hooks.
+- Rule enforcement, media health emit, and extended dining/CMS hooks addressed in **09.1** — see product sign-off for remaining gaps.
 - Full E2E matrix (23 scenarios in spec) and responsive QA not completed.
 - Phase 08.1 regression items (metric registry completion, analytics responsive shots) not re-run here.
 

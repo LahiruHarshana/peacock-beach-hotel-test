@@ -126,7 +126,9 @@ export function AdminSidebar({
 
   return (
     <>
-      <div className="hidden h-screen shrink-0 lg:block">{sidebar}</div>
+      <div className="pointer-events-none hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:block lg:h-svh lg:overflow-hidden">
+        <div className="pointer-events-auto h-full">{sidebar}</div>
+      </div>
       {mobileOpen ? (
         <div className="fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
           <button type="button" className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />

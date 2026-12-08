@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { roleHasPermission, type UserRole } from "@/lib/auth/roles";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { getDb } from "@/lib/db/client";
+import type { EffectiveNotificationRule } from "@/server/services/notifications/effective-rule";
 import type { NotificationEventDefinition, NotificationPreferenceDoc, SafeNotificationPayload } from "@/lib/notifications/types";
 import { getRoomEnquiryById } from "@/server/repositories/room-enquiries";
 
@@ -52,6 +53,7 @@ export async function resolveNotificationRecipients(input: {
   entityId: string;
   actorId?: string | null;
   payload: SafeNotificationPayload;
+  rule?: EffectiveNotificationRule | null;
 }): Promise<string[]> {
   const staff = await listActiveStaff();
   const { def, actorId, payload } = input;
@@ -109,10 +111,26 @@ export async function resolveNotificationRecipients(input: {
       ids = [];
   }
 
+  const roleById = new Map(staff.map((s) => [s.id, s.role]));
+  let unique = [...new Set(ids)];
+
+  const ruleRoles = input.rule?.recipientRoles;
+  if (ruleRoles && ruleRoles.length > 0) {
+    const allowedRoles = new Set<UserRole>(ruleRoles);
+    unique = unique.filter((id) => {
+      const role = roleById.get(id);
+      return role ? allowedRoles.has(role) : false;
+    });
+  }
+
   const db = await getDb();
-  const unique = [...new Set(ids)];
   const allowed: string[] = [];
   for (const userId of unique) {
+    const role = roleById.get(userId);
+    if (!role) continue;
+    if (!def.requiredRecipientPermissions.every((p) => roleHasPermission(role, p))) continue;
+    const mayAccess = await recipientMayViewEntity(userId, role, input.entityType, input.entityId);
+    if (!mayAccess) continue;
     const prefs = await db.collection<NotificationPreferenceDoc>(COLLECTIONS.notificationPreferences).findOne({
       userId,
     });
@@ -165,6 +183,9 @@ export async function recipientMayViewEntity(
   }
   if (entityType === "media_asset") {
     return roleHasPermission(role, "media:read");
+  }
+  if (entityType === "media_health") {
+    return roleHasPermission(role, "media:health:read");
   }
   return false;
 }

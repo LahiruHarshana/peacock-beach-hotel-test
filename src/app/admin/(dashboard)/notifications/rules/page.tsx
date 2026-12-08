@@ -1,6 +1,6 @@
 import { AuthError, requireAdminPermission } from "@/lib/auth/session";
 import { AdminPageHeader } from "@/components/admin-v2/layout/admin-page-header";
-import { NotificationRulesPanel } from "@/components/admin-v2/modules/notifications/notifications-admin-panels";
+import { NotificationsRulesWorkspace } from "@/components/admin-v2/modules/notifications/notifications-rules-workspace";
 import { redirect } from "next/navigation";
 
 export default async function NotificationRulesPage() {
@@ -13,7 +13,7 @@ export default async function NotificationRulesPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader title="Notification rules" description="Supported event registry and administrative rule overrides." />
-      <NotificationRulesPanel />
+      <NotificationsRulesWorkspace />
     </div>
   );
 }

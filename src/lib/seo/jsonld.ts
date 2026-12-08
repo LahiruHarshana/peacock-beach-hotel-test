@@ -42,7 +42,8 @@ function approved(value: string | null | undefined): string | undefined {
 }
 
 function stripContext(node: Record<string, unknown>) {
-  const { "@context": _c, ...rest } = node;
+  const rest = { ...node };
+  delete rest["@context"];
   return rest;
 }
 

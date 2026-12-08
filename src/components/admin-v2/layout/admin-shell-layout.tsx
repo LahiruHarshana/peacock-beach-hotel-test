@@ -24,20 +24,18 @@ function AdminShellFrame({
   children: React.ReactNode;
 }) {
   const { collapsed } = useAdminShell();
+  const sidebarOffset = collapsed ? "var(--admin-sidebar-collapsed)" : "var(--admin-sidebar-width)";
   return (
-    <div className="flex min-h-screen">
+    <div
+      className="min-h-svh"
+      style={{ ["--admin-sidebar-current" as string]: sidebarOffset } as React.CSSProperties}
+    >
       <AdminSidebar groups={groups} userEmail={userEmail} userName={userName} />
       <div
         className={cn(
-          "flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-200 motion-reduce:transition-none",
+          "flex min-h-svh min-w-0 flex-col transition-[margin-left] duration-200 motion-reduce:transition-none",
+          "lg:ml-[var(--admin-sidebar-current)]",
         )}
-        style={
-          {
-            ["--admin-sidebar-current" as string]: collapsed
-              ? "var(--admin-sidebar-collapsed)"
-              : "var(--admin-sidebar-width)",
-          } as React.CSSProperties
-        }
       >
         <AdminHeader navItems={navItems} userEmail={userEmail} userName={userName} userRole={userRole} />
         <main className="flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">{children}</main>

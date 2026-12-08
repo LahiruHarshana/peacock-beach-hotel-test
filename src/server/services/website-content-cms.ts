@@ -184,22 +184,40 @@ export async function submitDraftForReview(id: string, actorId: string) {
 export async function approveDraft(id: string, actorId: string, note?: string) {
   const draft = await getContentDraft(id);
   if (!draft) throw new DomainError("NOT_FOUND", "Draft not found.", 404);
-  return transitionDraft(id, actorId, ["IN_REVIEW"], "APPROVED", {
+  const approved = await transitionDraft(id, actorId, ["IN_REVIEW"], "APPROVED", {
     approvedBy: actorId,
     approvedAt: new Date(),
     reviewNote: note ?? "",
     approvedContentVersion: draft.version,
   });
+  await emitNotificationEvent({
+    eventType: "content.draft.approved",
+    entityType: "content_draft",
+    entityId: id,
+    actorId,
+    payload: { entityKey: approved.entityKey, createdByStaffId: approved.createdBy },
+  });
+  scheduleNotificationProcessing();
+  return approved;
 }
 
 export async function requestDraftChanges(id: string, actorId: string, note: string) {
   if (!note.trim()) throw new DomainError("VALIDATION_ERROR", "Review comment is required.", 422);
-  return transitionDraft(id, actorId, ["IN_REVIEW"], "CHANGES_REQUESTED", {
+  const draft = await transitionDraft(id, actorId, ["IN_REVIEW"], "CHANGES_REQUESTED", {
     reviewNote: note.trim(),
     approvedBy: undefined,
     approvedAt: undefined,
     approvedContentVersion: undefined,
   });
+  await emitNotificationEvent({
+    eventType: "content.draft.changes_requested",
+    entityType: "content_draft",
+    entityId: id,
+    actorId,
+    payload: { entityKey: draft.entityKey, createdByStaffId: draft.createdBy },
+  });
+  scheduleNotificationProcessing();
+  return draft;
 }
 
 export async function archiveDraft(id: string, actorId: string) {
@@ -387,7 +405,18 @@ export async function publishApprovedDraft(input: {
       },
       { session },
     );
+    await emitNotificationEvent(
+      {
+        eventType: "content.draft.published",
+        entityType: "content_draft",
+        entityId: input.id,
+        actorId: input.actorId,
+        payload: { entityKey: draft.entityKey },
+      },
+      { session },
+    );
   });
+  scheduleNotificationProcessing();
 
   return getContentDraft(input.id);
 }

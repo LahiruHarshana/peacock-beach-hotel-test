@@ -8,14 +8,17 @@ import type { UserRole } from "@/lib/auth/roles";
 import { recipientMayViewEntity } from "@/server/services/notifications/recipients";
 
 export function sanitizeNotification(doc: NotificationInboxDoc, mayViewEntity: boolean) {
+  const restricted = !mayViewEntity;
   return {
     id: String(doc._id),
     eventId: doc.eventId,
     eventType: doc.eventType,
     category: doc.category,
     priority: doc.priority,
-    title: doc.title,
-    message: doc.message,
+    title: restricted ? "Notification (restricted)" : doc.title,
+    message: restricted
+      ? "You no longer have access to the related record. Contact an administrator if you believe this is an error."
+      : doc.message,
     sourceModule: doc.sourceModule,
     createdAt: doc.createdAt.toISOString(),
     readAt: doc.readAt?.toISOString() ?? null,

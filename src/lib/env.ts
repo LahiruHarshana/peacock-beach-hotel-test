@@ -29,7 +29,13 @@ export function resetServerEnvCache(): void {
 
 function resolvedMongoUri(fallback: string): string {
   const testUri = process.env.MONGODB_URI_TEST?.trim();
-  if (testUri && (process.env.PEACOCK_USE_TEST_MONGO === "1" || process.env.CI === "1")) {
+  const productionRuntime = process.env.PEACOCK_ENV === "production" && process.env.NODE_ENV === "production";
+  if (productionRuntime && (process.env.PEACOCK_USE_TEST_MONGO === "1" || process.env.CI === "1")) {
+    throw new Error(
+      "Production runtime cannot set CI=1 or PEACOCK_USE_TEST_MONGO=1. Isolated Mongo is for builds and tests only.",
+    );
+  }
+  if (testUri && !productionRuntime && (process.env.PEACOCK_USE_TEST_MONGO === "1" || process.env.CI === "1")) {
     return testUri;
   }
   return fallback;
