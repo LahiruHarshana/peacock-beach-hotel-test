@@ -51,6 +51,7 @@ export async function POST(req: Request) {
 
     const saved = await createRoomEnquiry({
       guestName: parsed.data.guestName,
+      phone: parsed.data.phone,
       locale: parsed.data.locale,
       checkIn: parsed.data.checkIn,
       checkOut: parsed.data.checkOut,
@@ -78,6 +79,7 @@ export async function POST(req: Request) {
       const whatsapp = await handoffRoomEnquiry({
         locale: parsed.data.locale,
         guestName: saved.guestName,
+        phone: saved.phone,
         code: saved.code,
         checkIn: parsed.data.checkIn,
         checkOut: parsed.data.checkOut,
@@ -100,6 +102,7 @@ export async function POST(req: Request) {
     const handoff = composeEnquiry(settings, {
       locale: parsed.data.locale,
       guestName: saved.guestName,
+      phone: saved.phone,
       code: saved.code,
       checkIn: parsed.data.checkIn,
       checkOut: parsed.data.checkOut,

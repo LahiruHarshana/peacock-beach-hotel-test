@@ -116,6 +116,7 @@ export type OrderDoc = {
   reservationId?: string;
   source?: OrderSource;
   tableId?: string;
+  tableName?: string;
   tableSessionId?: string;
   createdBy?: string;
   staffIdempotencyKey?: string;
@@ -618,6 +619,8 @@ export async function createOrder(input: {
       reservationCode: input.reservationCode?.trim().toUpperCase(),
       reservationId: linkedReservation ? String(linkedReservation._id) : undefined,
       source: "PUBLIC",
+      tableId: linkedReservation?.tableId,
+      tableName: linkedReservation?.tableName,
       items: lines,
       total,
       currency,
@@ -702,6 +705,22 @@ export async function listOrdersQuery(query: OrderListQuery) {
     status: { $in: ["RECEIVED", "PREPARING", "READY"] as OrderStatus[] },
   });
   return { items, page, pageSize: limit, total, stats: { active } };
+}
+
+export async function getReservationById(id: string) {
+  if (!ObjectId.isValid(id)) return null;
+  const db = await getDb();
+  return db.collection<ReservationDoc>(COLLECTIONS.tableReservations).findOne({ _id: new ObjectId(id) });
+}
+
+export async function listOrdersForReservation(reservationId: string) {
+  const db = await getDb();
+  return db
+    .collection<OrderDoc>(COLLECTIONS.diningOrders)
+    .find({ reservationId })
+    .sort({ createdAt: -1 })
+    .limit(20)
+    .toArray();
 }
 
 export async function getOrderById(id: string) {

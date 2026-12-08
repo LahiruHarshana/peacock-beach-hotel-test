@@ -35,6 +35,7 @@ test.describe("admin notifications", () => {
     const enquiry = await request.post("/api/enquiry", {
       data: {
         guestName: "E2E Notify Guest",
+        phone: "+94771234001",
         locale: "en",
         checkIn: "2026-06-01",
         checkOut: "2026-06-03",

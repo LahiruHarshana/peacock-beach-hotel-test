@@ -37,6 +37,7 @@ export type EnquiryListRow = {
   id: string;
   code: string;
   guestDisplay: string;
+  phone: string | null;
   roomTitle: string | null;
   checkIn: string;
   checkOut: string;
@@ -78,6 +79,7 @@ export function toListRow(doc: RawEnquiryDoc, includePii: boolean): EnquiryListR
     id: String(doc._id),
     code: doc.code,
     guestDisplay: includePii ? doc.guestName : "Guest (restricted)",
+    phone: includePii ? (doc.phone ?? null) : null,
     roomTitle: doc.roomTitle ?? null,
     checkIn: doc.checkIn,
     checkOut: doc.checkOut,

@@ -6,12 +6,15 @@ import { StatusControl } from "@/components/admin/dining-desk";
 import { AdminDetailDrawer } from "@/components/admin-v2/dialogs/admin-detail-drawer";
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
 import { formatHotelDateTime } from "@/lib/admin/timezone";
+import { formatMinutes } from "@/lib/dining/slots";
 
 export type OrderRow = {
   id: string;
   code: string;
   guestName: string;
+  phone?: string;
   reservationCode?: string;
+  itemCount?: number;
   currency: string;
   total: number;
   itemsSummary: string;
@@ -133,16 +136,17 @@ export function OrdersWorkspace({
               <tr>
                 <th className="px-5 py-4 font-medium">Code</th>
                 <th className="px-5 py-4 font-medium">Guest</th>
+                <th className="px-5 py-4 font-medium">Phone</th>
                 <th className="px-5 py-4 font-medium">Reservation</th>
-                <th className="px-5 py-4 font-medium">Total</th>
                 <th className="px-5 py-4 font-medium">Items</th>
+                <th className="px-5 py-4 font-medium">Total</th>
                 <th className="px-5 py-4 font-medium">Status</th>
               </tr>
             </thead>
             <tbody>
               {orders.length === 0 ? (
                 <tr>
-                  <td className="px-5 py-10 text-[var(--admin-text-secondary)]" colSpan={6}>
+                  <td className="px-5 py-10 text-[var(--admin-text-secondary)]" colSpan={7}>
                     No orders match your filters.
                   </td>
                 </tr>
@@ -155,11 +159,12 @@ export function OrdersWorkspace({
                       </button>
                     </td>
                     <td className="px-5 py-4">{item.guestName}</td>
-                    <td className="px-5 py-4">{item.reservationCode ?? "—"}</td>
+                    <td className="px-5 py-4">{item.phone ?? "—"}</td>
+                    <td className="px-5 py-4">{item.reservationCode ?? "Walk-in"}</td>
+                    <td className="px-5 py-4">{item.itemCount ?? "—"}</td>
                     <td className="px-5 py-4">
                       {item.currency} {item.total}
                     </td>
-                    <td className="px-5 py-4">{item.itemsSummary}</td>
                     <td className="px-5 py-4">
                       <StatusControl
                         id={item.id}
@@ -201,7 +206,10 @@ type OrderDetail = {
   id: string;
   code: string;
   guestName: string;
+  email?: string;
+  phone?: string;
   reservationCode?: string;
+  tableName?: string;
   currency: string;
   total: number;
   status: string;
@@ -220,10 +228,21 @@ type OrderDetail = {
   createdAt: string;
 };
 
+type ReservationSummary = {
+  id: string;
+  code: string;
+  date: string;
+  startMinutes: number;
+  guests: number;
+  tableName: string;
+  status: string;
+};
+
 type ActivityRow = { action: string; previousState?: string; newState?: string; at: string };
 
 function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: OrderRow }) {
   const [detail, setDetail] = useState<OrderDetail | null>(null);
+  const [reservation, setReservation] = useState<ReservationSummary | null>(null);
   const [activities, setActivities] = useState<ActivityRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -247,7 +266,10 @@ function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: Or
         id: String(raw._id ?? raw.id),
         code: raw.code,
         guestName: raw.guestName,
+        email: raw.email,
+        phone: raw.phone,
         reservationCode: raw.reservationCode,
+        tableName: raw.tableName,
         currency: raw.currency,
         total: raw.total,
         status: raw.status,
@@ -259,6 +281,7 @@ function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: Or
         statusAt: raw.statusAt,
         createdAt: raw.createdAt,
       });
+      setReservation(orderJson.data.reservation ?? null);
       if (actJson.ok) setActivities(actJson.data.items ?? []);
     }
     void load();
@@ -268,20 +291,58 @@ function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: Or
   }, [orderId]);
 
   const order = detail;
-  const itemsSummary =
-    order?.items.map((line) => `${line.quantity}× ${line.name.en} @ ${line.unitPrice}`).join(", ") ??
-    fallback.itemsSummary;
 
   return (
-    <dl className="space-y-3 text-sm">
+    <div className="space-y-4 text-sm">
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <dl className="space-y-3">
       <OrderField label="Guest" value={order?.guestName ?? fallback.guestName} />
+      <OrderField label="Phone" value={order?.phone ?? fallback.phone ?? "—"} />
+      <OrderField label="Email" value={order?.email ?? "—"} />
       <OrderField label="Source" value={order?.source ?? "PUBLIC"} />
-      <OrderField label="Reservation" value={order?.reservationCode ?? fallback.reservationCode ?? "—"} />
-      <OrderField label="Seating session" value={order?.tableSessionId ?? "—"} />
-      <OrderField label="Total" value={`${order?.currency ?? fallback.currency} ${order?.total ?? fallback.total}`} />
-      <OrderField label="Items" value={itemsSummary} />
+      <OrderField label="Reservation" value={order?.reservationCode ?? fallback.reservationCode ?? "Walk-in"} />
+      {reservation ? (
+        <div>
+          <dt className="text-xs text-[var(--admin-text-secondary)]">Linked table</dt>
+          <dd className="font-medium">
+            <a href="/admin/dining/reservations" className="text-[var(--admin-primary)] hover:underline">
+              {reservation.code}
+            </a>
+            {" · "}
+            {reservation.date} {formatMinutes(reservation.startMinutes)} · {reservation.guests} guests · {reservation.tableName}
+          </dd>
+        </div>
+      ) : order?.tableName ? (
+        <OrderField label="Table" value={order.tableName} />
+      ) : null}
       {order?.notes ? <OrderField label="Notes" value={order.notes} /> : null}
+      </dl>
+      <div className="overflow-x-auto rounded-lg ring-1 ring-[var(--admin-border)]">
+        <table className="min-w-full text-left text-sm">
+          <thead className="bg-[var(--admin-surface-muted)] text-xs uppercase text-[var(--admin-text-secondary)]">
+            <tr>
+              <th className="px-3 py-2 font-medium">Item</th>
+              <th className="px-3 py-2 font-medium">Qty</th>
+              <th className="px-3 py-2 font-medium">Price</th>
+              <th className="px-3 py-2 font-medium">Line</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(order?.items ?? []).map((line, index) => (
+              <tr key={`${line.name.en}-${index}`} className="border-t border-[var(--admin-border)]">
+                <td className="px-3 py-2">{line.name.en}</td>
+                <td className="px-3 py-2">{line.quantity}</td>
+                <td className="px-3 py-2">{line.unitPrice}</td>
+                <td className="px-3 py-2">{line.lineTotal}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-base font-semibold">
+        Total {order?.currency ?? fallback.currency} {order?.total ?? fallback.total}
+      </p>
+      <dl className="space-y-3">
       {order?.statusAt ? (
         <div>
           <dt className="text-xs text-[var(--admin-text-secondary)]">Timeline</dt>
@@ -317,5 +378,6 @@ function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: Or
         />
       </div>
     </dl>
+    </div>
   );
 }

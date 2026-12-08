@@ -24,6 +24,7 @@ describe.skipIf(!runIntegration)("enquiry CRM integration", () => {
     await client.connect();
     const doc = await createRoomEnquiry({
       guestName: `${FIXTURE} Guest`,
+      phone: "+94770000001",
       locale: "en",
       checkIn: "2026-06-01",
       checkOut: "2026-06-04",

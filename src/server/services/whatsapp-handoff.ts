@@ -110,6 +110,7 @@ Order code: ${order.code}`;
 export function roomEnquiryWhatsAppMessage(input: {
   locale: Locale;
   guestName: string;
+  phone?: string;
   code: string;
   checkIn: string;
   checkOut: string;
@@ -120,7 +121,7 @@ export function roomEnquiryWhatsAppMessage(input: {
   if (input.locale === "ru") {
     let text = `Здравствуйте! Запрос на проживание в Peacock Beach Hotel.
 
-Имя: ${input.guestName}
+Имя: ${input.guestName}${input.phone ? `\nТелефон: ${input.phone}` : ""}
 Номер запроса: ${input.code}`;
     if (input.roomTitle) text += `\nНомер: ${input.roomTitle}`;
     text += `\nЗаезд: ${input.checkIn}
@@ -132,7 +133,7 @@ export function roomEnquiryWhatsAppMessage(input: {
   }
   let text = `Hello! Room enquiry at Peacock Beach Hotel.
 
-Name: ${input.guestName}
+Name: ${input.guestName}${input.phone ? `\nPhone: ${input.phone}` : ""}
 Reference: ${input.code}`;
   if (input.roomTitle) text += `\nRoom: ${input.roomTitle}`;
   text += `\nCheck-in: ${input.checkIn}

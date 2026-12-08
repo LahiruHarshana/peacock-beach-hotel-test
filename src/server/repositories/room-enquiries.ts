@@ -50,6 +50,7 @@ function crmFilterForStatus(status: EnquiryStatus | "ALL") {
 
 export async function createRoomEnquiry(input: {
   guestName: string;
+  phone: string;
   locale: Locale;
   checkIn: string;
   checkOut: string;
@@ -65,6 +66,7 @@ export async function createRoomEnquiry(input: {
     _id: new ObjectId(),
     code: newEnquiryCode(),
     guestName: input.guestName.trim(),
+    phone: input.phone.trim(),
     locale: input.locale,
     checkIn: input.checkIn,
     checkOut: input.checkOut,
@@ -125,6 +127,7 @@ function buildListFilter(query: EnquiryListQuery): Filter<RoomEnquiryDoc> {
     ];
     if (query.searchPii) {
       or.push({ guestName: { $regex: pattern, $options: "i" } });
+      or.push({ phone: { $regex: pattern, $options: "i" } });
     }
     filter.$or = or;
   }

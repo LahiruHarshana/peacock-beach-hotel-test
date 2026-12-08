@@ -5,6 +5,7 @@ describe("enquirySchema", () => {
   it("requires guest name and valid dates", () => {
     const ok = enquirySchema.safeParse({
       guestName: "Sam Guest",
+      phone: "+94771234567",
       checkIn: "2026-12-01",
       checkOut: "2026-12-05",
       guests: 2,
@@ -17,6 +18,7 @@ describe("enquirySchema", () => {
   it("rejects check-out before check-in", () => {
     const bad = enquirySchema.safeParse({
       guestName: "Sam Guest",
+      phone: "+94771234567",
       checkIn: "2026-12-10",
       checkOut: "2026-12-05",
       guests: 2,

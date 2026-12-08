@@ -8,6 +8,7 @@ export type EnquirySettings = {
 export function enquiryMessage(input: {
   locale: Locale;
   guestName?: string;
+  phone?: string;
   code?: string;
   roomTitle?: string;
   checkIn: string;
@@ -18,6 +19,7 @@ export function enquiryMessage(input: {
   if (input.locale === "ru") {
     let text = "Здравствуйте! Запрос на проживание в Peacock Beach Hotel.";
     if (input.guestName) text += `\nИмя: ${input.guestName}`;
+    if (input.phone) text += `\nТелефон: ${input.phone}`;
     if (input.code) text += `\nНомер запроса: ${input.code}`;
     if (input.roomTitle) text += `\nНомер: ${input.roomTitle}`;
     text += `\nЗаезд: ${input.checkIn}, выезд: ${input.checkOut}, гостей: ${input.guests}.`;
@@ -27,6 +29,7 @@ export function enquiryMessage(input: {
   }
   let text = "Hello! Room enquiry at Peacock Beach Hotel.";
   if (input.guestName) text += `\nName: ${input.guestName}`;
+  if (input.phone) text += `\nPhone: ${input.phone}`;
   if (input.code) text += `\nReference: ${input.code}`;
   if (input.roomTitle) text += `\nRoom: ${input.roomTitle}`;
   text += `\nCheck-in: ${input.checkIn}, check-out: ${input.checkOut}, guests: ${input.guests}.`;
@@ -40,6 +43,7 @@ export function composeEnquiry(
   input: {
     locale: Locale;
     guestName?: string;
+    phone?: string;
     code?: string;
     checkIn: string;
     checkOut: string;

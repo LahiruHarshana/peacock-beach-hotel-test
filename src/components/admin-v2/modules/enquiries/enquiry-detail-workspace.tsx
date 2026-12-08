@@ -156,8 +156,7 @@ export function EnquiryDetailWorkspace({
           </AdminCardHeader>
           <AdminCardBody className="space-y-3">
             <p className="text-xs text-[var(--admin-text-secondary)]">
-              The public enquiry form does not collect guest email or phone. Links appear only when stored contact data or hotel handoff
-              channels exist. Opening a link does not log contact — use Log communication after you speak with the guest.
+              Phone is collected on the public enquiry form. Email appears only when it was stored separately. Opening a link does not log contact — use Log communication after you speak with the guest.
             </p>
             <div className="flex flex-wrap gap-2">
               {links.map((link) => (

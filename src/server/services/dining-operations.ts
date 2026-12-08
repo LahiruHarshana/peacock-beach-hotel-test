@@ -614,17 +614,34 @@ export async function createStaffOrder(input: {
       { session },
     );
     const guestName = claimed.guestDisplayName?.trim() || "Table guest";
+    let reservationCode: string | undefined;
+    let guestEmail = "staff-order@peacock.local";
+    let guestPhone = "0000000000";
+    let linkedReservation: ReservationDoc | null = null;
+    if (claimed.reservationId && ObjectId.isValid(claimed.reservationId)) {
+      linkedReservation = await db.collection<ReservationDoc>(COLLECTIONS.tableReservations).findOne(
+        { _id: new ObjectId(claimed.reservationId) },
+        { session },
+      );
+      reservationCode = linkedReservation?.code;
+      if (linkedReservation) {
+        guestEmail = linkedReservation.email;
+        guestPhone = linkedReservation.phone;
+      }
+    }
     const doc: OrderDoc = {
       _id: new ObjectId(),
       code: Math.random().toString(36).slice(2, 10).toUpperCase(),
-      guestName,
-      email: "staff-order@peacock.local",
-      phone: "0000000000",
+      guestName: linkedReservation?.guestName || guestName,
+      email: guestEmail,
+      phone: guestPhone,
       notes: input.notes?.trim() ?? "",
-      locale: "en",
+      locale: linkedReservation?.locale ?? "en",
+      reservationCode,
       reservationId: claimed.reservationId,
       source: "STAFF",
       tableId: claimed.tableId,
+      tableName: linkedReservation?.tableName ?? table?.name,
       tableSessionId: String(claimed._id),
       createdBy: input.actorId,
       staffIdempotencyKey: input.idempotencyKey?.trim() || undefined,
@@ -639,6 +656,16 @@ export async function createStaffOrder(input: {
       updatedAt: now,
     };
     await db.collection(COLLECTIONS.diningOrders).insertOne(doc, { session });
+    if (linkedReservation && !linkedReservation.orderId) {
+      await db.collection<ReservationDoc>(COLLECTIONS.tableReservations).updateOne(
+        { _id: linkedReservation._id, orderId: { $exists: false } },
+        {
+          $set: { orderCode: doc.code, orderId: String(doc._id), updatedAt: now },
+          $inc: { version: 1 },
+        },
+        { session },
+      );
+    }
     await recordDiningActivity(
       {
         entityType: "order",

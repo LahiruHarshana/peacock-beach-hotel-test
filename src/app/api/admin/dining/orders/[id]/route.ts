@@ -3,7 +3,7 @@ import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/erro
 import { AuthError } from "@/lib/auth/errors";
 import { requireDiningPermission, roleHasDiningPermission } from "@/lib/auth/dining-permissions";
 import { transitionKitchenOrderStatus } from "@/server/services/dining-operations";
-import { getOrderById } from "@/server/repositories/dining";
+import { getOrderById, getReservationById } from "@/server/repositories/dining";
 
 export async function GET(req: Request, context: { params: Promise<{ id: string }> }) {
   const requestId = getRequestId();
@@ -12,7 +12,19 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
     const { id } = await context.params;
     const order = await getOrderById(id);
     if (!order) return jsonError("NOT_FOUND", "Order not found.", requestId, 404);
-    return jsonSuccess({ order: { ...order, id: String(order._id) } }, requestId);
+    const linked = order.reservationId ? await getReservationById(order.reservationId) : null;
+    const reservation = linked
+      ? {
+          id: String(linked._id),
+          code: linked.code,
+          date: linked.date,
+          startMinutes: linked.startMinutes,
+          guests: linked.guests,
+          tableName: linked.tableName,
+          status: linked.status,
+        }
+      : null;
+    return jsonSuccess({ order: { ...order, id: String(order._id) }, reservation }, requestId);
   } catch (error) {
     return mapThrownError(error, requestId);
   }

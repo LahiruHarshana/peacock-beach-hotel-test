@@ -20,6 +20,7 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
   const t = useTranslations("Enquiry");
   const common = useTranslations("Common");
   const [guestName, setGuestName] = useState("");
+  const [phone, setPhone] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(2);
@@ -45,6 +46,7 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           guestName,
+          phone,
           checkIn,
           checkOut,
           guests,
@@ -135,7 +137,24 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
             className={fieldClass}
           />
         </div>
-        <div className={hero ? "md:col-span-2" : "group"}>
+        <div className={hero ? "md:col-span-6" : "col-span-2 group"}>
+          <Label htmlFor={hero ? "hero-phone" : "phone"} className={cn("mb-2.5 block text-[0.65rem] uppercase tracking-[0.14rem]", hero ? "text-mocha/75" : "text-mist")}>
+            {t("phone")}
+          </Label>
+          <Input
+            id={hero ? "hero-phone" : "phone"}
+            type="tel"
+            required
+            autoComplete="tel"
+            inputMode="tel"
+            minLength={7}
+            maxLength={20}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className={fieldClass}
+          />
+        </div>
+        <div className={hero ? "md:col-span-3" : "group"}>
           <Label htmlFor={hero ? "hero-checkIn" : "checkIn"} className={cn("mb-2.5 block text-[0.65rem] uppercase tracking-[0.14rem]", hero ? "text-mocha/75" : "text-mist")}>
             {t("checkIn")}
           </Label>
@@ -148,7 +167,7 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
             className={fieldClass}
           />
         </div>
-        <div className={hero ? "md:col-span-2" : "group"}>
+        <div className={hero ? "md:col-span-3" : "group"}>
           <Label htmlFor={hero ? "hero-checkOut" : "checkOut"} className={cn("mb-2.5 block text-[0.65rem] uppercase tracking-[0.14rem]", hero ? "text-mocha/75" : "text-mist")}>
             {t("checkOut")}
           </Label>

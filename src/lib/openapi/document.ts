@@ -186,8 +186,10 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
       schemas: {
         EnquiryRequest: {
           type: "object",
-          required: ["checkIn", "checkOut", "guests", "channel", "locale"],
+          required: ["guestName", "phone", "checkIn", "checkOut", "guests", "channel", "locale"],
           properties: {
+            guestName: { type: "string", minLength: 2, maxLength: 80, example: "Sam Guest" },
+            phone: { type: "string", minLength: 7, maxLength: 20, example: "+94771234567" },
             checkIn: { type: "string", format: "date", example: "2026-12-01" },
             checkOut: { type: "string", format: "date", example: "2026-12-05" },
             guests: { type: "integer", minimum: 1, maximum: 20 },
@@ -491,6 +493,8 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
           tags: ["Public"],
           summary: "Build room enquiry handoff (WhatsApp / Telegram message)",
           requestBody: jsonRequest("EnquiryRequest", {
+            guestName: "Sam Guest",
+            phone: "+94771234567",
             checkIn: "2026-12-01",
             checkOut: "2026-12-05",
             guests: 2,

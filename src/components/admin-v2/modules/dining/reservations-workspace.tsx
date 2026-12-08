@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AdminViewToggle } from "@/components/admin-v2/filters/admin-view-toggle";
 import { AdminDataTable } from "@/components/admin-v2/tables/admin-data-table";
@@ -96,10 +96,14 @@ export function ReservationsWorkspace({
           rows={listRows}
           columns={[
             { id: "code", header: "Code", cell: (r) => <button type="button" className="font-medium hover:underline" onClick={() => setSelected(r)}>{r.code}</button> },
-            { id: "when", header: "When", cell: (r) => `${r.date} ${formatMinutes(r.startMinutes)}` },
-            { id: "table", header: "Table", cell: (r) => `${r.tableName} · ${r.guests}` },
             { id: "guest", header: "Guest", cell: (r) => r.guestName },
+            { id: "phone", header: "Phone", cell: (r) => r.phone },
+            { id: "date", header: "Date", cell: (r) => r.date },
+            { id: "time", header: "Time", cell: (r) => formatMinutes(r.startMinutes) },
+            { id: "guests", header: "Guests", cell: (r) => String(r.guests) },
+            { id: "table", header: "Table", cell: (r) => r.tableName },
             { id: "status", header: "Status", cell: (r) => <AdminStatusBadge status={r.status} /> },
+            { id: "order", header: "Order", cell: (r) => r.orderCode ?? "—" },
           ]}
         />
       ) : null}
@@ -134,7 +138,8 @@ export function ReservationsWorkspace({
             <Row label="Phone" value={selected.phone} />
             <Row label="Party" value={String(selected.guests)} />
             <Row label="Table" value={selected.tableName} />
-            <Row label="Order" value={selected.orderCode ?? "—"} />
+            <Row label="Time" value={`${formatMinutes(selected.startMinutes)} – ${formatMinutes(selected.endMinutes)}`} />
+            <LinkedOrders reservationId={selected.id} fallbackCode={selected.orderCode} />
             {selected.notes ? <Row label="Notes" value={selected.notes} /> : null}
             <Row label="Created" value={formatHotelDateTime(new Date(selected.createdAt))} />
           </dl>
@@ -166,6 +171,43 @@ export function ReservationsWorkspace({
           });
         }}
       />
+    </div>
+  );
+}
+
+function LinkedOrders({ reservationId, fallbackCode }: { reservationId: string; fallbackCode?: string }) {
+  const [items, setItems] = useState<Array<{ id: string; code: string; total: number; currency: string; status: string }> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch(`/api/admin/dining/reservations/${reservationId}/orders`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled && json.ok) setItems(json.data.items ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setItems([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [reservationId]);
+
+  if (!items) return <Row label="Orders" value="Loading…" />;
+  if (items.length === 0) return <Row label="Orders" value={fallbackCode ?? "—"} />;
+  return (
+    <div>
+      <dt className="text-xs text-[var(--admin-text-secondary)]">Orders</dt>
+      <dd className="mt-1 space-y-1">
+        {items.map((order) => (
+          <p key={order.id}>
+            <a href={`/admin/dining/orders?q=${encodeURIComponent(order.code)}`} className="font-medium text-[var(--admin-primary)] hover:underline">
+              {order.code}
+            </a>{" "}
+            · {order.currency} {order.total} · {order.status}
+          </p>
+        ))}
+      </dd>
     </div>
   );
 }

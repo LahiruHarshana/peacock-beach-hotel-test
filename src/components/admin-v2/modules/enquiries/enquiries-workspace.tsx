@@ -53,7 +53,9 @@ export function EnquiriesWorkspace({
         ),
       },
       { id: "guest", header: "Guest", cell: (row) => row.guestDisplay },
+      { id: "phone", header: "Phone", cell: (row) => row.phone ?? "—" },
       { id: "room", header: "Room", cell: (row) => row.roomTitle ?? "—" },
+      { id: "guests", header: "Guests", cell: (row) => String(row.guests) },
       {
         id: "dates",
         header: "Stay",
