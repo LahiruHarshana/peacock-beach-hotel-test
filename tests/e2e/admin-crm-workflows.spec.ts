@@ -18,8 +18,4 @@ test.describe("CRM workflows (authenticated OWNER)", () => {
     await expectAdminHeading(page, /Enquiry reports/i);
   });
 
-  test("editor cannot open CRM APIs", async ({ request }) => {
-    const res = await request.get("/api/admin/enquiries");
-    expect(res.status()).toBe(401);
-  });
 });

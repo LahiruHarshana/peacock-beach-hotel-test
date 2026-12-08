@@ -138,7 +138,7 @@ export function MenuItemImagePicker({ sortOrder, initialImage = "", name = "imag
                 setImage(event.target.value);
                 setLocalPreview(null);
               }}
-              placeholder="/foods/food2.webp"
+              placeholder="/foods/plated-seared-fish.webp"
               className="mt-1.5 font-mono text-xs"
             />
           </div>

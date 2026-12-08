@@ -1,11 +1,11 @@
 /** Real culinary photographs in `public/foods`. */
 export const FOOD_PHOTOS = {
-  platedMedallion: "/foods/Pasted 2026-11-26 at 9.07.34 PM.webp",
-  torchedCocktail: "/foods/food1.webp",
-  searedCatch: "/foods/food2.webp",
-  kitchenFlame: "/foods/food3.webp",
-  skilletToss: "/foods/food4.webp",
-  searedSalmon: "/foods/images.webp",
+  platedMedallion: "/foods/plated-medallion.webp",
+  torchedCocktail: "/foods/torched-cocktail.webp",
+  searedCatch: "/foods/plated-seared-fish.webp",
+  kitchenFlame: "/foods/kitchen-pan-flame.webp",
+  skilletToss: "/foods/skillet-toss.webp",
+  searedSalmon: "/foods/seared-salmon.webp",
 } as const;
 
 export type FoodPhotoSlot = keyof typeof FOOD_PHOTOS;

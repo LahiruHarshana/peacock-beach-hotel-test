@@ -1,152 +1,152 @@
 {
-  "generatedAt": "2026-12-02T05:53:12.946Z",
+  "generatedAt": "2026-12-08T08:36:18.970Z",
   "slotCount": 49,
   "issues": [],
   "slots": [
     {
       "slotKey": "home-photos.hero",
-      "publicPath": "/p-images/DSC08350-HDR.webp",
-      "proposedPublicId": "peacock/dev/general/dsc08350-hdr",
+      "publicPath": "/p-images/balcony-freestanding-tub.webp",
+      "proposedPublicId": "peacock/dev/general/balcony-freestanding-tub",
       "page": "multi",
       "section": "home.hero"
     },
     {
       "slotKey": "home-photos.beach",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_12_42 PM-2.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-12-42-pm-2",
+      "publicPath": "/images/beach-sand-pergola.webp",
+      "proposedPublicId": "peacock/dev/general/beach-sand-pergola",
       "page": "multi",
       "section": "home.beach"
     },
     {
       "slotKey": "home-photos.nightDining",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_15_54 PM-1.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-15-54-pm-1",
+      "publicPath": "/images/beach-terrace-sunset.webp",
+      "proposedPublicId": "peacock/dev/general/beach-terrace-sunset",
       "page": "multi",
       "section": "home.nightDining"
     },
     {
       "slotKey": "home-photos.terrace",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_12_40 PM-1.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-12-40-pm-1",
+      "publicPath": "/images/beach-terrace-morning.webp",
+      "proposedPublicId": "peacock/dev/general/beach-terrace-morning",
       "page": "multi",
       "section": "home.terrace"
     },
     {
       "slotKey": "home-photos.balcony",
-      "publicPath": "/new-img/DSC04385.webp",
-      "proposedPublicId": "peacock/dev/general/dsc04385",
+      "publicPath": "/new-img/bedroom-ocean-balcony.webp",
+      "proposedPublicId": "peacock/dev/general/bedroom-ocean-balcony",
       "page": "multi",
       "section": "home.balcony"
     },
     {
       "slotKey": "home-photos.lounge",
-      "publicPath": "/images/correct.jpeg",
-      "proposedPublicId": "peacock/dev/general/correct",
+      "publicPath": "/images/thatched-lounge.jpeg",
+      "proposedPublicId": "peacock/dev/general/thatched-lounge",
       "page": "multi",
       "section": "home.lounge"
     },
     {
       "slotKey": "home-photos.bedroom",
-      "publicPath": "/new-img/DSC08295-HDR.webp",
-      "proposedPublicId": "peacock/dev/general/dsc08295-hdr",
+      "publicPath": "/new-img/wooden-bedroom-towel-swan.webp",
+      "proposedPublicId": "peacock/dev/general/wooden-bedroom-towel-swan",
       "page": "multi",
       "section": "home.bedroom"
     },
     {
       "slotKey": "home-photos.seaRoom",
-      "publicPath": "/new-img/DSC08285-Edit.webp",
-      "proposedPublicId": "peacock/dev/general/dsc08285-edit",
+      "publicPath": "/new-img/sea-view-bedroom-sunset.webp",
+      "proposedPublicId": "peacock/dev/general/sea-view-bedroom-sunset",
       "page": "multi",
       "section": "home.seaRoom"
     },
     {
       "slotKey": "home-photos.courtyard",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_16_01 PM-5.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-16-01-pm-5",
+      "publicPath": "/images/beach-pavilion-restaurant.webp",
+      "proposedPublicId": "peacock/dev/general/beach-pavilion-restaurant",
       "page": "multi",
       "section": "home.courtyard"
     },
     {
       "slotKey": "home-photos.coast",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_15_59 PM-4.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-15-59-pm-4",
+      "publicPath": "/images/ocean-balcony-soaking-tub.webp",
+      "proposedPublicId": "peacock/dev/general/ocean-balcony-soaking-tub",
       "page": "multi",
       "section": "home.coast"
     },
     {
       "slotKey": "home-photos.oceanSuiteBedroom",
-      "publicPath": "/p-images/DSC08285-Edit-1.webp",
-      "proposedPublicId": "peacock/dev/general/dsc08285-edit-1",
+      "publicPath": "/p-images/ocean-suite-bedroom.webp",
+      "proposedPublicId": "peacock/dev/general/ocean-suite-bedroom",
       "page": "multi",
       "section": "home.oceanSuiteBedroom"
     },
     {
       "slotKey": "home-photos.sunsetBalcony",
-      "publicPath": "/p-images/DSC08320-HDR-Edit-2.webp",
-      "proposedPublicId": "peacock/dev/general/dsc08320-hdr-edit-2",
+      "publicPath": "/p-images/sunset-balcony-from-bed.webp",
+      "proposedPublicId": "peacock/dev/general/sunset-balcony-from-bed",
       "page": "multi",
       "section": "home.sunsetBalcony"
     },
     {
       "slotKey": "home-photos.oceanShowerTub",
-      "publicPath": "/p-images/DSC08336-Edit.webp",
-      "proposedPublicId": "peacock/dev/general/dsc08336-edit",
+      "publicPath": "/p-images/ocean-view-rain-shower.webp",
+      "proposedPublicId": "peacock/dev/general/ocean-view-rain-shower",
       "page": "multi",
       "section": "home.oceanShowerTub"
     },
     {
       "slotKey": "home-photos.balconyTub",
-      "publicPath": "/p-images/DSC08350-HDR.webp",
-      "proposedPublicId": "peacock/dev/general/dsc08350-hdr",
+      "publicPath": "/p-images/balcony-freestanding-tub.webp",
+      "proposedPublicId": "peacock/dev/general/balcony-freestanding-tub",
       "page": "multi",
       "section": "home.balconyTub"
     },
     {
       "slotKey": "site-images.terraceMorning",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_12_40 PM-1.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-12-40-pm-1",
+      "publicPath": "/images/beach-terrace-morning.webp",
+      "proposedPublicId": "peacock/dev/general/beach-terrace-morning",
       "page": "multi",
       "section": "site.terraceMorning"
     },
     {
       "slotKey": "site-images.beachPergola",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_12_42 PM-2.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-12-42-pm-2",
+      "publicPath": "/images/beach-sand-pergola.webp",
+      "proposedPublicId": "peacock/dev/general/beach-sand-pergola",
       "page": "multi",
       "section": "site.beachPergola"
     },
     {
       "slotKey": "site-images.terraceSunset",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_15_54 PM-1.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-15-54-pm-1",
+      "publicPath": "/images/beach-terrace-sunset.webp",
+      "proposedPublicId": "peacock/dev/general/beach-terrace-sunset",
       "page": "multi",
       "section": "site.terraceSunset"
     },
     {
       "slotKey": "site-images.thatchedLounge",
-      "publicPath": "/images/correct.jpeg",
-      "proposedPublicId": "peacock/dev/general/correct",
+      "publicPath": "/images/thatched-lounge.jpeg",
+      "proposedPublicId": "peacock/dev/general/thatched-lounge",
       "page": "multi",
       "section": "site.thatchedLounge"
     },
     {
       "slotKey": "site-images.oceanBedroom",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_15_58 PM-3.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-15-58-pm-3",
+      "publicPath": "/images/ocean-view-bedroom.webp",
+      "proposedPublicId": "peacock/dev/general/ocean-view-bedroom",
       "page": "multi",
       "section": "site.oceanBedroom"
     },
     {
       "slotKey": "site-images.oceanTubBalcony",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_15_59 PM-4.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-15-59-pm-4",
+      "publicPath": "/images/ocean-balcony-soaking-tub.webp",
+      "proposedPublicId": "peacock/dev/general/ocean-balcony-soaking-tub",
       "page": "multi",
       "section": "site.oceanTubBalcony"
     },
     {
       "slotKey": "site-images.beachPavilion",
-      "publicPath": "/images/ChatGPT Image Nov 27, 2026, 07_16_01 PM-5.webp",
-      "proposedPublicId": "peacock/dev/general/chatgpt-image-nov-27-2026-07-16-01-pm-5",
+      "publicPath": "/images/beach-pavilion-restaurant.webp",
+      "proposedPublicId": "peacock/dev/general/beach-pavilion-restaurant",
       "page": "multi",
       "section": "site.beachPavilion"
     },
@@ -166,134 +166,134 @@
     },
     {
       "slotKey": "girl-photos.suiteBed",
-      "publicPath": "/girl/girl1.webp",
-      "proposedPublicId": "peacock/dev/general/girl1",
+      "publicPath": "/girl/guest-on-suite-bed.webp",
+      "proposedPublicId": "peacock/dev/general/guest-on-suite-bed",
       "page": "multi",
       "section": "lifestyle.suiteBed"
     },
     {
       "slotKey": "girl-photos.soakingTub",
-      "publicPath": "/girl/girl2.webp",
-      "proposedPublicId": "peacock/dev/general/girl2",
+      "publicPath": "/girl/guest-in-soaking-tub.webp",
+      "proposedPublicId": "peacock/dev/general/guest-in-soaking-tub",
       "page": "multi",
       "section": "lifestyle.soakingTub"
     },
     {
       "slotKey": "girl-photos.balconyCurtain",
-      "publicPath": "/girl/girl3.webp",
-      "proposedPublicId": "peacock/dev/general/girl3",
+      "publicPath": "/girl/guest-at-balcony-curtain.webp",
+      "proposedPublicId": "peacock/dev/general/guest-at-balcony-curtain",
       "page": "multi",
       "section": "lifestyle.balconyCurtain"
     },
     {
       "slotKey": "girl-photos.oceanSuite",
-      "publicPath": "/girl/girl4.webp",
-      "proposedPublicId": "peacock/dev/general/girl4",
+      "publicPath": "/girl/guest-in-ocean-suite.webp",
+      "proposedPublicId": "peacock/dev/general/guest-in-ocean-suite",
       "page": "multi",
       "section": "lifestyle.oceanSuite"
     },
     {
       "slotKey": "girl-photos.beachfrontDining",
-      "publicPath": "/girl/girl5.webp",
-      "proposedPublicId": "peacock/dev/general/girl5",
+      "publicPath": "/girl/beachfront-dining.webp",
+      "proposedPublicId": "peacock/dev/general/beachfront-dining",
       "page": "multi",
       "section": "lifestyle.beachfrontDining"
     },
     {
       "slotKey": "girl-photos.pavilionLunch",
-      "publicPath": "/girl/girl6.webp",
-      "proposedPublicId": "peacock/dev/general/girl6",
+      "publicPath": "/girl/thatched-pavilion-lunch.webp",
+      "proposedPublicId": "peacock/dev/general/thatched-pavilion-lunch",
       "page": "multi",
       "section": "lifestyle.pavilionLunch"
     },
     {
       "slotKey": "food-photos.platedMedallion",
-      "publicPath": "/foods/Pasted 2026-11-26 at 9.07.34 PM.webp",
-      "proposedPublicId": "peacock/dev/restaurant/pasted-2026-11-26-at-9-07-34-pm",
+      "publicPath": "/foods/plated-medallion.webp",
+      "proposedPublicId": "peacock/dev/restaurant/plated-medallion",
       "page": "restaurant",
       "section": "dining.platedMedallion"
     },
     {
       "slotKey": "food-photos.torchedCocktail",
-      "publicPath": "/foods/food1.webp",
-      "proposedPublicId": "peacock/dev/restaurant/food1",
+      "publicPath": "/foods/torched-cocktail.webp",
+      "proposedPublicId": "peacock/dev/restaurant/torched-cocktail",
       "page": "restaurant",
       "section": "dining.torchedCocktail"
     },
     {
       "slotKey": "food-photos.searedCatch",
-      "publicPath": "/foods/food2.webp",
-      "proposedPublicId": "peacock/dev/restaurant/food2",
+      "publicPath": "/foods/plated-seared-fish.webp",
+      "proposedPublicId": "peacock/dev/restaurant/plated-seared-fish",
       "page": "restaurant",
       "section": "dining.searedCatch"
     },
     {
       "slotKey": "food-photos.kitchenFlame",
-      "publicPath": "/foods/food3.webp",
-      "proposedPublicId": "peacock/dev/restaurant/food3",
+      "publicPath": "/foods/kitchen-pan-flame.webp",
+      "proposedPublicId": "peacock/dev/restaurant/kitchen-pan-flame",
       "page": "restaurant",
       "section": "dining.kitchenFlame"
     },
     {
       "slotKey": "food-photos.skilletToss",
-      "publicPath": "/foods/food4.webp",
-      "proposedPublicId": "peacock/dev/restaurant/food4",
+      "publicPath": "/foods/skillet-toss.webp",
+      "proposedPublicId": "peacock/dev/restaurant/skillet-toss",
       "page": "restaurant",
       "section": "dining.skilletToss"
     },
     {
       "slotKey": "food-photos.searedSalmon",
-      "publicPath": "/foods/images.webp",
-      "proposedPublicId": "peacock/dev/restaurant/images",
+      "publicPath": "/foods/seared-salmon.webp",
+      "proposedPublicId": "peacock/dev/restaurant/seared-salmon",
       "page": "restaurant",
       "section": "dining.searedSalmon"
     },
     {
       "slotKey": "room-highlight-photos[0]",
-      "publicPath": "/new-img/DSC08295-HDR.webp",
-      "proposedPublicId": "peacock/dev/general/dsc08295-hdr",
+      "publicPath": "/new-img/wooden-bedroom-towel-swan.webp",
+      "proposedPublicId": "peacock/dev/general/wooden-bedroom-towel-swan",
       "page": "home|rooms",
       "section": "roomHighlights[0]"
     },
     {
       "slotKey": "room-highlight-photos[1]",
-      "publicPath": "/new-img/DSC04348.webp",
-      "proposedPublicId": "peacock/dev/general/dsc04348",
+      "publicPath": "/new-img/beige-tile-shower.webp",
+      "proposedPublicId": "peacock/dev/general/beige-tile-shower",
       "page": "home|rooms",
       "section": "roomHighlights[1]"
     },
     {
       "slotKey": "room-highlight-photos[2]",
-      "publicPath": "/new-img/DSC04309-Edit.webp",
-      "proposedPublicId": "peacock/dev/general/dsc04309-edit",
+      "publicPath": "/new-img/twin-beds-red-ceiling.webp",
+      "proposedPublicId": "peacock/dev/general/twin-beds-red-ceiling",
       "page": "home|rooms",
       "section": "roomHighlights[2]"
     },
     {
       "slotKey": "room-highlight-photos[3]",
-      "publicPath": "/new-img/DSC04380-Edit.webp",
-      "proposedPublicId": "peacock/dev/general/dsc04380-edit",
+      "publicPath": "/new-img/loft-bed-sea-view.webp",
+      "proposedPublicId": "peacock/dev/general/loft-bed-sea-view",
       "page": "home|rooms",
       "section": "roomHighlights[3]"
     },
     {
       "slotKey": "room-highlight-photos[4]",
-      "publicPath": "/new-img/DSC04385.webp",
-      "proposedPublicId": "peacock/dev/general/dsc04385",
+      "publicPath": "/new-img/bedroom-ocean-balcony.webp",
+      "proposedPublicId": "peacock/dev/general/bedroom-ocean-balcony",
       "page": "home|rooms",
       "section": "roomHighlights[4]"
     },
     {
       "slotKey": "room-highlight-photos[5]",
-      "publicPath": "/new-img/DSC04421.webp",
-      "proposedPublicId": "peacock/dev/general/dsc04421",
+      "publicPath": "/new-img/four-poster-canopy-bed.webp",
+      "proposedPublicId": "peacock/dev/general/four-poster-canopy-bed",
       "page": "home|rooms",
       "section": "roomHighlights[5]"
     },
     {
       "slotKey": "room-highlight-photos[6]",
-      "publicPath": "/new-img/DSC08285-Edit.webp",
-      "proposedPublicId": "peacock/dev/general/dsc08285-edit",
+      "publicPath": "/new-img/sea-view-bedroom-sunset.webp",
+      "proposedPublicId": "peacock/dev/general/sea-view-bedroom-sunset",
       "page": "home|rooms",
       "section": "roomHighlights[6]"
     },

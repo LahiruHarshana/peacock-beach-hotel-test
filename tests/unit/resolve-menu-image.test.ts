@@ -3,7 +3,7 @@ import { resolveMenuImage } from "@/lib/dining/resolve-menu-image";
 
 describe("resolveMenuImage", () => {
   it("uses stored path when set", () => {
-    expect(resolveMenuImage("/foods/food2.webp", 0)).toBe("/foods/food2.webp");
+    expect(resolveMenuImage("/foods/plated-seared-fish.webp", 0)).toBe("/foods/plated-seared-fish.webp");
   });
 
   it("falls back by sort order when image empty", () => {

@@ -24,15 +24,15 @@ function file(publicPath: string, format: string): LocalMediaFileRecord {
 
 describe("isArchivalJpegTwin", () => {
   it("detects JPG master beside WebP live asset", () => {
-    const webp = file("/p-images/DSC08285-Edit-1.webp", "webp");
-    const jpg = file("/p-images/DSC08285-Edit (1).JPG", "jpg");
+    const webp = file("/p-images/ocean-suite-bedroom.webp", "webp");
+    const jpg = file("/p-images/ocean-suite-bedroom.JPG", "jpg");
     expect(isArchivalJpegTwin(jpg, [webp, jpg])).toBe(true);
     expect(isArchivalJpegTwin(webp, [webp, jpg])).toBe(false);
   });
 
   it("uses distinct archival public IDs", () => {
-    const path = "/p-images/DSC08285-Edit (1).JPG";
-    const live = proposedWebsiteImportPublicId("/p-images/DSC08285-Edit-1.webp", "staging");
+    const path = "/p-images/ocean-suite-bedroom.JPG";
+    const live = proposedWebsiteImportPublicId("/p-images/ocean-suite-bedroom.webp", "staging");
     const archival = proposedWebsiteImportPublicId(path, "staging", { archivalMaster: true });
     expect(archival).not.toBe(live);
     expect(archival).toContain("archival-master");

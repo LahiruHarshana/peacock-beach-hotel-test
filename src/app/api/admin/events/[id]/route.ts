@@ -3,9 +3,10 @@ import { isSelectablePublicId } from "@/lib/media/policy";
 import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/errors/api";
 import { requireAdminPermission } from "@/lib/auth/session";
 import { deleteEventIfVersionMatches, updateEventIfVersionMatches } from "@/server/repositories/events";
-import { writeAuditLog } from "@/server/audit/write-audit-log";
 import { getEventById } from "@/server/repositories/events";
-import { recordDirectEditRevision } from "@/server/services/website-content-revisions";
+import { writeAuditLog } from "@/server/audit/write-audit-log";
+import { runDirectEditWithRevision } from "@/server/services/direct-edit-with-revision";
+import { assertRegisteredMediaActiveForReference } from "@/lib/media/media-reference-guard";
 import { z } from "zod";
 
 type Params = { params: Promise<{ id: string }> };
@@ -25,18 +26,26 @@ export async function PATCH(req: Request, { params }: Params) {
     }
     const { version, status, ...update } = parsed.data;
     void status;
-    await updateEventIfVersionMatches(id, version, update);
-    const event = await getEventById(id);
-    if (event?.slug) {
-      await recordDirectEditRevision({ entityKey: `event:${event.slug}`, actorId: user.id, summary: `event.update ${id}` });
+    const eventBefore = await getEventById(id);
+    if (!eventBefore?.slug) {
+      return jsonError("NOT_FOUND", "Event not found.", requestId, 404);
     }
-    await writeAuditLog({
+    await runDirectEditWithRevision({
+      entityKey: `event:${eventBefore.slug}`,
       actorId: user.id,
-      action: "event.update",
-      targetType: "event",
-      targetId: id,
-      requestId,
-      summary: `Updated event ${id}`,
+      summary: `event.update ${id}`,
+      mutate: async (session) => {
+        await assertRegisteredMediaActiveForReference([heroId], { session });
+        await updateEventIfVersionMatches(id, version, update, session);
+      },
+      audit: {
+        actorId: user.id,
+        action: "event.update",
+        targetType: "event",
+        targetId: id,
+        requestId,
+        summary: `Updated event ${id}`,
+      },
     });
     return jsonSuccess({ ok: true }, requestId);
   } catch (error) {

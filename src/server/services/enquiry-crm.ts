@@ -14,6 +14,8 @@ import {
   setEnquiryStatus,
 } from "@/server/repositories/room-enquiries";
 import { writeAuditLog } from "@/server/audit/write-audit-log";
+import { emitNotificationEvent } from "@/server/services/notifications/emit";
+import { scheduleNotificationProcessing } from "@/server/services/notifications/schedule";
 
 async function afterEnquiryStatusChange(enquiryId: string, session: import("mongodb").ClientSession) {
   await recomputeEnquiryNextFollowUpAt(enquiryId, session);
@@ -62,6 +64,17 @@ export async function changeEnquiryStatus(input: {
       },
       { session },
     );
+    await emitNotificationEvent(
+      {
+        eventType: "crm.enquiry.status_changed",
+        entityType: "room_enquiry",
+        entityId: input.enquiryId,
+        actorId: input.actorId,
+        payload: { code: doc.code, status: input.status },
+      },
+      { session },
+    );
+    scheduleNotificationProcessing();
     return doc;
   });
 }
@@ -176,6 +189,19 @@ export async function assignEnquiry(input: {
       },
       { session },
     );
+    if (input.assignedStaffId) {
+      await emitNotificationEvent(
+        {
+          eventType: "crm.enquiry.assigned",
+          entityType: "room_enquiry",
+          entityId: input.enquiryId,
+          actorId: input.actorId,
+          payload: { code: doc.code, assignedStaffId: input.assignedStaffId },
+        },
+        { session },
+      );
+    }
+    scheduleNotificationProcessing();
     return doc;
   });
 }

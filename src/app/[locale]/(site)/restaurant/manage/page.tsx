@@ -7,7 +7,13 @@ import type { LocalePageProps } from "@/types/page-props";
 
 export async function generateMetadata({ params }: LocalePageProps) {
   const { locale } = await params;
-  return buildPageMetadata({ locale, path: "/restaurant/manage", titleKey: "Dining.manageTitle" });
+  return buildPageMetadata({
+    locale,
+    path: "/restaurant/manage",
+    titleKey: "Dining.manageTitle",
+    descriptionKey: "Dining.manageLede",
+    noindex: true,
+  });
 }
 
 export default async function ManagePage({ params }: LocalePageProps) {

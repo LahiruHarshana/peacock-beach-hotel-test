@@ -4,6 +4,7 @@ import { AdminListToolbar } from "@/components/admin-v2/filters/admin-list-toolb
 import { AdminPagination } from "@/components/admin-v2/tables/admin-pagination";
 import { AdminCard, AdminCardBody } from "@/components/admin-v2/ui/admin-card";
 import { ReservationsWorkspace, type ReservationRow } from "@/components/admin-v2/modules/dining/reservations-workspace";
+import { ReservationCreateToolbar } from "@/components/admin-v2/modules/dining/reservation-create-toolbar";
 import { hotelTodayDateString } from "@/lib/admin/timezone";
 import {
   listReservationsForScheduleDate,
@@ -51,6 +52,7 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q) ?? "";
   const status = (Array.isArray(sp.status) ? sp.status[0] : sp.status) ?? "ALL";
   const tableId = (Array.isArray(sp.tableId) ? sp.tableId[0] : sp.tableId) ?? "";
+  const guests = Number(Array.isArray(sp.guests) ? sp.guests[0] : sp.guests) || undefined;
   const scheduleDate = (Array.isArray(sp.scheduleDate) ? sp.scheduleDate[0] : sp.scheduleDate) ?? hotelTodayDateString();
   const from = (Array.isArray(sp.from) ? sp.from[0] : sp.from) ?? monthBounds(scheduleDate).from;
   const to = (Array.isArray(sp.to) ? sp.to[0] : sp.to) ?? monthBounds(scheduleDate).to;
@@ -64,6 +66,9 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
       q,
       status: status === "ALL" ? "ALL" : (status as ReservationStatus),
       tableId: tableId || undefined,
+      from,
+      to,
+      guests,
     }),
     listReservationsForScheduleDate(scheduleDate),
     reservationCountsByDate(from, to),
@@ -92,6 +97,9 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
           </AdminCardBody>
         </AdminCard>
       </div>
+      <ReservationCreateToolbar
+        tables={tables.filter((t) => t.active).map((t) => ({ id: String(t._id), name: t.name, seats: t.seats }))}
+      />
       <Suspense fallback={null}>
         <AdminListToolbar
           searchValue={q}
@@ -112,10 +120,25 @@ export default async function AdminReservationsPage({ searchParams }: { searchPa
                 ...tables.map((t) => ({ value: String(t._id), label: t.name })),
               ],
             },
+            {
+              name: "guests",
+              label: "Party size",
+              value: guests ? String(guests) : "ALL",
+              options: [
+                { value: "ALL", label: "Any size" },
+                ...[2, 4, 6, 8, 10, 12].map((n) => ({ value: String(n), label: `${n} guests` })),
+              ],
+            },
           ]}
         />
       </Suspense>
-      <ReservationsWorkspace listRows={listRows} scheduleRows={scheduleRows} calendarCounts={calendarCounts} scheduleDate={scheduleDate} />
+      <ReservationsWorkspace
+        listRows={listRows}
+        scheduleRows={scheduleRows}
+        calendarCounts={calendarCounts}
+        scheduleDate={scheduleDate}
+        tables={tables.filter((t) => t.active).map((t) => ({ id: String(t._id), name: t.name, seats: t.seats }))}
+      />
       <div className="mt-4">
         <Suspense fallback={null}>
           <AdminPagination page={page} pageSize={listResult.pageSize} total={listResult.total} />

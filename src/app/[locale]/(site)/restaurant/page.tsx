@@ -18,12 +18,32 @@ import { girlPhoto } from "@/lib/content/girl-photos";
 import { homePhoto } from "@/lib/content/home-photos";
 import { siteImage } from "@/lib/content/site-images";
 import { publicText } from "@/lib/content/public-copy";
+import { JsonLd } from "@/components/seo/json-ld";
+import { localeBreadcrumbJsonLd } from "@/lib/seo/breadcrumbs";
+import { getEnv } from "@/lib/env";
+import { resolveCloudinarySeoImage } from "@/lib/seo/images";
+import { restaurantJsonLd } from "@/lib/seo/jsonld";
+import { localeAbsoluteUrl } from "@/lib/seo/locale-url";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { loadDefaultSocialImage } from "@/lib/seo/site-social-image";
 import { fallbackSiteSettings, getSiteSettings } from "@/server/repositories/site-settings";
 
 export async function generateMetadata({ params }: LocalePageProps) {
   const { locale } = await params;
-  return buildPageMetadata({ locale, path: "/restaurant", titleKey: "Restaurant.title" });
+  const settings = await getSiteSettings().catch(() => fallbackSiteSettings);
+  const lang = locale === "ru" ? "ru" : "en";
+  const approvedIntro = publicText(settings.restaurantIntro[lang], "");
+  const defaultImage = await loadDefaultSocialImage();
+  const image = resolveCloudinarySeoImage(settings.restaurantImagePublicId) ?? defaultImage;
+  return buildPageMetadata({
+    locale,
+    path: "/restaurant",
+    titleKey: "Restaurant.title",
+    description: approvedIntro || undefined,
+    descriptionKey: approvedIntro ? undefined : "Restaurant.filmHeroSupport",
+    image,
+    defaultImage,
+  });
 }
 
 export default async function RestaurantPage({ params }: LocalePageProps) {
@@ -67,8 +87,25 @@ export default async function RestaurantPage({ params }: LocalePageProps) {
     { src: foodPhoto("searedSalmon"), alt: t("title") },
   ];
 
+  const restaurantUrl = localeAbsoluteUrl(getEnv().APP_URL, locale, "/restaurant");
+  const brandName = publicText(settings.brandName[lang], t("title"));
+  const schemaIntro = publicText(settings.restaurantIntro[lang], "");
+  const structuredData = [
+    restaurantJsonLd({
+      name: `${t("title")} · ${brandName}`,
+      url: restaurantUrl,
+      description: schemaIntro || t("filmHeroSupport"),
+      image: resolveCloudinarySeoImage(settings.restaurantImagePublicId),
+    }),
+    localeBreadcrumbJsonLd(locale, [
+      { name: nav("home"), path: "" },
+      { name: nav("restaurant"), path: "/restaurant" },
+    ]),
+  ];
+
   return (
     <RestaurantPageShell>
+      <JsonLd data={structuredData} />
       <RestaurantHero
         scene={sceneDining}
         eyebrow={t("filmEyebrow")}

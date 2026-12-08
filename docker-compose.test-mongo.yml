@@ -1,0 +1,20 @@
+# Isolated single-node replica set for integration tests (not production).
+# Usage:
+#   docker compose -f docker-compose.test-mongo.yml up -d
+#   docker compose -f docker-compose.test-mongo.yml down
+services:
+  mongo-rs-test:
+    image: mongo:7.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_rs_test_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  mongo_rs_test_data:

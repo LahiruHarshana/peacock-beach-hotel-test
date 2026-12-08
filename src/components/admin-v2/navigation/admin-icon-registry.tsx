@@ -14,6 +14,9 @@ import {
   Settings,
   ShoppingBag,
   Table2,
+  Users,
+  Shield,
+  Bell,
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
@@ -34,6 +37,9 @@ const adminIconMap = {
   inbox: Inbox,
   "alarm-clock": AlarmClock,
   "bar-chart-3": BarChart3,
+  users: Users,
+  shield: Shield,
+  bell: Bell,
 } satisfies Record<AdminIconName, LucideIcon>;
 
 export function resolveAdminIcon(name: AdminIconName): LucideIcon {

@@ -9,13 +9,26 @@ import { ContactSpatialHero } from "@/components/site/contact/contact-spatial-he
 import { girlPhoto } from "@/lib/content/girl-photos";
 import { homePhoto } from "@/lib/content/home-photos";
 import { publicText } from "@/lib/content/public-copy";
+import { loadContactFaqItems } from "@/lib/contact/contact-faq-items";
+import { JsonLd } from "@/components/seo/json-ld";
+import { localeBreadcrumbJsonLd } from "@/lib/seo/breadcrumbs";
+import { faqPageJsonLd } from "@/lib/seo/jsonld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { loadDefaultSocialImage } from "@/lib/seo/site-social-image";
 import { resolveContactMap } from "@/lib/maps/google-maps";
 import { fallbackSiteSettings, getSiteSettings } from "@/server/repositories/site-settings";
 
 export async function generateMetadata({ params }: LocalePageProps) {
   const { locale } = await params;
-  return buildPageMetadata({ locale, path: "/contact", titleKey: "Contact.title" });
+  const defaultImage = await loadDefaultSocialImage();
+  return buildPageMetadata({
+    locale,
+    path: "/contact",
+    titleKey: "Contact.title",
+    descriptionKey: "Contact.faqLead",
+    image: homePhoto("terrace"),
+    defaultImage,
+  });
 }
 
 export default async function ContactPage({ params }: LocalePageProps) {
@@ -26,15 +39,7 @@ export default async function ContactPage({ params }: LocalePageProps) {
   const home = await getTranslations("Home");
   const nav = await getTranslations("Nav");
 
-  const faqItems: ContactFaqItem[] = [
-    { id: "availability", index: "01", question: home("questionAvailability"), answer: t("faqAnswerAvailability") },
-    { id: "booking", index: "02", question: home("questionBooking"), answer: t("faqAnswerBooking") },
-    { id: "restaurant", index: "03", question: home("questionRestaurant"), answer: t("faqAnswerRestaurant") },
-    { id: "reviews", index: "04", question: home("questionReviews"), answer: t("faqAnswerReviews") },
-    { id: "response", index: "05", question: t("faqQuestionResponse"), answer: t("faqAnswerResponse") },
-    { id: "languages", index: "06", question: t("faqQuestionLanguages"), answer: t("faqAnswerLanguages") },
-    { id: "payment", index: "07", question: t("faqQuestionPayment"), answer: t("faqAnswerPayment") },
-  ];
+  const faqItems: ContactFaqItem[] = await loadContactFaqItems();
   const settings = await getSiteSettings().catch(() => fallbackSiteSettings);
   const lang = locale === "ru" ? "ru" : "en";
   const address = publicText(settings.address[lang], t("addressPending"));
@@ -49,8 +54,17 @@ export default async function ContactPage({ params }: LocalePageProps) {
     ...(settings.telegramUrl ? [{ index: "03", label: enquiry("telegram"), value: enquiry("telegram"), href: settings.telegramUrl }] : []),
   ];
 
+  const structuredData = [
+    faqPageJsonLd(faqItems.map((item) => ({ question: item.question, answer: item.answer }))),
+    localeBreadcrumbJsonLd(locale, [
+      { name: nav("home"), path: "" },
+      { name: nav("contact"), path: "/contact" },
+    ]),
+  ];
+
   return (
     <ContactPageShell>
+      <JsonLd data={structuredData} />
       <ContactSpatialHero
         scene="01"
         eyebrow={t("filmEyebrow")}

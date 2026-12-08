@@ -50,6 +50,7 @@ export default async function AdminMenuPage({ searchParams }: { searchParams: Se
     currency: item.currency,
     category: item.category,
     published: item.published,
+    orderable: item.orderable !== false,
     sortOrder: item.sortOrder,
     image: item.image ?? null,
   }));

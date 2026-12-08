@@ -11,6 +11,7 @@ import { AdminStatusBadge } from "@/components/admin-v2/ui/admin-status-badge";
 import { StatusControl } from "@/components/admin/dining-desk";
 import { formatMinutes } from "@/lib/dining/slots";
 import { formatHotelDateTime } from "@/lib/admin/timezone";
+import { ReservationAdminActions } from "@/components/admin-v2/modules/dining/reservation-admin-actions";
 
 export type ReservationRow = {
   id: string;
@@ -38,11 +39,13 @@ export function ReservationsWorkspace({
   scheduleRows,
   calendarCounts,
   scheduleDate,
+  tables,
 }: {
   listRows: ReservationRow[];
   scheduleRows: ReservationRow[];
   calendarCounts: Array<{ date: string; count: number }>;
   scheduleDate: string;
+  tables: Array<{ id: string; name: string; seats: number }>;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -72,7 +75,7 @@ export function ReservationsWorkspace({
         options={[
           { value: "list", label: "List" },
           { value: "schedule", label: "Daily schedule" },
-          { value: "calendar", label: "Calendar" },
+          { value: "calendar", label: "Weekly / monthly" },
         ]}
       />
 
@@ -109,6 +112,7 @@ export function ReservationsWorkspace({
         footer={
           selected ? (
             <div className="space-y-2">
+              <ReservationAdminActions tables={tables} selected={selected} onClose={() => setSelected(null)} />
               <StatusControl id={selected.id} version={selected.version} status={selected.status} kind="reservations" options={STATUSES} />
               {selected.status === "CONFIRMED" ? (
                 <button

@@ -6,6 +6,7 @@ import { requireAdminPermission } from "@/lib/auth/session";
 import { destroyAsset, verifyUploadedAsset } from "@/lib/media/cloudinary";
 import { canDestroyAsset, isAllowedImage, isUploadPublicId } from "@/lib/media/policy";
 import { writeAuditLog } from "@/server/audit/write-audit-log";
+import { recordMediaActivity } from "@/server/repositories/media-activities";
 
 export async function POST(req: Request) {
   const requestId = getRequestId();
@@ -40,7 +41,11 @@ export async function POST(req: Request) {
       );
     }
     const db = await getDb();
-    await db.collection(COLLECTIONS.mediaAssets).updateOne(
+    const existing = await db.collection(COLLECTIONS.mediaAssets).findOne({ publicId: asset.public_id });
+    if (existing?.isProtected || existing?.isExistingWebsiteAsset) {
+      return jsonError("FORBIDDEN", "Cannot overwrite protected original website media.", requestId, 403);
+    }
+    const result = await db.collection(COLLECTIONS.mediaAssets).updateOne(
       { publicId: asset.public_id, resourceType: parsed.data.resourceType },
       {
         $set: {
@@ -53,11 +58,19 @@ export async function POST(req: Request) {
           height: asset.height,
           usage: parsed.data.category,
           uploadedBy: user.id,
-          createdAt: new Date(),
+          archiveStatus: "ACTIVE",
+          updatedAt: new Date(),
         },
+        $setOnInsert: { version: 1, createdAt: new Date() },
       },
       { upsert: true },
     );
+    await recordMediaActivity({
+      assetId: asset.public_id,
+      publicId: asset.public_id,
+      action: result.upsertedCount ? "media.upload.register" : "media.upload.reconcile",
+      actorId: user.id,
+    });
     await writeAuditLog({
       actorId: user.id,
       action: "media.verify",

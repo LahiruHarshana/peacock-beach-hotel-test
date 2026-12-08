@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { AdminMediaUploader } from "@/components/admin-v2/media/admin-media-uploader";
@@ -11,8 +12,12 @@ import { AdminConfirmDialog } from "@/components/admin-v2/dialogs/admin-confirm-
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
 import { AdminLoadingButton } from "@/components/admin-v2/feedback/admin-loading-button";
 import { formatHotelDateTime } from "@/lib/admin/timezone";
+import { MediaLibraryBulkToolbar } from "@/components/admin-v2/modules/media/media-library-bulk-toolbar";
 
 type Asset = {
+  id?: string;
+  version?: number;
+  archiveStatus?: string;
   publicId: string;
   secureUrl: string;
   format?: string;
@@ -43,14 +48,51 @@ function formatBytes(bytes?: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function MediaLibrary({ initial }: { initial: Asset[] }) {
+export function MediaLibrary({
+  initial,
+  collections = [],
+}: {
+  initial: Asset[];
+  pageKey?: string;
+  collections?: Array<{ id: string; name: string }>;
+}) {
   const [assets, setAssets] = useState(initial);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [view, setView] = useState<"grid" | "list">("grid");
   const [selected, setSelected] = useState<Asset | null>(null);
   const [usage, setUsage] = useState<UsageReport | null>(null);
   const [usageLoading, setUsageLoading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
+
+  const pageIds = useMemo(() => assets.map((a) => a.id).filter(Boolean) as string[], [assets]);
+  const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
+  const selectedBulk = assets
+    .filter((a) => a.id && selectedIds.has(a.id))
+    .map((a) => ({
+      id: a.id!,
+      version: a.version ?? 1,
+      publicId: a.publicId,
+      isProtected: a.isProtected || a.isExistingWebsiteAsset,
+    }));
+
+  function toggleSelect(id: string) {
+    setSelectedIds((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectPage() {
+    setSelectedIds((cur) => {
+      const next = new Set(cur);
+      if (allPageSelected) pageIds.forEach((id) => next.delete(id));
+      else pageIds.forEach((id) => next.add(id));
+      return next;
+    });
+  }
 
   async function copyId(publicId: string) {
     try {
@@ -111,6 +153,19 @@ export function MediaLibrary({ initial }: { initial: Asset[] }) {
           { value: "list", label: "List" },
         ]}
       />
+      {selectedBulk.length > 0 ? (
+        <MediaLibraryBulkToolbar
+          selected={selectedBulk}
+          collections={collections}
+          onClear={() => setSelectedIds(new Set())}
+          onComplete={() => window.location.reload()}
+        />
+      ) : null}
+      <BulkSelectRow
+        allPageSelected={allPageSelected}
+        selectedCount={selectedIds.size}
+        onTogglePage={toggleSelectPage}
+      />
       <AdminMediaUploader
         category="general"
         onUploaded={(asset) =>
@@ -126,6 +181,17 @@ export function MediaLibrary({ initial }: { initial: Asset[] }) {
               key={asset.publicId}
               className="overflow-hidden rounded-xl bg-[var(--admin-surface)] text-sm ring-1 ring-[var(--admin-border)]"
             >
+              {asset.id ? (
+                <label className="flex items-center gap-2 border-b border-[var(--admin-border)] px-4 py-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(asset.id)}
+                    onChange={() => toggleSelect(asset.id!)}
+                    aria-label={`Select ${asset.publicId}`}
+                  />
+                  Select
+                </label>
+              ) : null}
               <button type="button" className="block w-full text-left" onClick={() => openDetail(asset)}>
                 {asset.secureUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -143,7 +209,15 @@ export function MediaLibrary({ initial }: { initial: Asset[] }) {
                   </p>
                 </div>
               </button>
-              <div className="border-t border-[var(--admin-border)] px-4 py-2">
+              <div className="flex flex-wrap gap-3 border-t border-[var(--admin-border)] px-4 py-2">
+                {asset.id ? (
+                  <Link
+                    href={`/admin/media/${encodeURIComponent(asset.id)}`}
+                    className="text-xs font-medium text-[var(--admin-primary)] underline-offset-2 hover:underline"
+                  >
+                    Open workspace
+                  </Link>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => copyId(asset.publicId)}
@@ -160,6 +234,14 @@ export function MediaLibrary({ initial }: { initial: Asset[] }) {
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-[var(--admin-border)] bg-[var(--admin-surface-muted)] text-xs uppercase tracking-wide text-[var(--admin-text-secondary)]">
               <tr>
+                <th className="px-4 py-3 font-medium">
+                  <input
+                    type="checkbox"
+                    checked={allPageSelected}
+                    onChange={toggleSelectPage}
+                    aria-label="Select page"
+                  />
+                </th>
                 <th className="px-4 py-3 font-medium">Preview</th>
                 <th className="px-4 py-3 font-medium">Public ID</th>
                 <th className="px-4 py-3 font-medium">Meta</th>
@@ -169,6 +251,16 @@ export function MediaLibrary({ initial }: { initial: Asset[] }) {
             <tbody>
               {assets.map((asset) => (
                 <tr key={asset.publicId} className="border-b border-[var(--admin-border)] last:border-0">
+                  <td className="px-4 py-3">
+                    {asset.id ? (
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(asset.id)}
+                        onChange={() => toggleSelect(asset.id!)}
+                        aria-label={`Select ${asset.publicId}`}
+                      />
+                    ) : null}
+                  </td>
                   <td className="px-4 py-3">
                     {asset.secureUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -182,8 +274,16 @@ export function MediaLibrary({ initial }: { initial: Asset[] }) {
                     {asset.format ?? "—"} · {formatBytes(asset.bytes)}
                   </td>
                   <td className="px-4 py-3 space-x-2">
+                    {asset.id ? (
+                      <Link
+                        href={`/admin/media/${encodeURIComponent(asset.id)}`}
+                        className="inline-flex items-center rounded-md bg-[var(--admin-surface-muted)] px-2.5 py-1 text-xs font-medium ring-1 ring-[var(--admin-border)]"
+                      >
+                        Workspace
+                      </Link>
+                    ) : null}
                     <AdminButton type="button" size="sm" variant="secondary" onClick={() => openDetail(asset)}>
-                      Details
+                      Quick view
                     </AdminButton>
                     <button
                       type="button"
@@ -278,6 +378,26 @@ export function MediaLibrary({ initial }: { initial: Asset[] }) {
         destructive
         onConfirm={attemptDelete}
       />
+    </div>
+  );
+}
+
+function BulkSelectRow({
+  allPageSelected,
+  selectedCount,
+  onTogglePage,
+}: {
+  allPageSelected: boolean;
+  selectedCount: number;
+  onTogglePage: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--admin-text-secondary)]">
+      <label className="inline-flex items-center gap-2">
+        <input type="checkbox" checked={allPageSelected} onChange={onTogglePage} />
+        Select current page
+      </label>
+      <span>{selectedCount} selected</span>
     </div>
   );
 }

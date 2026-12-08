@@ -11,6 +11,12 @@ export type StaffRecord = {
   role: UserRole;
   status: string;
   tokenVersion?: number;
+  version?: number;
+  departmentId?: string;
+  jobTitle?: string;
+  lastLoginAt?: Date;
+  mustChangePassword?: boolean;
+  lockedUntil?: Date | null;
 };
 
 export type AssignableStaffRow = {
@@ -44,7 +50,17 @@ export async function findStaffById(id: string): Promise<StaffRecord | null> {
   const db = await getDb();
   return db.collection<StaffRecord>(COLLECTIONS.users).findOne(
     { _id: new ObjectId(id) },
-    { projection: { emailNormalized: 1, name: 1, role: 1, status: 1, tokenVersion: 1 } },
+    {
+      projection: {
+        emailNormalized: 1,
+        name: 1,
+        role: 1,
+        status: 1,
+        tokenVersion: 1,
+        mustChangePassword: 1,
+        version: 1,
+      },
+    },
   );
 }
 

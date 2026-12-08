@@ -1,4 +1,5 @@
 import "server-only";
+import type { ClientSession, Filter } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { DomainError } from "@/lib/errors/api";
@@ -78,7 +79,11 @@ export class SettingsVersionConflictError extends DomainError {
   }
 }
 
-export async function updateSiteSettingsAtomic(fields: SiteSettingsWriteInput, expectedVersion: number): Promise<SiteSettingsDoc> {
+export async function updateSiteSettingsAtomic(
+  fields: SiteSettingsWriteInput,
+  expectedVersion: number,
+  session?: ClientSession,
+): Promise<SiteSettingsDoc> {
   const db = await getDb();
   const nextVersion = expectedVersion + 1;
   const update = {
@@ -86,9 +91,12 @@ export async function updateSiteSettingsAtomic(fields: SiteSettingsWriteInput, e
     version: nextVersion,
     lastUpdatedAt: new Date(),
   };
-  const result = await db.collection<SiteSettingsDoc>(COLLECTIONS.siteSettings).updateOne(siteSettingsVersionFilter(expectedVersion), {
-    $set: update,
-  });
+  const opts = session ? { session } : undefined;
+  const result = await db.collection<SiteSettingsDoc>(COLLECTIONS.siteSettings).updateOne(
+    siteSettingsVersionFilter(expectedVersion) as Filter<SiteSettingsDoc>,
+    { $set: update },
+    opts,
+  );
   if (result.matchedCount === 0) {
     throw new SettingsVersionConflictError();
   }

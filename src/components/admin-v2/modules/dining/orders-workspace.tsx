@@ -182,23 +182,7 @@ export function OrdersWorkspace({
         title={selected?.code ?? "Order"}
         description={selected ? formatHotelDateTime(new Date(selected.createdAt)) : undefined}
       >
-        {selected ? (
-          <dl className="space-y-3 text-sm">
-            <OrderField label="Guest" value={selected.guestName} />
-            <OrderField label="Reservation" value={selected.reservationCode ?? "—"} />
-            <OrderField label="Total" value={`${selected.currency} ${selected.total}`} />
-            <OrderField label="Items" value={selected.itemsSummary} />
-            <div className="pt-2">
-              <StatusControl
-                id={selected.id}
-                version={selected.version}
-                status={selected.status}
-                kind="orders"
-                options={[...STATUSES]}
-              />
-            </div>
-          </dl>
-        ) : null}
+        {selected ? <OrderDetailPanel orderId={selected.id} fallback={selected} /> : null}
       </AdminDetailDrawer>
     </div>
   );
@@ -210,5 +194,128 @@ function OrderField({ label, value }: { label: string; value: string }) {
       <dt className="text-xs text-[var(--admin-text-secondary)]">{label}</dt>
       <dd className="font-medium text-[var(--admin-text-primary)]">{value}</dd>
     </div>
+  );
+}
+
+type OrderDetail = {
+  id: string;
+  code: string;
+  guestName: string;
+  reservationCode?: string;
+  currency: string;
+  total: number;
+  status: string;
+  version: number;
+  source?: string;
+  tableSessionId?: string;
+  notes?: string;
+  items: Array<{ quantity: number; name: { en: string }; unitPrice: number; lineTotal: number }>;
+  statusAt?: {
+    receivedAt?: string;
+    preparingAt?: string;
+    readyAt?: string;
+    completedAt?: string;
+    cancelledAt?: string;
+  };
+  createdAt: string;
+};
+
+type ActivityRow = { action: string; previousState?: string; newState?: string; at: string };
+
+function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: OrderRow }) {
+  const [detail, setDetail] = useState<OrderDetail | null>(null);
+  const [activities, setActivities] = useState<ActivityRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setError(null);
+      const [orderRes, actRes] = await Promise.all([
+        fetch(`/api/admin/dining/orders/${orderId}`),
+        fetch(`/api/admin/dining/orders/${orderId}/activities`),
+      ]);
+      const orderJson = await orderRes.json();
+      const actJson = await actRes.json();
+      if (cancelled) return;
+      if (!orderJson.ok) {
+        setError(orderJson.error?.message ?? "Could not load order");
+        return;
+      }
+      const raw = orderJson.data.order;
+      setDetail({
+        id: String(raw._id ?? raw.id),
+        code: raw.code,
+        guestName: raw.guestName,
+        reservationCode: raw.reservationCode,
+        currency: raw.currency,
+        total: raw.total,
+        status: raw.status,
+        version: raw.version,
+        source: raw.source,
+        tableSessionId: raw.tableSessionId,
+        notes: raw.notes,
+        items: raw.items ?? [],
+        statusAt: raw.statusAt,
+        createdAt: raw.createdAt,
+      });
+      if (actJson.ok) setActivities(actJson.data.items ?? []);
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [orderId]);
+
+  const order = detail;
+  const itemsSummary =
+    order?.items.map((line) => `${line.quantity}× ${line.name.en} @ ${line.unitPrice}`).join(", ") ??
+    fallback.itemsSummary;
+
+  return (
+    <dl className="space-y-3 text-sm">
+      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <OrderField label="Guest" value={order?.guestName ?? fallback.guestName} />
+      <OrderField label="Source" value={order?.source ?? "PUBLIC"} />
+      <OrderField label="Reservation" value={order?.reservationCode ?? fallback.reservationCode ?? "—"} />
+      <OrderField label="Seating session" value={order?.tableSessionId ?? "—"} />
+      <OrderField label="Total" value={`${order?.currency ?? fallback.currency} ${order?.total ?? fallback.total}`} />
+      <OrderField label="Items" value={itemsSummary} />
+      {order?.notes ? <OrderField label="Notes" value={order.notes} /> : null}
+      {order?.statusAt ? (
+        <div>
+          <dt className="text-xs text-[var(--admin-text-secondary)]">Timeline</dt>
+          <dd className="mt-1 space-y-1 text-xs">
+            {order.statusAt.receivedAt ? <p>Received: {formatHotelDateTime(new Date(order.statusAt.receivedAt))}</p> : null}
+            {order.statusAt.preparingAt ? <p>Preparing: {formatHotelDateTime(new Date(order.statusAt.preparingAt))}</p> : null}
+            {order.statusAt.readyAt ? <p>Ready: {formatHotelDateTime(new Date(order.statusAt.readyAt))}</p> : null}
+            {order.statusAt.completedAt ? <p>Completed: {formatHotelDateTime(new Date(order.statusAt.completedAt))}</p> : null}
+          </dd>
+        </div>
+      ) : null}
+      {activities.length > 0 ? (
+        <div>
+          <dt className="text-xs text-[var(--admin-text-secondary)]">Activity</dt>
+          <dd className="mt-1 max-h-40 space-y-1 overflow-y-auto text-xs">
+            {activities.map((row, idx) => (
+              <p key={idx}>
+                {formatHotelDateTime(new Date(row.at))} — {row.action}
+                {row.newState ? ` → ${row.newState}` : ""}
+              </p>
+            ))}
+          </dd>
+        </div>
+      ) : null}
+      <div className="pt-2">
+        <StatusControl
+          key={`${orderId}-${order?.version ?? fallback.version}-${order?.status ?? fallback.status}`}
+          id={orderId}
+          version={order?.version ?? fallback.version}
+          status={order?.status ?? fallback.status}
+          kind="orders"
+          options={[...STATUSES]}
+        />
+      </div>
+    </dl>
   );
 }

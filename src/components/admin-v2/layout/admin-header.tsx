@@ -10,6 +10,7 @@ import { AdminBreadcrumbs } from "@/components/admin-v2/layout/admin-breadcrumbs
 import { AdminCommandMenu } from "@/components/admin-v2/layout/admin-command-menu";
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
 import { AdminSignOutButton } from "@/components/admin/admin-sign-out-button";
+import { AdminNotificationBell } from "@/components/admin-v2/layout/admin-notification-bell";
 
 export function AdminHeader({
   navItems,
@@ -40,6 +41,7 @@ export function AdminHeader({
       <AdminBreadcrumbs />
       <div className="ml-auto flex items-center gap-2">
         <AdminCommandMenu items={navItems} />
+        <AdminNotificationBell />
         <AdminButton
           type="button"
           variant="ghost"

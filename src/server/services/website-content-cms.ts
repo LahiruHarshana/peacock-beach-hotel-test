@@ -11,6 +11,8 @@ import type {
 } from "@/lib/content/cms-types";
 import { buildContentStudioSnapshot } from "@/server/services/website-content-snapshot";
 import { writeAuditLog } from "@/server/audit/write-audit-log";
+import { emitNotificationEvent } from "@/server/services/notifications/emit";
+import { scheduleNotificationProcessing } from "@/server/services/notifications/schedule";
 import { assertEntityAccess } from "@/lib/content/cms-permissions";
 import type { UserRole } from "@/lib/auth/roles";
 import { runCmsTransaction } from "@/lib/content/cms-transactions";
@@ -167,7 +169,16 @@ async function transitionDraft(
 }
 
 export async function submitDraftForReview(id: string, actorId: string) {
-  return transitionDraft(id, actorId, ["DRAFT", "CHANGES_REQUESTED"], "IN_REVIEW");
+  const draft = await transitionDraft(id, actorId, ["DRAFT", "CHANGES_REQUESTED"], "IN_REVIEW");
+  await emitNotificationEvent({
+    eventType: "content.draft.submitted",
+    entityType: "content_draft",
+    entityId: id,
+    actorId,
+    payload: { entityKey: draft.entityKey, createdByStaffId: draft.createdBy },
+  });
+  scheduleNotificationProcessing();
+  return draft;
 }
 
 export async function approveDraft(id: string, actorId: string, note?: string) {
@@ -343,6 +354,8 @@ export async function publishApprovedDraft(input: {
   const db = await getDb();
 
   await runCmsTransaction(async ({ session }) => {
+    const { assertRegisteredMediaActiveForReference } = await import("@/lib/media/media-reference-guard");
+    await assertRegisteredMediaActiveForReference(draft.mediaFields.map((field) => field.publicId), { session });
     await applyPublishToLiveEntity(db, draft, publishedAt, session);
     await db.collection(COLLECTIONS.websiteContentRevisions).insertOne(
       {
@@ -363,14 +376,17 @@ export async function publishApprovedDraft(input: {
       { returnDocument: "after", session },
     );
     if (!transitioned) throw new DomainError("CONFLICT", "Draft status no longer allows publish.", 409);
-    await writeAuditLog({
-      actorId: input.actorId,
-      action: "content.publish",
-      targetType: "content_draft",
-      targetId: input.id,
-      requestId: input.requestId ?? "",
-      summary: `Published content draft ${draft.entityKey}`,
-    });
+    await writeAuditLog(
+      {
+        actorId: input.actorId,
+        action: "content.publish",
+        targetType: "content_draft",
+        targetId: input.id,
+        requestId: input.requestId ?? "",
+        summary: `Published content draft ${draft.entityKey}`,
+      },
+      { session },
+    );
   });
 
   return getContentDraft(input.id);

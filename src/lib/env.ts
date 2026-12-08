@@ -22,20 +22,34 @@ export type ServerEnv = z.infer<typeof envSchema>;
 
 let cached: ServerEnv | null = null;
 
+/** Clears parsed env cache (integration / e2e harnesses that mutate process.env). */
+export function resetServerEnvCache(): void {
+  cached = null;
+}
+
+function resolvedMongoUri(fallback: string): string {
+  const testUri = process.env.MONGODB_URI_TEST?.trim();
+  if (testUri && (process.env.PEACOCK_USE_TEST_MONGO === "1" || process.env.CI === "1")) {
+    return testUri;
+  }
+  return fallback;
+}
+
 export function getEnv(): ServerEnv {
   if (cached) return cached;
   const parsed = envSchema.safeParse(process.env);
   if (!parsed.success) {
     throw new Error(`Invalid environment: ${parsed.error.message}`);
   }
+  const effectiveUri = resolvedMongoUri(parsed.data.MONGODB_URI);
   if (process.env.PEACOCK_ENV === "production") {
     assertProductionConfiguration({
       appUrl: parsed.data.APP_URL,
-      uri: parsed.data.MONGODB_URI,
+      uri: effectiveUri,
       dbName: parsed.data.MONGODB_DB,
       authSecret: parsed.data.AUTH_SECRET,
     });
   }
-  cached = parsed.data;
+  cached = { ...parsed.data, MONGODB_URI: effectiveUri };
   return cached;
 }

@@ -8,8 +8,8 @@ import {
   SettingsVersionConflictError,
   updateSiteSettingsAtomic,
 } from "@/server/repositories/site-settings";
-import { writeAuditLog } from "@/server/audit/write-audit-log";
-import { recordDirectEditRevision } from "@/server/services/website-content-revisions";
+import { runDirectEditWithRevision } from "@/server/services/direct-edit-with-revision";
+import { assertRegisteredMediaActiveForReference } from "@/lib/media/media-reference-guard";
 
 function validateImageIds(data: {
   heroImagePublicId: string | null;
@@ -114,17 +114,40 @@ export async function PATCH(req: Request) {
     if (validateImageIds(fields)) {
       return jsonError("FORBIDDEN", "An image is outside the active media namespace.", requestId, 403);
     }
-    const saved = await updateSiteSettingsAtomic(fields, expectedVersion);
-    await recordDirectEditRevision({ entityKey: "settings:main", actorId: user.id, summary: "settings.patch" });
-    await writeAuditLog({
+    let savedVersion = expectedVersion + 1;
+    await runDirectEditWithRevision({
+      entityKey: "settings:main",
       actorId: user.id,
-      action: "settings.patch",
-      targetType: "site_settings",
-      targetId: "main",
-      requestId,
-      summary: "Patched public settings section",
+      summary: "settings.patch",
+      mutate: async (session) => {
+        await assertRegisteredMediaActiveForReference(
+          [
+            fields.heroImagePublicId,
+            fields.storyImagePublicId,
+            fields.socialImagePublicId,
+            fields.restaurantImagePublicId,
+            fields.galleryRoomsImagePublicId,
+            fields.galleryRestaurantImagePublicId,
+            fields.galleryEventsImagePublicId,
+            fields.galleryAboutImagePublicId,
+            fields.reviewsImagePublicId,
+            fields.closerImagePublicId,
+          ],
+          { session },
+        );
+        const saved = await updateSiteSettingsAtomic(fields, expectedVersion, session);
+        savedVersion = saved.version;
+      },
+      audit: {
+        actorId: user.id,
+        action: "settings.patch",
+        targetType: "site_settings",
+        targetId: "main",
+        requestId,
+        summary: "Patched public settings section",
+      },
     });
-    return jsonSuccess({ saved: true, version: saved.version }, requestId);
+    return jsonSuccess({ saved: true, version: savedVersion }, requestId);
   } catch (error) {
     if (error instanceof SettingsVersionConflictError) {
       return jsonError(error.code, error.message, requestId, error.status);
@@ -165,17 +188,40 @@ export async function PUT(req: Request) {
         403,
       );
     }
-    const saved = await updateSiteSettingsAtomic(fields, expectedVersion);
-    await recordDirectEditRevision({ entityKey: "settings:main", actorId: user.id, summary: "settings.update" });
-    await writeAuditLog({
+    let savedVersion = expectedVersion + 1;
+    await runDirectEditWithRevision({
+      entityKey: "settings:main",
       actorId: user.id,
-      action: "settings.update",
-      targetType: "site_settings",
-      targetId: "main",
-      requestId,
-      summary: "Updated public contact settings",
+      summary: "settings.update",
+      mutate: async (session) => {
+        await assertRegisteredMediaActiveForReference(
+          [
+            fields.heroImagePublicId,
+            fields.storyImagePublicId,
+            fields.socialImagePublicId,
+            fields.restaurantImagePublicId,
+            fields.galleryRoomsImagePublicId,
+            fields.galleryRestaurantImagePublicId,
+            fields.galleryEventsImagePublicId,
+            fields.galleryAboutImagePublicId,
+            fields.reviewsImagePublicId,
+            fields.closerImagePublicId,
+          ],
+          { session },
+        );
+        const saved = await updateSiteSettingsAtomic(fields, expectedVersion, session);
+        savedVersion = saved.version;
+      },
+      audit: {
+        actorId: user.id,
+        action: "settings.update",
+        targetType: "site_settings",
+        targetId: "main",
+        requestId,
+        summary: "Updated public contact settings",
+      },
     });
-    return jsonSuccess({ saved: true, version: saved.version }, requestId);
+    return jsonSuccess({ saved: true, version: savedVersion }, requestId);
   } catch (error) {
     if (error instanceof SettingsVersionConflictError) {
       return jsonError(error.code, error.message, requestId, error.status);

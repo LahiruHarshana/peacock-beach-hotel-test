@@ -1,19 +1,50 @@
 import { orderStatusSchema } from "@/lib/validation/dining";
 import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/errors/api";
-import { requireAdminPermission } from "@/lib/auth/session";
-import { writeAuditLog } from "@/server/audit/write-audit-log";
-import { setOrderStatus } from "@/server/repositories/dining";
+import { AuthError } from "@/lib/auth/errors";
+import { requireDiningPermission, roleHasDiningPermission } from "@/lib/auth/dining-permissions";
+import { transitionKitchenOrderStatus } from "@/server/services/dining-operations";
+import { getOrderById } from "@/server/repositories/dining";
+
+export async function GET(req: Request, context: { params: Promise<{ id: string }> }) {
+  const requestId = getRequestId();
+  try {
+    await requireDiningPermission("dining:orders:read", req);
+    const { id } = await context.params;
+    const order = await getOrderById(id);
+    if (!order) return jsonError("NOT_FOUND", "Order not found.", requestId, 404);
+    return jsonSuccess({ order: { ...order, id: String(order._id) } }, requestId);
+  } catch (error) {
+    return mapThrownError(error, requestId);
+  }
+}
 
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
   const requestId = getRequestId();
   try {
-    const user = await requireAdminPermission("dining:write", req);
+    const user = await requireDiningPermission("dining:orders:read", req);
     const { id } = await context.params;
     const parsed = orderStatusSchema.safeParse(await req.json());
     if (!parsed.success) return jsonError("VALIDATION_ERROR", "Choose a status.", requestId, 422);
-    const saved = await setOrderStatus(id, parsed.data.status, parsed.data.version);
-    await writeAuditLog({ actorId: user.id, action: "dining.order.status", targetType: "order", targetId: id, requestId, summary: saved.status });
-    return jsonSuccess({ id, status: saved.status, version: saved.version }, requestId);
+    const next = parsed.data.status;
+    const kitchenStep = next === "PREPARING" || next === "READY";
+    const serviceStep = next === "COMPLETED";
+    if (kitchenStep && !roleHasDiningPermission(user.role, "dining:kitchen:write")) {
+      throw new AuthError("FORBIDDEN", "Kitchen permission required.");
+    }
+    if (serviceStep && !roleHasDiningPermission(user.role, "dining:orders:write")) {
+      throw new AuthError("FORBIDDEN", "Order service permission required.");
+    }
+    if (next === "CANCELLED" && !roleHasDiningPermission(user.role, "dining:orders:write")) {
+      throw new AuthError("FORBIDDEN", "You cannot cancel this order.");
+    }
+    const saved = await transitionKitchenOrderStatus({
+      id,
+      status: parsed.data.status,
+      version: parsed.data.version,
+      actorId: user.id,
+      requestId,
+    });
+    return jsonSuccess({ id, status: saved.status, version: saved.version, statusAt: saved.statusAt }, requestId);
   } catch (error) {
     return mapThrownError(error, requestId);
   }

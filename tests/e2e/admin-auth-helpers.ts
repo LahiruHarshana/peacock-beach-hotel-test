@@ -7,8 +7,7 @@ export function requireE2ECredentials(): { email: string; password: string } {
   return { email: email!, password: password! };
 }
 
-export async function loginAsAdmin(page: Page) {
-  const { email, password } = requireE2ECredentials();
+export async function loginAsStaff(page: Page, email: string, password: string) {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("textbox", { name: "Password" }).fill(password);
@@ -20,6 +19,11 @@ export async function loginAsAdmin(page: Page) {
   }
   await expect(page).toHaveURL(/\/admin(\/)?$/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: /^Dashboard$/i })).toBeVisible({ timeout: 15_000 });
+}
+
+export async function loginAsAdmin(page: Page) {
+  const { email, password } = requireE2ECredentials();
+  await loginAsStaff(page, email, password);
 }
 
 export async function expectAdminHeading(page: Page, name: RegExp | string) {

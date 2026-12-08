@@ -3,8 +3,8 @@ import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/erro
 import { requireAdminPermission } from "@/lib/auth/session";
 import { getRoomById, updateRoomIfVersionMatches } from "@/server/repositories/rooms";
 import { listVerifiedPublicIds } from "@/server/repositories/media";
-import { writeAuditLog } from "@/server/audit/write-audit-log";
 import { hasFieldErrors, roomPublishFieldErrors } from "@/lib/validation/publish";
+import { runDirectEditWithRevision } from "@/server/services/direct-edit-with-revision";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -33,14 +33,21 @@ export async function POST(req: Request, { params }: Params) {
         fieldErrors,
       );
     }
-    await updateRoomIfVersionMatches(id, parsed.data.version, { status: "PUBLISHED" });
-    await writeAuditLog({
+    await runDirectEditWithRevision({
+      entityKey: `room:${room.slug}`,
       actorId: user.id,
-      action: "room.publish",
-      targetType: "room",
-      targetId: id,
-      requestId,
-      summary: `Published room ${room.slug}`,
+      summary: `room.publish ${room.slug}`,
+      mutate: async (session) => {
+        await updateRoomIfVersionMatches(id, parsed.data.version, { status: "PUBLISHED" }, session);
+      },
+      audit: {
+        actorId: user.id,
+        action: "room.publish",
+        targetType: "room",
+        targetId: id,
+        requestId,
+        summary: `Published room ${room.slug}`,
+      },
     });
     return jsonSuccess({ status: "PUBLISHED" }, requestId);
   } catch (error) {

@@ -4,7 +4,8 @@ import { AdminListToolbar } from "@/components/admin-v2/filters/admin-list-toolb
 import { AdminPagination } from "@/components/admin-v2/tables/admin-pagination";
 import { AdminCard, AdminCardBody } from "@/components/admin-v2/ui/admin-card";
 import { OrdersWorkspace, type OrderRow } from "@/components/admin-v2/modules/dining/orders-workspace";
-import { listOrdersForBoard, listOrdersQuery, type OrderStatus } from "@/server/repositories/dining";
+import { StaffOrderCreator, type StaffMenuItem } from "@/components/admin-v2/modules/dining/staff-order-creator";
+import { listMenu, listOrdersForBoard, listOrdersQuery, type OrderStatus } from "@/server/repositories/dining";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -15,7 +16,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q) ?? "";
   const status = (Array.isArray(sp.status) ? sp.status[0] : sp.status) ?? "ALL";
 
-  const [listResult, boardResult] = await Promise.all([
+  const [listResult, boardResult, menuDocs] = await Promise.all([
     listOrdersQuery({
     page,
     pageSize,
@@ -28,7 +29,28 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           : "ALL",
     }),
     listOrdersForBoard(),
+    listMenu(true),
   ]);
+
+  const staffMenu: StaffMenuItem[] = menuDocs.map((item) => ({
+    id: String(item._id),
+    nameEn: item.name.en,
+    price: item.price,
+    currency: item.currency,
+    category: item.category,
+    image: item.image ?? null,
+    orderable: item.orderable !== false,
+    optionGroups: item.optionGroups.map((group) => ({
+      id: group.id,
+      nameEn: group.name.en,
+      required: group.required,
+      choices: group.choices.map((choice) => ({
+        id: choice.id,
+        nameEn: choice.name.en,
+        priceDelta: choice.priceDelta,
+      })),
+    })),
+  }));
 
   const { items, total, pageSize: limit } = listResult;
 
@@ -60,6 +82,9 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
             <p className="text-2xl font-semibold">{boardResult.activeTotal}</p>
           </AdminCardBody>
         </AdminCard>
+      </div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <StaffOrderCreator menuItems={staffMenu} />
       </div>
       <Suspense fallback={null}>
         <AdminListToolbar

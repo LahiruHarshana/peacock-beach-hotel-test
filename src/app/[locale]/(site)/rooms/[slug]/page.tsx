@@ -6,16 +6,34 @@ import { EnquiryModule } from "@/components/site/enquiry-module";
 import { PageIntro, PageShell } from "@/components/site/page-intro";
 import { HOME_PHOTOS } from "@/lib/content/home-photos";
 import { cloudinaryImageUrl } from "@/lib/media/cloudinary";
-import { getPublishedRoomBySlug, formatRoomPrice } from "@/server/repositories/rooms";
+import { JsonLd } from "@/components/seo/json-ld";
+import { localeBreadcrumbJsonLd } from "@/lib/seo/breadcrumbs";
+import { getEnv } from "@/lib/env";
+import { resolveCloudinarySeoImage } from "@/lib/seo/images";
+import { hotelRoomJsonLd } from "@/lib/seo/jsonld";
+import { localeAbsoluteUrl } from "@/lib/seo/locale-url";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { loadDefaultSocialImage } from "@/lib/seo/site-social-image";
+import { getPublishedRoomBySlug, formatRoomPrice } from "@/server/repositories/rooms";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: LocaleSlugPageProps) {
   const { locale, slug } = await params;
   const room = await getPublishedRoomBySlug(slug).catch(() => null);
-  const title = room?.name[locale as "en" | "ru"] ?? "Room";
-  return buildPageMetadata({ locale, path: `/rooms/${slug}`, title });
+  const lang = locale as "en" | "ru";
+  const title = room?.name[lang] ?? "Room";
+  const sorted = [...(room?.images ?? [])].sort((a, b) => a.order - b.order);
+  const image = resolveCloudinarySeoImage(sorted[0]?.publicId);
+  const defaultImage = await loadDefaultSocialImage();
+  return buildPageMetadata({
+    locale,
+    path: `/rooms/${slug}`,
+    title,
+    description: room?.description[lang],
+    image,
+    defaultImage,
+  });
 }
 
 export default async function RoomDetailPage({ params }: LocaleSlugPageProps) {
@@ -40,9 +58,28 @@ export default async function RoomDetailPage({ params }: LocaleSlugPageProps) {
     alt: room.name[lang],
   }));
   const photos = uploaded.length > 0 ? uploaded : fallback;
+  const sortedImages = [...(room.images ?? [])].sort((a, b) => a.order - b.order);
+  const pageUrl = localeAbsoluteUrl(getEnv().APP_URL, locale, `/rooms/${slug}`);
+  const roomImage = resolveCloudinarySeoImage(sortedImages[0]?.publicId) ?? photos[0]?.src;
+  const nav = await getTranslations("Nav");
+  const structuredData = [
+    hotelRoomJsonLd({
+      name: room.name[lang],
+      url: pageUrl,
+      description: room.description[lang],
+      image: roomImage,
+      occupancy: room.capacity,
+    }),
+    localeBreadcrumbJsonLd(locale, [
+      { name: nav("home"), path: "" },
+      { name: nav("rooms"), path: "/rooms" },
+      { name: room.name[lang] },
+    ]),
+  ];
 
   return (
     <PageShell>
+      <JsonLd data={structuredData} />
       <PageIntro eyebrow={home("eyebrow")} title={room.name[lang]} lede={t("capacity", { count: room.capacity })} />
 
       <div className="grid gap-3 border-b border-line px-[5vw] pb-12 md:grid-cols-2">

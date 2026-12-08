@@ -141,6 +141,8 @@ const errorEnvelope = {
   ],
 } as const;
 
+import { analyticsAdminOpenApiPaths } from "@/lib/openapi/analytics-admin-paths";
+import { notificationsAdminOpenApiPaths } from "@/lib/openapi/notifications-admin-paths";
 import { contentAdminOpenApiPaths } from "@/lib/openapi/content-admin-paths";
 import { enquiryAdminOpenApiPaths } from "@/lib/openapi/enquiry-admin-paths";
 
@@ -167,6 +169,9 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
       { name: "Dining", description: "Public table reservations and pay-at-restaurant orders" },
       { name: "Admin — Dining", description: "Staff tables, menu, reservations, and orders" },
       { name: "Admin — Enquiries", description: "Guest enquiry CRM (staff session + enquiries permissions)" },
+      { name: "Admin — Analytics", description: "Operational BI, report center, and bounded CSV exports" },
+      { name: "Admin — SEO", description: "Read-only SEO inventory and technical audit" },
+      { name: "Admin — Staff", description: "Staff directory, roles, sessions, and account security" },
       { name: "Auth", description: "NextAuth handlers" },
     ],
     components: {
@@ -654,6 +659,7 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
           tags: ["Admin — Media"],
           security: [{ sessionCookie: [] }],
           summary: "List media assets",
+          description: "Requires media:read (media:write satisfies alias).",
           responses: { "200": { description: "Media list", content: { "application/json": { schema: { $ref: "#/components/schemas/ApiSuccess" } } } } },
         },
         delete: {
@@ -662,6 +668,93 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
           summary: "Delete media record",
           requestBody: jsonRequest("DeleteMediaRequest", { publicId: "peacock/rooms/ocean" }),
           responses: { "200": { description: "Deleted", content: { "application/json": { schema: { $ref: "#/components/schemas/ApiSuccess" } } } } },
+        },
+      },
+      "/api/admin/media/overview": {
+        get: {
+          tags: ["Admin — Media"],
+          security: [{ sessionCookie: [] }],
+          summary: "Media DAM overview metrics",
+          responses: { "200": { description: "Metrics" }, "403": { description: "Forbidden" } },
+        },
+      },
+      "/api/admin/media/usage": {
+        get: {
+          tags: ["Admin — Media"],
+          security: [{ sessionCookie: [] }],
+          summary: "Inspect media references",
+          parameters: [{ name: "publicId", in: "query", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Usage report" }, "403": { description: "Forbidden (media:usage:read)" } },
+        },
+      },
+      "/api/admin/media/{id}": {
+        get: {
+          tags: ["Admin — Media"],
+          security: [{ sessionCookie: [] }],
+          summary: "Media asset detail",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Asset" }, "404": { description: "Not found" } },
+        },
+        patch: {
+          tags: ["Admin — Media"],
+          security: [{ sessionCookie: [] }],
+          summary: "Update authorized metadata (optimistic version)",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Updated" }, "409": { description: "Version conflict" } },
+        },
+      },
+      "/api/admin/media/{id}/archive": {
+        post: {
+          tags: ["Admin — Media"],
+          security: [{ sessionCookie: [] }],
+          summary: "Non-destructive archive (blocked for protected originals)",
+          responses: { "403": { description: "Protected asset" }, "409": { description: "Referenced or incomplete scan" } },
+        },
+      },
+      "/api/admin/media/bulk-actions": {
+        post: {
+          tags: ["Admin — Media"],
+          security: [{ sessionCookie: [] }],
+          summary: "Bulk metadata, archive, and restore (max 50 assets; per-asset results)",
+          responses: { "200": { description: "Per-asset results" }, "403": { description: "Forbidden" }, "422": { description: "Validation error" } },
+        },
+      },
+      "/api/admin/media/collections": {
+        get: { tags: ["Admin — Media"], security: [{ sessionCookie: [] }], summary: "List collections with counts", responses: { "200": { description: "Collections" } } },
+        post: { tags: ["Admin — Media"], security: [{ sessionCookie: [] }], summary: "Create collection (media:collections:manage)", responses: { "201": { description: "Created" }, "409": { description: "Slug conflict" } } },
+      },
+      "/api/admin/media/collections/{id}": {
+        get: { tags: ["Admin — Media"], security: [{ sessionCookie: [] }], summary: "Collection detail and members", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Detail" } } },
+        patch: { tags: ["Admin — Media"], security: [{ sessionCookie: [] }], summary: "Update collection metadata", responses: { "409": { description: "Version conflict" } } },
+        delete: { tags: ["Admin — Media"], security: [{ sessionCookie: [] }], summary: "Delete non-system collection", responses: { "403": { description: "Protected collection" } } },
+      },
+      "/api/admin/media/{id}/activities": {
+        get: {
+          tags: ["Admin — Media"],
+          security: [{ sessionCookie: [] }],
+          summary: "Bounded media activity history",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }, { name: "limit", in: "query", schema: { type: "integer" } }],
+          responses: { "200": { description: "Activities" } },
+        },
+      },
+      "/api/admin/media/{id}/restore": {
+        post: {
+          tags: ["Admin — Media"],
+          security: [{ sessionCookie: [] }],
+          summary: "Restore archived asset (media:restore)",
+          responses: { "409": { description: "Version or state mismatch" } },
+        },
+      },
+      "/api/admin/media/duplicates/review": {
+        post: { tags: ["Admin — Media"], security: [{ sessionCookie: [] }], summary: "Save duplicate review annotation", responses: { "200": { description: "Saved" } } },
+      },
+      "/api/admin/media/reports": {
+        get: {
+          tags: ["Admin — Media"],
+          security: [{ sessionCookie: [] }],
+          summary: "Media reports and CSV export",
+          parameters: [{ name: "format", in: "query", schema: { type: "string", enum: ["csv"] } }],
+          responses: { "200": { description: "Metrics or CSV" } },
         },
       },
       "/api/admin/settings": {
@@ -729,12 +822,301 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
         post: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "Create a menu item", requestBody: jsonRequest("MenuItemRequest", menuExample), responses: { "201": { description: "Created" } } },
       },
       "/api/admin/dining/menu/{id}": { patch: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "Update a menu item", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: jsonRequest("UpdateMenuItemRequest", { ...menuExample, version: 1 }), responses: { "200": { description: "Updated" } } } },
-      "/api/admin/dining/reservations": { get: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "List reservations", responses: { "200": { description: "Reservations" } } } },
-      "/api/admin/dining/reservations/{id}": { patch: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "Change reservation status", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: jsonRequest("ReservationStatusRequest", { status: "SEATED", version: 1 }), responses: { "200": { description: "Updated" } } } },
-      "/api/admin/dining/orders": { get: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "List orders", responses: { "200": { description: "Orders" } } } },
-      "/api/admin/dining/orders/{id}": { patch: { tags: ["Admin — Dining"], security: [{ sessionCookie: [] }], summary: "Change order status", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: jsonRequest("OrderStatusRequest", { status: "PREPARING", version: 1 }), responses: { "200": { description: "Updated" } } } },
+      "/api/admin/dining/reservations": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "List reservations (filtered)",
+          parameters: [
+            { name: "page", in: "query", schema: { type: "integer" } },
+            { name: "from", in: "query", schema: { type: "string", format: "date" } },
+            { name: "to", in: "query", schema: { type: "string", format: "date" } },
+            { name: "tableId", in: "query", schema: { type: "string" } },
+            { name: "status", in: "query", schema: { type: "string" } },
+            { name: "q", in: "query", schema: { type: "string" } },
+          ],
+          responses: { "200": { description: "Reservations" }, "401": { description: "Unauthorized" }, "403": { description: "Forbidden" } },
+        },
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Create reservation (transactional)",
+          requestBody: jsonRequest("CreateReservationRequest", { guestName: "Maya", email: "maya@example.com", phone: "+94771234567", date: "2026-12-10", time: "18:00", guests: 2, tableId: "66f0c1", locale: "en" }),
+          responses: { "201": { description: "Created" }, "409": { description: "Table/time conflict" }, "503": { description: "Transactions unavailable" } },
+        },
+      },
+      "/api/admin/dining/reservations/{id}": {
+        patch: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Change reservation status",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: jsonRequest("ReservationStatusRequest", { status: "SEATED", version: 1 }),
+          responses: { "200": { description: "Updated" }, "409": { description: "Version conflict" } },
+        },
+      },
+      "/api/admin/dining/reservations/{id}/reschedule": {
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Reschedule reservation",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: jsonRequest("RescheduleReservationRequest", { version: 1, date: "2026-12-11", time: "19:00" }),
+          responses: { "200": { description: "Rescheduled" }, "409": { description: "Conflict" } },
+        },
+      },
+      "/api/admin/dining/reservations/{id}/check-in": {
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Record guest check-in",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: jsonRequest("ReservationCheckInRequest", { version: 1, tableId: "66f0c1" }),
+          responses: { "200": { description: "Checked in" }, "409": { description: "Duplicate check-in" } },
+        },
+      },
+      "/api/admin/dining/reservations/{id}/activities": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Reservation activity timeline",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Activities" } },
+        },
+      },
+      "/api/admin/dining/orders": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "List orders",
+          parameters: [
+            { name: "page", in: "query", schema: { type: "integer" } },
+            { name: "status", in: "query", schema: { type: "string" } },
+            { name: "q", in: "query", schema: { type: "string" } },
+          ],
+          responses: { "200": { description: "Orders" }, "403": { description: "Forbidden" } },
+        },
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Create staff order (server-priced)",
+          requestBody: jsonRequest("StaffOrderRequest", {
+            tableSessionId: "REPLACE_SESSION_ID",
+            idempotencyKey: "uuid-v4",
+            notes: "Extra napkins",
+            items: [{ menuItemId: "REPLACE_MENU_ITEM_ID", quantity: 2, selections: [] }],
+          }),
+          responses: { "201": { description: "Created" }, "409": { description: "Closed session or unavailable item" } },
+        },
+      },
+      "/api/admin/dining/orders/{id}": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Order detail",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Order" }, "404": { description: "Not found" } },
+        },
+        patch: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Kitchen or service status transition",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: jsonRequest("OrderStatusRequest", { status: "PREPARING", version: 1 }),
+          responses: { "200": { description: "Updated" }, "409": { description: "Invalid transition or version conflict" } },
+        },
+      },
+      "/api/admin/dining/orders/{id}/activities": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Order activity timeline",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Activities" } },
+        },
+      },
+      "/api/admin/dining/kitchen": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Kitchen queue (polling)",
+          responses: { "200": { description: "Received, preparing, and ready queues" } },
+        },
+      },
+      "/api/admin/dining/reports": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Operational metrics",
+          parameters: [
+            { name: "from", in: "query", required: true, schema: { type: "string", format: "date" } },
+            { name: "to", in: "query", required: true, schema: { type: "string", format: "date" } },
+            { name: "format", in: "query", schema: { type: "string", enum: ["csv"] } },
+          ],
+          responses: { "200": { description: "Metrics or CSV export" }, "403": { description: "Forbidden" } },
+        },
+      },
+      "/api/admin/dining/overview": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Restaurant operational overview",
+          responses: { "200": { description: "Metrics and kitchen preview" } },
+        },
+      },
+      "/api/admin/dining/floor-plan": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Logical floor view with table operational state",
+          responses: { "200": { description: "Tables and active sessions" } },
+        },
+      },
+      "/api/admin/dining/sessions": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Active seating sessions (PII filtered by role)",
+          responses: { "200": { description: "Sessions" } },
+        },
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Open seating session",
+          responses: { "201": { description: "Session opened" }, "409": { description: "Conflict" } },
+        },
+      },
+      "/api/admin/dining/sessions/{id}/close": {
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Close seating session (rejects open kitchen orders)",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Closed" }, "409": { description: "Open orders remain" } },
+        },
+      },
+      "/api/admin/dining/walk-ins": {
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Register walk-in and open session",
+          requestBody: jsonRequest("WalkInRequest", { tableId: "REPLACE_TABLE_ID", guestCount: 2, guestDisplayName: "Party" }),
+          responses: { "201": { description: "Session" }, "409": { description: "Reservation overlap" } },
+        },
+      },
+      "/api/admin/dining/waitlist": {
+        get: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Waiting list queue",
+          responses: { "200": { description: "Parties" } },
+        },
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Add waiting party",
+          responses: { "201": { description: "Created" } },
+        },
+      },
+      "/api/admin/dining/waitlist/{id}/seat": {
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Seat waiting party at table",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Seated" }, "409": { description: "Conflict" } },
+        },
+      },
+      "/api/admin/dining/reservations/{id}/check-in-and-seat": {
+        post: {
+          tags: ["Admin — Dining"],
+          security: [{ sessionCookie: [] }],
+          summary: "Atomic check-in and seating",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: jsonRequest("CheckInAndSeatRequest", { version: 1, tableId: "REPLACE_TABLE_ID", guestCount: 2 }),
+          responses: { "200": { description: "Seated" }, "409": { description: "Conflict" } },
+        },
+      },
       ...enquiryAdminOpenApiPaths(jsonRequest),
       ...contentAdminOpenApiPaths(),
+      ...analyticsAdminOpenApiPaths(),
+      ...notificationsAdminOpenApiPaths,
+      "/api/admin/staff/overview": {
+        get: {
+          tags: ["Admin — Staff"],
+          security: [{ sessionCookie: [] }],
+          summary: "Staff overview metrics",
+          responses: { "200": { description: "Counts" }, "403": { description: "Forbidden" } },
+        },
+      },
+      "/api/admin/staff": {
+        get: {
+          tags: ["Admin — Staff"],
+          security: [{ sessionCookie: [] }],
+          summary: "List staff accounts",
+          responses: { "200": { description: "Paged staff" }, "403": { description: "Forbidden" } },
+        },
+        post: {
+          tags: ["Admin — Staff"],
+          security: [{ sessionCookie: [] }],
+          summary: "Create staff account",
+          responses: { "201": { description: "Created with one-time setup token" }, "409": { description: "Conflict" } },
+        },
+      },
+      "/api/admin/staff/{id}": {
+        get: {
+          tags: ["Admin — Staff"],
+          security: [{ sessionCookie: [] }],
+          summary: "Staff profile",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Profile" }, "404": { description: "Not found" } },
+        },
+        patch: {
+          tags: ["Admin — Staff"],
+          security: [{ sessionCookie: [] }],
+          summary: "Update staff profile",
+          responses: { "200": { description: "Updated" }, "409": { description: "Stale version" } },
+        },
+      },
+      "/api/admin/staff/{id}/role": {
+        put: {
+          tags: ["Admin — Staff"],
+          security: [{ sessionCookie: [] }],
+          summary: "Assign role (revokes sessions)",
+          responses: { "200": { description: "Updated" }, "403": { description: "Escalation blocked" } },
+        },
+      },
+      "/api/admin/staff/roles": {
+        get: {
+          tags: ["Admin — Staff"],
+          security: [{ sessionCookie: [] }],
+          summary: "Role permission matrix",
+          responses: { "200": { description: "Matrix" } },
+        },
+      },
+      "/api/admin/staff/sessions": {
+        get: {
+          tags: ["Admin — Staff"],
+          security: [{ sessionCookie: [] }],
+          summary: "List revocable staff sessions",
+          responses: { "200": { description: "Sessions" } },
+        },
+      },
+      "/api/admin/account/security": {
+        get: {
+          tags: ["Admin — Staff"],
+          security: [{ sessionCookie: [] }],
+          summary: "Self-service account security summary",
+          responses: { "200": { description: "Profile and permissions" } },
+        },
+      },
+      "/api/auth/password-reset/complete": {
+        post: {
+          tags: ["Auth"],
+          summary: "Complete password reset with one-time token",
+          responses: { "200": { description: "Password updated" }, "404": { description: "Invalid token" } },
+        },
+      },
       "/api/auth/{path}": {
         get: {
           tags: ["Auth"],

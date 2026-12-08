@@ -5,8 +5,8 @@ describe("website import public IDs", () => {
   it("uses environment-specific namespaces", () => {
     expect(websiteImportNamespace("staging")).toBe("peacock-test/website");
     expect(websiteImportNamespace("production")).toBe("peacock/prod/website");
-    expect(proposedWebsiteImportPublicId("/foods/food2.webp", "staging")).toBe(
-      "peacock-test/website/restaurant/food2",
+    expect(proposedWebsiteImportPublicId("/foods/plated-seared-fish.webp", "staging")).toBe(
+      "peacock-test/website/restaurant/plated-seared-fish",
     );
   });
 

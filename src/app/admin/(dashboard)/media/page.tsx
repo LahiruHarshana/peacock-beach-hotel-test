@@ -5,6 +5,7 @@ import { AdminDateRangeFilter } from "@/components/admin-v2/filters/admin-date-r
 import { AdminPagination } from "@/components/admin-v2/tables/admin-pagination";
 import { MediaLibrary } from "@/components/admin-v2/modules/media/media-library-v2";
 import { listMediaAssetsQuery } from "@/server/repositories/media";
+import { listMediaCollections } from "@/server/repositories/media-collections";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -17,6 +18,8 @@ export default async function AdminMediaPage({ searchParams }: { searchParams: S
   const from = (Array.isArray(sp.from) ? sp.from[0] : sp.from) ?? "";
   const to = (Array.isArray(sp.to) ? sp.to[0] : sp.to) ?? "";
 
+  const collections = await listMediaCollections();
+  const pageKey = [page, pageSize, q, resourceType, from, to].join("|");
   const { items, total, pageSize: limit } = await listMediaAssetsQuery({
     page,
     pageSize,
@@ -53,7 +56,12 @@ export default async function AdminMediaPage({ searchParams }: { searchParams: S
         <AdminDateRangeFilter fromValue={from} toValue={to} label="Upload date" />
       </Suspense>
       <MediaLibrary
+        key={pageKey}
+        collections={collections.map((row) => ({ id: String(row._id), name: row.name }))}
         initial={items.map((asset) => ({
+          id: String(asset._id),
+          version: typeof asset.version === "number" ? asset.version : 1,
+          archiveStatus: asset.archiveStatus ? String(asset.archiveStatus) : "ACTIVE",
           publicId: String(asset.publicId),
           secureUrl: String(asset.secureUrl ?? ""),
           format: asset.format ? String(asset.format) : undefined,

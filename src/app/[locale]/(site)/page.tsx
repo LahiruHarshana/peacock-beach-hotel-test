@@ -29,9 +29,12 @@ import { ROOM_HIGHLIGHT_IMAGES, roomHighlightImage } from "@/lib/content/room-hi
 import { isPlaceholderCopy, publicText } from "@/lib/content/public-copy";
 import { cloudinaryImageUrl } from "@/lib/media/cloudinary";
 import { getEnv } from "@/lib/env";
+import { JsonLd } from "@/components/seo/json-ld";
 import { lodgingJsonLd } from "@/lib/seo/jsonld";
+import { resolveCloudinarySeoImage } from "@/lib/seo/images";
 import { localeAbsoluteUrl } from "@/lib/seo/locale-url";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { loadDefaultSocialImage } from "@/lib/seo/site-social-image";
 import { listPublishedEvents } from "@/server/repositories/events";
 import { listApprovedReviews } from "@/server/repositories/reviews";
 import { formatRoomPrice, listPublishedRooms } from "@/server/repositories/rooms";
@@ -53,15 +56,17 @@ export async function generateMetadata({ params }: LocalePageProps) {
   const description = isPlaceholderCopy(settings.metaDescription[lang])
     ? undefined
     : settings.metaDescription[lang];
-  let image: string | null = null;
-  if (settings.socialImagePublicId) {
-    try {
-      image = cloudinaryImageUrl(settings.socialImagePublicId, 1200);
-    } catch {
-      image = null;
-    }
-  }
-  return buildPageMetadata({ locale, path: "", titleKey: "Home.title", description, image });
+  const defaultImage = await loadDefaultSocialImage();
+  const image =
+    resolveCloudinarySeoImage(settings.socialImagePublicId) ?? defaultImage;
+  return buildPageMetadata({
+    locale,
+    path: "",
+    titleKey: "Home.title",
+    description,
+    image,
+    defaultImage,
+  });
 }
 
 export default async function HomePage({ params }: LocalePageProps) {
@@ -79,11 +84,14 @@ export default async function HomePage({ params }: LocalePageProps) {
 
   const settings = await getSiteSettings().catch(() => fallbackSiteSettings);
   const lang = locale === "ru" ? "ru" : "en";
+  const homeUrl = localeAbsoluteUrl(getEnv().APP_URL, locale);
   const jsonLd = lodgingJsonLd({
     name: settings.brandName[lang],
-    url: localeAbsoluteUrl(getEnv().APP_URL, locale),
+    url: homeUrl,
     description: settings.metaDescription[lang],
     address: settings.address[lang],
+    image: resolveCloudinarySeoImage(settings.socialImagePublicId),
+    telephone: settings.whatsappE164,
   });
 
   const now = new Date();
@@ -203,7 +211,7 @@ export default async function HomePage({ params }: LocalePageProps) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
       <HomeHeroThemeSync theme={homeHeroTheme} />
       <TypographyMaskHero
         theme={homeHeroTheme}

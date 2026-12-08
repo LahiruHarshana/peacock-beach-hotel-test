@@ -10,7 +10,14 @@ describe("filterNavItems", () => {
 
   it("limits review moderators to review routes", () => {
     const items = filterNavItems("REVIEW_MODERATOR");
-    expect(items.map((item) => item.href)).toEqual(["/admin", "/admin/reviews"]);
+    expect(items.map((item) => item.href)).toEqual([
+      "/admin",
+      "/admin/reviews",
+      "/admin/notifications",
+      "/admin/notifications/preferences",
+      "/admin/account/security",
+      "/admin/account/access-requests",
+    ]);
   });
 
   it("exposes CRM routes to guest relations only", () => {

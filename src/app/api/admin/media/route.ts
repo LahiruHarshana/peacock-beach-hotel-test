@@ -3,18 +3,43 @@ import { COLLECTIONS } from "@/lib/db/collections";
 import { deleteMediaSchema } from "@/lib/validation/schemas";
 import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/errors/api";
 import { requireAdminPermission } from "@/lib/auth/session";
+import { requireMediaPermission } from "@/lib/auth/media-permissions";
 import { destroyAsset } from "@/lib/media/cloudinary";
 import { canDestroyAsset } from "@/lib/media/policy";
-import { listMediaAssets } from "@/server/repositories/media";
+import { listMediaAssets, listMediaAssetsQuery, type MediaListQuery } from "@/server/repositories/media";
 import { inspectMediaUsage } from "@/server/services/media-usage";
 import { writeAuditLog } from "@/server/audit/write-audit-log";
 
-export async function GET() {
+export async function GET(req: Request) {
   const requestId = getRequestId();
   try {
-    await requireAdminPermission("media:write");
-    const items = await listMediaAssets();
-    return jsonSuccess({ items }, requestId);
+    await requireMediaPermission("media:read", req);
+    const url = new URL(req.url);
+    const hasQuery = [...url.searchParams.keys()].length > 0;
+    if (!hasQuery) {
+      const items = await listMediaAssets();
+      return jsonSuccess({ items }, requestId);
+    }
+    const query: MediaListQuery = {
+      page: Number(url.searchParams.get("page") ?? "1"),
+      pageSize: Number(url.searchParams.get("pageSize") ?? "24"),
+      q: url.searchParams.get("q") ?? undefined,
+      resourceType: (url.searchParams.get("resourceType") as MediaListQuery["resourceType"]) ?? "ALL",
+      collectionId: url.searchParams.get("collectionId") ?? undefined,
+      tag: url.searchParams.get("tag") ?? undefined,
+      protection: (url.searchParams.get("protection") as MediaListQuery["protection"]) ?? "ALL",
+      archiveStatus: (url.searchParams.get("archiveStatus") as MediaListQuery["archiveStatus"]) ?? "ACTIVE",
+    };
+    const result = await listMediaAssetsQuery(query);
+    return jsonSuccess(
+      {
+        items: result.items.map((row) => ({ ...row, id: String(row._id) })),
+        total: result.total,
+        page: result.page,
+        pageSize: result.pageSize,
+      },
+      requestId,
+    );
   } catch (error) {
     return mapThrownError(error, requestId);
   }

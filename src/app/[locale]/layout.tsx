@@ -10,7 +10,13 @@ import { SiteHeader } from "@/components/site/site-header";
 import { WhatsAppChatButton } from "@/components/site/whatsapp-chat-button";
 import { SmoothScroll } from "@/components/site/motion/smooth-scroll";
 import { fallbackSiteSettings, getSiteSettings } from "@/server/repositories/site-settings";
+import { siteMetadataBase } from "@/lib/seo/metadata";
+import type { Metadata } from "next";
 import type { ChildrenProps, LocalePageProps } from "@/types/page-props";
+
+export const metadata: Metadata = {
+  metadataBase: siteMetadataBase(),
+};
 
 const serif = Instrument_Serif({
   subsets: ["latin"],

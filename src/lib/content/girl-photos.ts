@@ -1,11 +1,11 @@
 /** Real coastal guest lifestyle photographs in `public/girl`. */
 export const GIRL_PHOTOS = {
-  suiteBed: "/girl/girl1.webp",
-  soakingTub: "/girl/girl2.webp",
-  balconyCurtain: "/girl/girl3.webp",
-  oceanSuite: "/girl/girl4.webp",
-  beachfrontDining: "/girl/girl5.webp",
-  pavilionLunch: "/girl/girl6.webp",
+  suiteBed: "/girl/guest-on-suite-bed.webp",
+  soakingTub: "/girl/guest-in-soaking-tub.webp",
+  balconyCurtain: "/girl/guest-at-balcony-curtain.webp",
+  oceanSuite: "/girl/guest-in-ocean-suite.webp",
+  beachfrontDining: "/girl/beachfront-dining.webp",
+  pavilionLunch: "/girl/thatched-pavilion-lunch.webp",
 } as const;
 
 export type GirlPhotoSlot = keyof typeof GIRL_PHOTOS;

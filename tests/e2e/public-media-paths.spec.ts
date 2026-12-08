@@ -6,6 +6,6 @@ test.describe("Public media path regression", () => {
     const heroImg = page.locator("[data-hero-media] img").first();
     await expect(heroImg).toBeVisible();
     const src = await heroImg.getAttribute("src");
-    expect(src).toContain("DSC08350-HDR");
+    expect(src).toContain("balcony-freestanding-tub");
   });
 });

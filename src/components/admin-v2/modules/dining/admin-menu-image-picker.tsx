@@ -109,7 +109,7 @@ export function AdminMenuImagePicker({
         <AdminInput
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="/foods/food2.webp or https://…"
+          placeholder="/foods/plated-seared-fish.webp or https://…"
         />
       </label>
       <div className="flex flex-wrap gap-2">

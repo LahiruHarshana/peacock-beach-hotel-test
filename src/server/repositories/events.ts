@@ -1,5 +1,5 @@
 import "server-only";
-import { ObjectId } from "mongodb";
+import { ObjectId, type ClientSession } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { escapeRegexLiteral } from "@/lib/admin/list-params";
@@ -138,14 +138,17 @@ export async function updateEventIfVersionMatches(
   id: string,
   version: number,
   update: Partial<EventDoc>,
+  session?: ClientSession,
 ) {
   if (!ObjectId.isValid(id)) {
     throw new DomainError("VALIDATION_ERROR", "Invalid event id.", 400);
   }
   const db = await getDb();
+  const opts = session ? { session } : undefined;
   const result = await db.collection<EventDoc>(COLLECTIONS.events).updateOne(
     { _id: new ObjectId(id), version },
     { $set: { ...update, updatedAt: new Date() }, $inc: { version: 1 } },
+    opts,
   );
   if (result.matchedCount === 0) {
     throw new DomainError("CONFLICT", "Event was updated elsewhere. Refresh and try again.", 409);

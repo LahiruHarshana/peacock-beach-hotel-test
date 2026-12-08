@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getRequestId, jsonError, jsonSuccess, mapThrownError } from "@/lib/errors/api";
 import { requireAdminPermission } from "@/lib/auth/session";
 import { getRoomById, updateRoomIfVersionMatches } from "@/server/repositories/rooms";
-import { writeAuditLog } from "@/server/audit/write-audit-log";
+import { runDirectEditWithRevision } from "@/server/services/direct-edit-with-revision";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -19,14 +19,21 @@ export async function POST(req: Request, { params }: Params) {
     }
     const room = await getRoomById(id);
     if (!room) return jsonError("NOT_FOUND", "Room not found.", requestId, 404);
-    await updateRoomIfVersionMatches(id, parsed.data.version, { status: "DRAFT" });
-    await writeAuditLog({
+    await runDirectEditWithRevision({
+      entityKey: `room:${room.slug}`,
       actorId: user.id,
-      action: "room.unpublish",
-      targetType: "room",
-      targetId: id,
-      requestId,
-      summary: `Unpublished room ${room.slug}`,
+      summary: `room.unpublish ${room.slug}`,
+      mutate: async (session) => {
+        await updateRoomIfVersionMatches(id, parsed.data.version, { status: "DRAFT" }, session);
+      },
+      audit: {
+        actorId: user.id,
+        action: "room.unpublish",
+        targetType: "room",
+        targetId: id,
+        requestId,
+        summary: `Unpublished room ${room.slug}`,
+      },
     });
     return jsonSuccess({ status: "DRAFT" }, requestId);
   } catch (error) {

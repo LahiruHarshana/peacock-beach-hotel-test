@@ -8,6 +8,11 @@ test.describe("admin smoke", () => {
     await expect(page.getByRole("textbox", { name: "Password" })).toBeVisible();
   });
 
+  test("enquiries API requires authentication", async ({ request }) => {
+    const res = await request.get("/api/admin/enquiries");
+    expect(res.status()).toBe(401);
+  });
+
   test("unauthenticated dashboard redirects to login", async ({ page }) => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/login/);

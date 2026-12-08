@@ -56,6 +56,7 @@ export const menuItemSchema = z
     currency: z.string().length(3).default("USD"),
     category: z.enum(["food", "drink"]),
     published: z.boolean().default(false),
+    orderable: z.boolean().default(true),
     sortOrder: z.number().int().min(0).max(999).default(0),
     image: z
       .string()
@@ -131,6 +132,24 @@ export const reservationStatusSchema = z
   })
   .strict();
 
+export const adminCreateReservationSchema = createReservationSchema;
+
+export const rescheduleReservationSchema = z
+  .object({
+    version: z.number().int().min(1),
+    date: dateSchema,
+    time: timeSchema,
+    tableId: z.string().trim().min(1).optional(),
+  })
+  .strict();
+
+export const reservationCheckInSchema = z
+  .object({
+    version: z.number().int().min(1),
+    tableId: z.string().trim().min(1),
+  })
+  .strict();
+
 export const createOrderSchema = contactSchema
   .extend({
     locale: localeSchema,
@@ -144,5 +163,14 @@ export const orderStatusSchema = z
   .object({
     status: z.enum(["RECEIVED", "PREPARING", "READY", "COMPLETED", "CANCELLED"]),
     version: z.number().int().min(1),
+  })
+  .strict();
+
+export const staffCreateOrderSchema = z
+  .object({
+    tableSessionId: z.string().trim().min(1),
+    items: z.array(orderItemInputSchema).min(1).max(30),
+    notes: z.string().trim().max(500).optional(),
+    idempotencyKey: z.string().trim().min(8).max(80).optional(),
   })
   .strict();

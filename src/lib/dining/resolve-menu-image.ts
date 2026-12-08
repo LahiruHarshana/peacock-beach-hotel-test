@@ -6,7 +6,7 @@ const fallbackImages = Object.values(FOOD_PHOTOS);
 export function resolveMenuImage(image: string | null | undefined, sortOrder: number): string {
   const stored = image?.trim();
   if (stored) return stored.startsWith("http") ? stored : encodeURI(stored);
-  if (fallbackImages.length === 0) return "/foods/food2.webp";
+  if (fallbackImages.length === 0) return "/foods/plated-seared-fish.webp";
   const index = Math.abs(sortOrder) % fallbackImages.length;
   return encodeURI(fallbackImages[index]!);
 }

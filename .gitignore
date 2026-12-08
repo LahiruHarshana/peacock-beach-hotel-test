@@ -16,6 +16,7 @@
 /playwright-report/
 /blob-report/
 /tests/e2e/.auth/
+.mongodb-rs-test/
 /tests/e2e/.mongo-unavailable
 **/*auth-state*.json
 **/*storage-state*.json

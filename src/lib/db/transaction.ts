@@ -19,7 +19,7 @@ function isTransactionUnsupported(error: unknown): boolean {
   const code = "code" in error ? Number((error as MongoError).code) : NaN;
   const message = "message" in error ? String((error as { message?: string }).message) : "";
   if (TRANSACTION_UNSUPPORTED.has(code)) return true;
-  return /replica set|transaction/i.test(message);
+  return /replica set member|mongos|multi-document transactions are not supported/i.test(message);
 }
 
 /**
@@ -28,6 +28,10 @@ function isTransactionUnsupported(error: unknown): boolean {
  * Throws {@link CrmTransactionUnavailableError} when the deployment cannot support transactions.
  */
 let transactionSupport: boolean | null = null;
+
+export function resetTransactionSupportCache() {
+  transactionSupport = null;
+}
 
 export async function mongoSupportsMultiDocumentTransactions(): Promise<boolean> {
   if (transactionSupport !== null) return transactionSupport;
@@ -52,14 +56,7 @@ export async function runInTransaction<T>(fn: (ctx: TxSession) => Promise<T>): P
   const client = await getMongoClient();
   const session = client.startSession();
   try {
-    let output: T | undefined;
-    await session.withTransaction(async () => {
-      output = await fn({ session });
-    });
-    if (output === undefined) {
-      throw new Error("Transaction callback did not return a value.");
-    }
-    return output;
+    return await session.withTransaction(async () => fn({ session }));
   } catch (error) {
     if (isTransactionUnsupported(error)) {
       throw new CrmTransactionUnavailableError(

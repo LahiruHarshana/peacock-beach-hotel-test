@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { COLLECTIONS } from "@/lib/db/collections";
 import type { SiteSettingsDoc } from "@/server/repositories/site-settings";
-import type { Filter } from "mongodb";
+import type { ClientSession, Filter } from "mongodb";
 
 export type LiveTranslationFields = Record<string, { en?: string; ru?: string }>;
 
@@ -15,11 +15,15 @@ const SETTINGS_TEXT_KEYS: Array<keyof SiteSettingsDoc> = [
   "restaurantIntro",
 ];
 
-export async function fetchLiveTranslationFields(entityKey: string): Promise<LiveTranslationFields> {
+export async function fetchLiveTranslationFields(
+  entityKey: string,
+  session?: ClientSession,
+): Promise<LiveTranslationFields> {
   const db = await getDb();
+  const opts = session ? { session } : undefined;
   if (entityKey.startsWith("room:")) {
     const slug = entityKey.slice("room:".length);
-    const room = await db.collection(COLLECTIONS.rooms).findOne({ slug });
+    const room = await db.collection(COLLECTIONS.rooms).findOne({ slug }, opts);
     if (!room) return {};
     return {
       name: { en: room.name?.en ?? "", ru: room.name?.ru ?? "" },
@@ -28,7 +32,7 @@ export async function fetchLiveTranslationFields(entityKey: string): Promise<Liv
   }
   if (entityKey.startsWith("event:")) {
     const slug = entityKey.slice("event:".length);
-    const event = await db.collection(COLLECTIONS.events).findOne({ slug });
+    const event = await db.collection(COLLECTIONS.events).findOne({ slug }, opts);
     if (!event) return {};
     return {
       title: { en: event.title?.en ?? "", ru: event.title?.ru ?? "" },
@@ -38,7 +42,7 @@ export async function fetchLiveTranslationFields(entityKey: string): Promise<Liv
   if (entityKey.startsWith("menu:")) {
     const id = entityKey.slice("menu:".length);
     if (!ObjectId.isValid(id)) return {};
-    const item = await db.collection(COLLECTIONS.menuItems).findOne({ _id: new ObjectId(id) });
+    const item = await db.collection(COLLECTIONS.menuItems).findOne({ _id: new ObjectId(id) }, opts);
     if (!item) return {};
     return {
       name: { en: item.name?.en ?? "", ru: item.name?.ru ?? "" },
@@ -46,7 +50,7 @@ export async function fetchLiveTranslationFields(entityKey: string): Promise<Liv
     };
   }
   if (entityKey === "settings:main") {
-    const settings = await db.collection<SiteSettingsDoc>(COLLECTIONS.siteSettings).findOne({ _id: "main" });
+    const settings = await db.collection<SiteSettingsDoc>(COLLECTIONS.siteSettings).findOne({ _id: "main" } as Filter<SiteSettingsDoc>, opts);
     if (!settings) return {};
     const out: LiveTranslationFields = {};
     for (const key of SETTINGS_TEXT_KEYS) {

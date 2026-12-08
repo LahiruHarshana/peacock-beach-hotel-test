@@ -24,6 +24,7 @@ export type DiningTableDoc = {
   seats: number;
   active: boolean;
   sortOrder: number;
+  operationalStatus?: "AVAILABLE" | "OCCUPIED" | "CLEANING" | "UNAVAILABLE";
   version: number;
   createdAt: Date;
   updatedAt: Date;
@@ -50,6 +51,10 @@ export type ReservationDoc = {
   orderCode?: string;
   orderId?: string;
   version: number;
+  operational?: {
+    checkedInAt?: Date;
+    checkedInBy?: string;
+  };
   createdAt: Date;
   updatedAt: Date;
 };
@@ -65,6 +70,8 @@ export type MenuItemDoc = {
   currency: string;
   category: "food" | "drink";
   published: boolean;
+  /** When false, staff may not add item to new orders (public menu list unchanged). */
+  orderable?: boolean;
   sortOrder: number;
   image?: string | null;
   optionGroups: MenuGroup[];
@@ -84,6 +91,16 @@ export type OrderLine = {
   selections: Array<{ groupId: string; choiceId: string; label: { en: string; ru: string } }>;
 };
 
+export type OrderSource = "PUBLIC" | "STAFF";
+
+export type OrderStatusTimestamps = {
+  receivedAt?: Date;
+  preparingAt?: Date;
+  readyAt?: Date;
+  completedAt?: Date;
+  cancelledAt?: Date;
+};
+
 export type OrderDoc = {
   _id: ObjectId;
   code: string;
@@ -94,13 +111,38 @@ export type OrderDoc = {
   locale: "en" | "ru";
   reservationCode?: string;
   reservationId?: string;
+  source?: OrderSource;
+  tableId?: string;
+  tableSessionId?: string;
+  createdBy?: string;
+  staffIdempotencyKey?: string;
+  staffIdempotencyPayload?: string;
   items: OrderLine[];
   total: number;
   currency: string;
   status: OrderStatus;
+  statusAt?: OrderStatusTimestamps;
   version: number;
   createdAt: Date;
   updatedAt: Date;
+};
+
+export function normalizeStaffOrderPayload(items: OrderItemInput[]): string {
+  const normalized = items.map((item) => ({
+    menuItemId: item.menuItemId,
+    quantity: item.quantity,
+    selections: [...item.selections].sort(
+      (a, b) => a.groupId.localeCompare(b.groupId) || a.choiceId.localeCompare(b.choiceId),
+    ),
+  }));
+  normalized.sort((a, b) => a.menuItemId.localeCompare(b.menuItemId));
+  return JSON.stringify(normalized);
+}
+
+export type OrderItemInput = {
+  menuItemId: string;
+  quantity: number;
+  selections: Array<{ groupId: string; choiceId: string }>;
 };
 
 const DEFAULT_CONFIG: Omit<DiningConfigDoc, "updatedAt"> = {
@@ -237,12 +279,6 @@ export async function availabilityFor(date: string, guests: number) {
   };
 }
 
-export type OrderItemInput = {
-  menuItemId: string;
-  quantity: number;
-  selections: Array<{ groupId: string; choiceId: string }>;
-};
-
 export type CreateReservationResult = {
   reservation: ReservationDoc;
   order?: OrderDoc;
@@ -260,74 +296,8 @@ export async function createReservation(input: {
   locale: "en" | "ru";
   items?: OrderItemInput[];
 }): Promise<CreateReservationResult> {
-  const config = await getDiningConfig();
-  const start = minutesOf(input.time);
-  const slots = buildSlots(config);
-  if (start == null || !slots.includes(input.time) || input.guests > config.maxPartySize) {
-    throw new DomainError("VALIDATION_ERROR", "Choose an open seating time.", 422);
-  }
-  const table = (await listTables(true)).find((item) => String(item._id) === input.tableId);
-  if (!table || !partyFits(table.seats, input.guests)) {
-    throw new DomainError("NOT_FOUND", "That table is not available for this party.", 404);
-  }
-  const end = start + config.durationMinutes;
-  const db = await getDb();
-  const collection = db.collection<ReservationDoc>(COLLECTIONS.tableReservations);
-  const now = new Date();
-  const doc: ReservationDoc = {
-    _id: new ObjectId(),
-    code: newCode(),
-    guestName: input.guestName.trim(),
-    email: normalizeEmail(input.email),
-    phone: normalizePhone(input.phone),
-    date: input.date,
-    startMinutes: start,
-    endMinutes: end,
-    durationMinutes: config.durationMinutes,
-    guests: input.guests,
-    tableId: String(table._id),
-    tableName: table.name,
-    status: "CONFIRMED",
-    notes: input.notes?.trim() ?? "",
-    locale: input.locale,
-    version: 1,
-    createdAt: now,
-    updatedAt: now,
-  };
-  await collection.insertOne(doc);
-  const clash = await collection.findOne({
-    _id: { $ne: doc._id },
-    tableId: doc.tableId,
-    date: doc.date,
-    status: "CONFIRMED",
-    startMinutes: { $lt: end },
-    endMinutes: { $gt: start },
-  });
-  if (clash) {
-    await collection.deleteOne({ _id: doc._id });
-    throw new DomainError("CONFLICT", "That table was just reserved. Choose another time.", 409);
-  }
-
-  if (input.items && input.items.length > 0) {
-    try {
-      const order = await createOrder({
-        guestName: input.guestName,
-        email: input.email,
-        phone: input.phone,
-        notes: input.notes,
-        locale: input.locale,
-        reservationCode: doc.code,
-        items: input.items,
-      });
-      const refreshed = await collection.findOne({ _id: doc._id });
-      return { reservation: refreshed ?? doc, order };
-    } catch (error) {
-      await setReservationStatus(String(doc._id), "CANCELLED", doc.version);
-      throw error;
-    }
-  }
-
-  return { reservation: doc };
+  const { createReservationWithAllocation } = await import("@/server/services/dining-reservation-allocation");
+  return createReservationWithAllocation({ ...input, source: "public" });
 }
 
 export type ReservationListQuery = {
@@ -339,6 +309,7 @@ export type ReservationListQuery = {
   from?: string;
   to?: string;
   tableId?: string;
+  guests?: number;
 };
 
 export async function listReservations(page = 1) {
@@ -354,6 +325,7 @@ export async function listReservationsQuery(query: ReservationListQuery) {
   if (query.status && query.status !== "ALL") filter.status = query.status;
   if (query.date?.trim()) filter.date = query.date.trim();
   if (query.tableId?.trim()) filter.tableId = query.tableId.trim();
+  if (query.guests && query.guests > 0) filter.guests = query.guests;
   if (query.from?.trim() || query.to?.trim()) {
     const range: Record<string, string> = {};
     if (query.from?.trim()) range.$gte = query.from.trim();
@@ -418,10 +390,23 @@ export async function cancelReservationForGuest(code: string, email?: string, ph
   if (doc.status !== "CONFIRMED") {
     throw new DomainError("CONFLICT", "This reservation can no longer be cancelled online.", 409);
   }
-  return setReservationStatus(String(doc._id), "CANCELLED", doc.version);
+  return setReservationStatus(String(doc._id), "CANCELLED", doc.version, "public");
 }
 
-export async function setReservationStatus(id: string, status: ReservationStatus, version: number) {
+export async function setReservationStatus(
+  id: string,
+  status: ReservationStatus,
+  version: number,
+  actorId = "system",
+) {
+  if (status === "CANCELLED") {
+    const { cancelReservationWithAllocation } = await import("@/server/services/dining-reservation-allocation");
+    return cancelReservationWithAllocation(id, version, actorId);
+  }
+  if (status === "NO_SHOW") {
+    const { markReservationNoShowWithAllocation } = await import("@/server/services/dining-reservation-allocation");
+    return markReservationNoShowWithAllocation(id, version, actorId);
+  }
   const db = await getDb();
   const updated = await db.collection<ReservationDoc>(COLLECTIONS.tableReservations).findOneAndUpdate(
     { _id: idOrThrow(id, "reservation id"), version },
@@ -525,56 +510,38 @@ export async function createMenuItem(input: Omit<MenuItemDoc, "_id" | "version" 
 export async function updateMenuItem(
   id: string,
   input: Partial<Omit<MenuItemDoc, "_id" | "version" | "createdAt" | "updatedAt">> & { version: number },
+  session?: import("mongodb").ClientSession,
 ) {
   const db = await getDb();
   const { version, ...rest } = input;
   const updated = await db.collection<MenuItemDoc>(COLLECTIONS.menuItems).findOneAndUpdate(
     { _id: idOrThrow(id, "menu item id"), version },
     { $set: { ...rest, updatedAt: new Date() }, $inc: { version: 1 } },
-    { returnDocument: "after" },
+    { returnDocument: "after", ...(session ? { session } : {}) },
   );
   if (!updated) throw new DomainError("CONFLICT", "Menu item was updated by someone else.", 409);
   return updated;
 }
 
-export async function createOrder(input: {
-  guestName: string;
-  email: string;
-  phone: string;
-  notes?: string;
-  locale: "en" | "ru";
-  reservationCode?: string;
-  items: Array<{ menuItemId: string; quantity: number; selections: Array<{ groupId: string; choiceId: string }> }>;
-}) {
-  const menu = await listMenu(true);
+export async function priceOrderItems(
+  items: OrderItemInput[],
+  options: { staffMenu?: boolean } = {},
+) {
+  const menu = options.staffMenu ? await listMenu(false) : await listMenu(true);
   const lines: OrderLine[] = [];
   let currency = "USD";
-  if (input.items.length === 0) {
+  if (items.length === 0) {
     throw new DomainError("VALIDATION_ERROR", "Add at least one menu item.", 422);
   }
-
-  const db = await getDb();
-  let linkedReservation: ReservationDoc | null = null;
-  if (input.reservationCode) {
-    const code = input.reservationCode.trim().toUpperCase();
-    linkedReservation = await db.collection<ReservationDoc>(COLLECTIONS.tableReservations).findOne({ code });
-    if (!linkedReservation) {
-      throw new DomainError("NOT_FOUND", "Reservation not found.", 404);
-    }
-    if (linkedReservation.status === "CANCELLED") {
-      throw new DomainError("CONFLICT", "That reservation is no longer active.", 409);
-    }
-    if (linkedReservation.orderId) {
-      throw new DomainError("CONFLICT", "This reservation already has a food order.", 409);
-    }
-    if (!contactMatches(linkedReservation, input.email, input.phone)) {
-      throw new DomainError("FORBIDDEN", "Order contact must match the reservation.", 403);
-    }
-  }
-
-  for (const item of input.items) {
+  for (const item of items) {
     const dish = menu.find((entry) => String(entry._id) === item.menuItemId);
     if (!dish) throw new DomainError("NOT_FOUND", "A menu item is no longer available.", 404);
+    if (!options.staffMenu && !dish.published) {
+      throw new DomainError("NOT_FOUND", "A menu item is no longer available.", 404);
+    }
+    if (dish.orderable === false) {
+      throw new DomainError("CONFLICT", "A menu item is temporarily unavailable.", 409);
+    }
     currency = dish.currency;
     let unit = dish.price;
     const selections: OrderLine["selections"] = [];
@@ -598,6 +565,40 @@ export async function createOrder(input: {
       selections,
     });
   }
+  const total = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+  return { lines, currency, total };
+}
+
+export async function createOrder(input: {
+  guestName: string;
+  email: string;
+  phone: string;
+  notes?: string;
+  locale: "en" | "ru";
+  reservationCode?: string;
+  items: OrderItemInput[];
+}) {
+  const { lines, currency, total } = await priceOrderItems(input.items, { staffMenu: false });
+
+  const db = await getDb();
+  let linkedReservation: ReservationDoc | null = null;
+  if (input.reservationCode) {
+    const code = input.reservationCode.trim().toUpperCase();
+    linkedReservation = await db.collection<ReservationDoc>(COLLECTIONS.tableReservations).findOne({ code });
+    if (!linkedReservation) {
+      throw new DomainError("NOT_FOUND", "Reservation not found.", 404);
+    }
+    if (linkedReservation.status === "CANCELLED") {
+      throw new DomainError("CONFLICT", "That reservation is no longer active.", 409);
+    }
+    if (linkedReservation.orderId) {
+      throw new DomainError("CONFLICT", "This reservation already has a food order.", 409);
+    }
+    if (!contactMatches(linkedReservation, input.email, input.phone)) {
+      throw new DomainError("FORBIDDEN", "Order contact must match the reservation.", 403);
+    }
+  }
+
   const now = new Date();
   const doc: OrderDoc = {
     _id: new ObjectId(),
@@ -609,10 +610,12 @@ export async function createOrder(input: {
     locale: input.locale,
     reservationCode: input.reservationCode?.trim().toUpperCase(),
     reservationId: linkedReservation ? String(linkedReservation._id) : undefined,
+    source: "PUBLIC",
     items: lines,
-    total: lines.reduce((sum, line) => sum + line.lineTotal, 0),
+    total,
     currency,
     status: "RECEIVED",
+    statusAt: { receivedAt: now },
     version: 1,
     createdAt: now,
     updatedAt: now,
@@ -680,6 +683,11 @@ export async function listOrdersQuery(query: OrderListQuery) {
     status: { $in: ["RECEIVED", "PREPARING", "READY"] as OrderStatus[] },
   });
   return { items, page, pageSize: limit, total, stats: { active } };
+}
+
+export async function getOrderById(id: string) {
+  const db = await getDb();
+  return db.collection<OrderDoc>(COLLECTIONS.diningOrders).findOne({ _id: idOrThrow(id, "order id") });
 }
 
 export async function findOrderForGuest(code: string, email?: string, phone?: string) {

@@ -25,6 +25,7 @@ export type MenuItemEditorModel = {
   currency: string;
   category: "food" | "drink";
   published: boolean;
+  orderable: boolean;
   sortOrder: number;
   image: string | null;
 };
@@ -64,6 +65,7 @@ export function MenuItemEditorV2({
       currency: String(data.get("currency") || "USD"),
       category: data.get("category"),
       published: data.get("published") === "on",
+      orderable: data.get("orderable") === "on",
       sortOrder: Number(data.get("sortOrder") ?? 0),
       image: image.trim() || null,
       optionGroups: [],
@@ -136,6 +138,9 @@ export function MenuItemEditorV2({
             />
             <label className="flex items-center gap-2 text-sm">
               <input name="published" type="checkbox" defaultChecked={initial?.published ?? false} /> Published on public menu
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input name="orderable" type="checkbox" defaultChecked={initial?.orderable ?? true} /> Available to order (uncheck for temporary sold out)
             </label>
           </AdminFormSection>
           <AdminFormSection title="Image">

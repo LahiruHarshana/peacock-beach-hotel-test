@@ -4,6 +4,22 @@ import { MongoClient } from "mongodb";
 import { hashPassword } from "@/lib/auth/password";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { resolveIsolatedTestDatabase } from "@/lib/security/test-database";
+import {
+  applyE2eRoleEnvDefaults,
+  E2E_EDITOR_EMAIL,
+  E2E_EDITOR_PASSWORD,
+  E2E_GUEST_RELATIONS_EMAIL,
+  E2E_GUEST_RELATIONS_PASSWORD,
+  E2E_REVIEW_MODERATOR_EMAIL,
+  E2E_REVIEW_MODERATOR_PASSWORD,
+  E2E_RESTAURANT_MANAGER_EMAIL,
+  E2E_RESTAURANT_HOST_EMAIL,
+  E2E_RESTAURANT_KITCHEN_EMAIL,
+  E2E_RESTAURANT_SERVICE_EMAIL,
+  E2E_RESTAURANT_ROLE_PASSWORD,
+} from "./e2e-role-credentials";
+
+const DEFAULT_RS_URI = "mongodb://127.0.0.1:27018/?replicaSet=rs0";
 
 function loadEnvFiles() {
   for (const file of [".env.local", ".env"]) {
@@ -13,6 +29,43 @@ function loadEnvFiles() {
       if (process.env[key] === undefined) process.env[key] = value;
     }
   }
+  process.env.MONGODB_URI_TEST ??= DEFAULT_RS_URI;
+  applyE2eRoleEnvDefaults();
+}
+
+async function upsertStaffUser(
+  db: Awaited<ReturnType<MongoClient["db"]>>,
+  email: string,
+  password: string,
+  role:
+    | "OWNER"
+    | "EDITOR"
+    | "GUEST_RELATIONS"
+    | "REVIEW_MODERATOR"
+    | "RESTAURANT_MANAGER"
+    | "RESTAURANT_HOST"
+    | "RESTAURANT_KITCHEN"
+    | "RESTAURANT_SERVICE",
+  name: string,
+) {
+  const passwordHash = await hashPassword(password);
+  await db.collection(COLLECTIONS.users).updateOne(
+    { emailNormalized: email },
+    {
+      $set: {
+        emailNormalized: email,
+        name,
+        role,
+        status: "ACTIVE",
+        passwordHash,
+        tokenVersion: 0,
+        version: 1,
+        updatedAt: new Date(),
+      },
+      $setOnInsert: { createdAt: new Date() },
+    },
+    { upsert: true },
+  );
 }
 
 /**
@@ -22,9 +75,13 @@ export default async function globalSetup() {
   loadEnvFiles();
   const email = process.env.E2E_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.E2E_ADMIN_PASSWORD;
-  if (!email || !password) return;
+  if (!email || !password) {
+    console.warn("[e2e] E2E_ADMIN_EMAIL/PASSWORD unset — authenticated tests will skip or fail.");
+    return;
+  }
 
   const isolated = resolveIsolatedTestDatabase("e2e");
+  console.info(`[e2e] Seeding OWNER on isolated database: ${isolated.dbName}`);
   const client = new MongoClient(isolated.uri);
   await client.connect();
   const db = client.db(isolated.dbName);
@@ -48,27 +105,31 @@ export default async function globalSetup() {
     );
   }
   await db.collection(COLLECTIONS.rateLimits).deleteMany({ bucket: { $regex: /^login:/ } });
-  const grEmail = process.env.E2E_GUEST_RELATIONS_EMAIL?.trim().toLowerCase();
-  const grPassword = process.env.E2E_GUEST_RELATIONS_PASSWORD;
-  if (grEmail && grPassword) {
-    const grHash = await hashPassword(grPassword);
-    await db.collection(COLLECTIONS.users).updateOne(
-      { emailNormalized: grEmail },
-      {
-        $set: {
-          emailNormalized: grEmail,
-          name: "E2E Guest Relations",
-          role: "GUEST_RELATIONS",
-          status: "ACTIVE",
-          passwordHash: grHash,
-          tokenVersion: 0,
-          updatedAt: new Date(),
-        },
-        $setOnInsert: { createdAt: new Date() },
-      },
-      { upsert: true },
-    );
-  }
+  await upsertStaffUser(db, E2E_GUEST_RELATIONS_EMAIL, E2E_GUEST_RELATIONS_PASSWORD, "GUEST_RELATIONS", "E2E Guest Relations");
+  await upsertStaffUser(db, E2E_EDITOR_EMAIL, E2E_EDITOR_PASSWORD, "EDITOR", "E2E Editor");
+  await upsertStaffUser(db, E2E_REVIEW_MODERATOR_EMAIL, E2E_REVIEW_MODERATOR_PASSWORD, "REVIEW_MODERATOR", "E2E Review Moderator");
+  await upsertStaffUser(
+    db,
+    E2E_RESTAURANT_MANAGER_EMAIL,
+    E2E_RESTAURANT_ROLE_PASSWORD,
+    "RESTAURANT_MANAGER",
+    "E2E Restaurant Manager",
+  );
+  await upsertStaffUser(db, E2E_RESTAURANT_HOST_EMAIL, E2E_RESTAURANT_ROLE_PASSWORD, "RESTAURANT_HOST", "E2E Restaurant Host");
+  await upsertStaffUser(
+    db,
+    E2E_RESTAURANT_KITCHEN_EMAIL,
+    E2E_RESTAURANT_ROLE_PASSWORD,
+    "RESTAURANT_KITCHEN",
+    "E2E Restaurant Kitchen",
+  );
+  await upsertStaffUser(
+    db,
+    E2E_RESTAURANT_SERVICE_EMAIL,
+    E2E_RESTAURANT_ROLE_PASSWORD,
+    "RESTAURANT_SERVICE",
+    "E2E Restaurant Service",
+  );
 
   await client.close();
 }

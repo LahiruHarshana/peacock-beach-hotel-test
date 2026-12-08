@@ -67,6 +67,13 @@ export function MenuWorkspace({
             { id: "price", header: "Price", cell: (r) => `${r.currency} ${r.price}` },
             { id: "status", header: "Status", cell: (r) => <AdminStatusBadge status={r.published ? "PUBLISHED" : "DRAFT"} /> },
             {
+              id: "orderable",
+              header: "Ordering",
+              cell: (r) => (
+                <AdminStatusBadge status={r.orderable !== false ? "AVAILABLE" : "SOLD_OUT"} />
+              ),
+            },
+            {
               id: "actions",
               header: "Actions",
               hideable: false,

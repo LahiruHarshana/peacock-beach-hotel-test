@@ -8,6 +8,8 @@ import { clientAddress } from "@/lib/security/client-address";
 import { getPublishedRoomBySlug, formatRoomPrice } from "@/server/repositories/rooms";
 import { createRoomEnquiry } from "@/server/repositories/room-enquiries";
 import { getSiteSettings } from "@/server/repositories/site-settings";
+import { emitNotificationEvent } from "@/server/services/notifications/emit";
+import { scheduleNotificationProcessing } from "@/server/services/notifications/schedule";
 
 export async function POST(req: Request) {
   const requestId = getRequestId();
@@ -59,6 +61,13 @@ export async function POST(req: Request) {
       priceDisplay,
       currency,
     });
+    await emitNotificationEvent({
+      eventType: "crm.enquiry.created",
+      entityType: "room_enquiry",
+      entityId: String(saved._id),
+      payload: { code: saved.code },
+    });
+    scheduleNotificationProcessing();
 
     const indicativePrice =
       roomTitle && priceDisplay != null

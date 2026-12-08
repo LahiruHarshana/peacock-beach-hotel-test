@@ -1,10 +1,7 @@
-import { existsSync, readFileSync } from "node:fs";
-import { parse } from "dotenv";
 import { MongoClient, ObjectId } from "mongodb";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { COLLECTIONS } from "@/lib/db/collections";
-import { resolveIsolatedTestDatabase } from "@/lib/security/test-database";
-import { mongoSupportsMultiDocumentTransactions } from "@/lib/db/transaction";
+import { bootstrapIntegrationEnv, requireReplicaSetTransactions } from "./lib/bootstrap";
 import {
   approveDraft,
   createDraftFromLiveEntity,
@@ -13,35 +10,23 @@ import {
   updateContentDraft,
 } from "@/server/services/website-content-cms";
 import { getPublishSupport } from "@/lib/content/cms-publish-support";
+import { runDirectEditWithRevision } from "@/server/services/direct-edit-with-revision";
+import { getDb } from "@/lib/db/client";
 
 const runIntegration = process.env.PEACOCK_RUN_INTEGRATION === "1";
 const FIXTURE = `it-cms-${Date.now()}`;
-
-function bootstrapEnv() {
-  for (const file of [".env.local", ".env"]) {
-    if (!existsSync(file)) continue;
-    const parsed = parse(readFileSync(file, "utf8"));
-    for (const [key, value] of Object.entries(parsed)) {
-      if (process.env[key] === undefined) process.env[key] = value;
-    }
-  }
-  const { uri, dbName } = resolveIsolatedTestDatabase(process.env.MONGODB_DB_TEST ? "ci" : "e2e");
-  process.env.MONGODB_URI = process.env.MONGODB_URI_TEST ?? uri;
-  process.env.MONGODB_DB = process.env.MONGODB_DB_TEST ?? dbName;
-}
 
 describe.skipIf(!runIntegration)("CMS content integration", () => {
   let client: MongoClient;
   let menuId: string;
   let draftId: string;
-  let transactionsOk = false;
   const actorId = new ObjectId().toString();
 
   beforeAll(async () => {
-    bootstrapEnv();
+    bootstrapIntegrationEnv();
+    await requireReplicaSetTransactions();
     client = new MongoClient(process.env.MONGODB_URI!);
     await client.connect();
-    transactionsOk = await mongoSupportsMultiDocumentTransactions();
     const db = client.db(process.env.MONGODB_DB);
     const insert = await db.collection(COLLECTIONS.menuItems).insertOne({
       name: { en: `${FIXTURE} Dish`, ru: "" },
@@ -107,14 +92,35 @@ describe.skipIf(!runIntegration)("CMS content integration", () => {
     expect(changed?.status).toBe("DRAFT");
   });
 
-  it.skipIf(!transactionsOk)("publishes approved draft transactionally", async () => {
+  it("records revision on direct menu edit transactionally", async () => {
+    const beforeRevs = await client.db(process.env.MONGODB_DB!).collection(COLLECTIONS.websiteContentRevisions).countDocuments({ entityKey: `menu:${menuId}` });
+    await runDirectEditWithRevision({
+      entityKey: `menu:${menuId}`,
+      actorId,
+      summary: "integration direct edit",
+      mutate: async (session) => {
+        const db = await getDb();
+        const item = await db.collection(COLLECTIONS.menuItems).findOne({ _id: new ObjectId(menuId) }, { session });
+        if (!item) throw new Error("missing menu");
+        await db.collection(COLLECTIONS.menuItems).updateOne(
+          { _id: new ObjectId(menuId), version: item.version },
+          { $set: { "name.en": `${FIXTURE} Direct`, updatedAt: new Date() }, $inc: { version: 1 } },
+          { session },
+        );
+      },
+    });
+    const afterRevs = await client.db(process.env.MONGODB_DB!).collection(COLLECTIONS.websiteContentRevisions).countDocuments({ entityKey: `menu:${menuId}` });
+    expect(afterRevs).toBeGreaterThan(beforeRevs);
+  });
+
+  it("publishes approved draft transactionally", async () => {
     const fresh = await client.db(process.env.MONGODB_DB!).collection(COLLECTIONS.websiteContentDrafts).findOne({ _id: new ObjectId(draftId) });
     if (!fresh) throw new Error("missing draft");
     await submitDraftForReview(draftId, actorId);
     await approveDraft(draftId, actorId);
     await publishApprovedDraft({ id: draftId, actorId, role: "OWNER" });
     const live = await client.db(process.env.MONGODB_DB!).collection(COLLECTIONS.menuItems).findOne({ _id: new ObjectId(menuId) });
-    expect(live?.name?.ru).toBe("Тестовое блюдо");
+    expect(live?.name?.ru).toBe("Изменено");
     const revCount = await client.db(process.env.MONGODB_DB!).collection(COLLECTIONS.websiteContentRevisions).countDocuments({ entityKey: `menu:${menuId}` });
     expect(revCount).toBeGreaterThan(0);
   });

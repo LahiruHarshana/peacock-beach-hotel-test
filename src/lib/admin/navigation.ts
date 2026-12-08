@@ -15,7 +15,10 @@ export type AdminIconName =
   | "file-text"
   | "inbox"
   | "alarm-clock"
-  | "bar-chart-3";
+  | "bar-chart-3"
+  | "users"
+  | "shield"
+  | "bell";
 
 /** @deprecated Use AdminIconName — kept for incremental migration. */
 export type AdminNavIconName = AdminIconName;
@@ -35,6 +38,9 @@ export const ADMIN_NAV_ICON_NAMES = [
   "inbox",
   "alarm-clock",
   "bar-chart-3",
+  "users",
+  "shield",
+  "bell",
 ] as const satisfies readonly AdminIconName[];
 
 export type AdminNavItem = {
@@ -74,7 +80,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         href: "/admin/media",
         label: "Media library",
-        permission: "media:write",
+        permission: "media:read",
         icon: "images",
         keywords: ["upload", "cloudinary"],
       },
@@ -107,18 +113,173 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
   {
     id: "restaurant",
-    label: "Restaurant management",
+    label: "Restaurant",
     items: [
+      { href: "/admin/dining", label: "Overview", permission: "dining:read", icon: "layout-dashboard", keywords: ["ops", "floor"] },
       { href: "/admin/dining/reservations", label: "Reservations", permission: "dining:read", icon: "clipboard-list" },
+      { href: "/admin/dining/tables", label: "Tables", permission: "dining:read", icon: "table-2" },
+      { href: "/admin/dining/floor-plan", label: "Floor plan", permission: "dining:read", icon: "table-2", keywords: ["grid", "seating"] },
+      { href: "/admin/dining/walk-ins", label: "Walk-ins", permission: "dining:write", icon: "inbox" },
+      { href: "/admin/dining/waitlist", label: "Waiting list", permission: "dining:write", icon: "alarm-clock" },
       { href: "/admin/dining/orders", label: "Orders", permission: "dining:read", icon: "shopping-bag" },
-      { href: "/admin/dining/menu", label: "Menu management", permission: "dining:read", icon: "utensils-crossed" },
-      { href: "/admin/dining/tables", label: "Tables & hours", permission: "dining:read", icon: "table-2" },
+      { href: "/admin/dining/kitchen", label: "Kitchen display", permission: "dining:read", icon: "utensils-crossed" },
+      { href: "/admin/dining/menu", label: "Menu", permission: "dining:read", icon: "utensils-crossed" },
+      { href: "/admin/dining/reports", label: "Reports", permission: "dining:read", icon: "bar-chart-3" },
+    ],
+  },
+  {
+    id: "staff-security",
+    label: "Staff & Security",
+    items: [
+      {
+        href: "/admin/staff",
+        label: "Staff directory",
+        permission: "staff:read",
+        icon: "users",
+        keywords: ["team", "accounts", "roles"],
+      },
+      {
+        href: "/admin/staff/roles",
+        label: "Roles & permissions",
+        permission: "staff:roles:read",
+        icon: "shield",
+        keywords: ["rbac", "access"],
+      },
+      {
+        href: "/admin/staff/security",
+        label: "Security activity",
+        permission: "staff:security:read",
+        icon: "shield",
+      },
+      {
+        href: "/admin/staff/sessions",
+        label: "Active sessions",
+        permission: "staff:sessions:read",
+        icon: "shield",
+      },
+      {
+        href: "/admin/staff/access-requests",
+        label: "Access requests",
+        permission: "staff:access-requests:review",
+        icon: "shield",
+      },
+    ],
+  },
+  {
+    id: "analytics",
+    label: "Analytics & SEO",
+    items: [
+      {
+        href: "/admin/analytics",
+        label: "Executive analytics",
+        permission: "analytics:executive",
+        icon: "bar-chart-3",
+        keywords: ["kpi", "bi", "overview"],
+      },
+      {
+        href: "/admin/analytics/enquiries",
+        label: "Enquiry analytics",
+        permission: "analytics:enquiries",
+        icon: "bar-chart-3",
+      },
+      {
+        href: "/admin/analytics/restaurant",
+        label: "Restaurant analytics",
+        permission: "analytics:restaurant",
+        icon: "bar-chart-3",
+      },
+      {
+        href: "/admin/analytics/content",
+        label: "Content analytics",
+        permission: "analytics:content",
+        icon: "bar-chart-3",
+      },
+      {
+        href: "/admin/analytics/media",
+        label: "Media analytics",
+        permission: "analytics:media",
+        icon: "bar-chart-3",
+      },
+      {
+        href: "/admin/analytics/website",
+        label: "Website analytics",
+        permission: "analytics:website",
+        icon: "bar-chart-3",
+      },
+      {
+        href: "/admin/analytics/security",
+        label: "Security analytics",
+        permission: "analytics:security",
+        icon: "shield",
+      },
+      {
+        href: "/admin/reports",
+        label: "Report center",
+        permission: "analytics:read",
+        icon: "file-text",
+      },
+      {
+        href: "/admin/seo",
+        label: "SEO management",
+        permission: "seo:read",
+        icon: "file-text",
+        keywords: ["metadata", "sitemap", "audit"],
+      },
+    ],
+  },
+  {
+    id: "notifications",
+    label: "Notifications",
+    items: [
+      {
+        href: "/admin/notifications",
+        label: "Inbox",
+        permission: "notifications:read-own",
+        icon: "bell",
+        keywords: ["alerts", "messages"],
+      },
+      {
+        href: "/admin/notifications/preferences",
+        label: "Preferences",
+        permission: "notifications:preferences:write-own",
+        icon: "settings",
+      },
+      {
+        href: "/admin/notifications/rules",
+        label: "Rules",
+        permission: "notifications:rules:read",
+        icon: "shield",
+      },
+      {
+        href: "/admin/notifications/delivery",
+        label: "Delivery history",
+        permission: "notifications:delivery:read",
+        icon: "file-text",
+      },
+      {
+        href: "/admin/notifications/health",
+        label: "System health",
+        permission: "notifications:system:read",
+        icon: "alarm-clock",
+      },
     ],
   },
   {
     id: "administration",
     label: "Administration",
     items: [
+      {
+        href: "/admin/account/security",
+        label: "My account security",
+        icon: "shield",
+        keywords: ["password", "profile", "mfa"],
+      },
+      {
+        href: "/admin/account/access-requests",
+        label: "My access requests",
+        permission: "staff:access-requests:submit",
+        icon: "shield",
+      },
       {
         href: "/admin/settings",
         label: "Website settings",
@@ -159,6 +320,13 @@ const ROUTE_LABELS: Record<string, string> = {
   enquiries: "Room enquiries",
   "follow-ups": "Follow-ups",
   reports: "Enquiry reports",
+  analytics: "Analytics",
+  seo: "SEO",
+  notifications: "Notifications",
+  preferences: "Preferences",
+  rules: "Rules",
+  delivery: "Delivery history",
+  health: "System health",
   new: "New",
 };
 
