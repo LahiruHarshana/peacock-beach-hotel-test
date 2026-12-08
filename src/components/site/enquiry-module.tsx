@@ -13,7 +13,7 @@ type Props = {
   roomSlug?: string;
   roomTitle?: string;
   maxGuests?: number;
-  variant?: "page" | "hero";
+  variant?: "page" | "hero" | "embedded";
 };
 
 export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, variant = "page" }: Props) {
@@ -32,6 +32,7 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const hero = variant === "hero";
+  const embedded = variant === "embedded";
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -92,7 +93,8 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
           ? "border border-sand/20 bg-ivory/95 text-ocean shadow-[0_24px_80px_rgb(8_43_45_/_0.3)]"
           : "overflow-hidden rounded-[22px] border border-line bg-surface text-paper shadow-[0_20px_60px_rgb(8_43_45_/_0.06)]"
       }
-      aria-labelledby={hero ? "hero-enquiry-title" : "enquiry-title"}
+      aria-labelledby={hero ? "hero-enquiry-title" : embedded ? undefined : "enquiry-title"}
+      aria-label={embedded ? t("title") : undefined}
     >
       {hero ? (
         <div className="flex items-end justify-between gap-4 px-4 pb-0 pt-3 sm:px-6">
@@ -101,7 +103,7 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
           </p>
           <p className="hidden max-w-sm text-right text-[0.65rem] leading-4 text-ocean/55 md:block">{t("disclaimer")}</p>
         </div>
-      ) : (
+      ) : embedded ? null : (
         <div className="border-b border-line px-5 py-6 sm:px-10 sm:py-8">
           <p className="text-[0.62rem] uppercase tracking-[0.2em] text-signal">01</p>
           <h2 id="enquiry-title" className="mt-2.5 text-2xl font-light leading-none tracking-[-0.05em] sm:mt-3 sm:text-4xl">
@@ -112,7 +114,13 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
       )}
 
       <form
-        className={cn(hero ? "grid gap-4 px-4 py-4 sm:px-6 md:grid-cols-12 md:items-end" : "grid grid-cols-2 gap-4 px-5 py-6 sm:gap-6 sm:px-10 sm:py-9")}
+        className={cn(
+          hero
+            ? "grid gap-4 px-4 py-4 sm:px-6 md:grid-cols-12 md:items-end"
+            : embedded
+              ? "grid grid-cols-2 gap-4 px-5 py-5 sm:gap-5 sm:px-8 sm:py-7"
+              : "grid grid-cols-2 gap-4 px-5 py-6 sm:gap-6 sm:px-10 sm:py-9",
+        )}
         onSubmit={onSubmit}
       >
         <div className={hero ? "md:col-span-12" : "col-span-2 group"}>

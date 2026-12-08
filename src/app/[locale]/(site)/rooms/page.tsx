@@ -143,7 +143,7 @@ export default async function RoomsPage({ params }: LocalePageProps) {
         image={girlPhoto("soakingTub")}
         alt={enquiry("title")}
       >
-        <EnquiryModule locale={lang} />
+        <EnquiryModule locale={lang} variant="embedded" />
       </RoomsEnquiryFinale>
     </RoomsPageShell>
   );

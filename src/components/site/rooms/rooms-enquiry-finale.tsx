@@ -78,9 +78,9 @@ export function RoomsEnquiryFinale({
       ref={root}
       id="enquiry"
       data-cinema="rooms-enquiry-finale"
-      className="relative scroll-mt-16 border-t border-line bg-canvas md:h-[165svh] motion-reduce:h-auto"
+      className="relative z-[1] scroll-mt-16 border-t border-line bg-canvas pb-20 md:min-h-[165svh] md:pb-28 motion-reduce:min-h-0"
     >
-      <div className="relative flex flex-col gap-6 px-[5vw] pb-16 pt-20 md:sticky md:top-0 md:grid md:h-[100svh] md:grid-cols-12 md:items-center md:gap-[4vw] md:overflow-hidden md:px-[7vw] md:py-16 motion-reduce:relative motion-reduce:h-auto">
+      <div className="relative flex flex-col gap-6 px-[5vw] pb-16 pt-20 md:sticky md:top-0 md:grid md:min-h-[100svh] md:grid-cols-12 md:items-start md:gap-[4vw] md:overflow-visible md:px-[7vw] md:py-16 motion-reduce:relative motion-reduce:min-h-0">
         <div
           data-room-finale-frame
           className="relative h-[38svh] w-full overflow-hidden rounded-[22px] shadow-[0_28px_80px_rgb(8_43_45_/_0.14)] will-change-[clip-path] md:col-span-5 md:h-[78svh] md:rounded-[20px]"
