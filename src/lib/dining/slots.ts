@@ -1,3 +1,5 @@
+import { hotelNowMinutes, hotelTodayDateString } from "@/lib/admin/timezone";
+
 export type DiningHours = {
   openTime: string;
   closeTime: string;
@@ -36,4 +38,14 @@ export function buildSlots(hours: DiningHours): string[] {
 
 export function partyFits(seats: number, guests: number): boolean {
   return guests >= 1 && seats >= guests;
+}
+
+/** Public bookings must start after the current hotel clock when the date is today. */
+export function isReservationStartAllowed(date: string, time: string, now = new Date()): boolean {
+  const start = minutesOf(time);
+  if (start == null) return false;
+  const today = hotelTodayDateString(now);
+  if (date < today) return false;
+  if (date > today) return true;
+  return start > hotelNowMinutes(now);
 }

@@ -7,6 +7,11 @@ import { AdminDetailDrawer } from "@/components/admin-v2/dialogs/admin-detail-dr
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
 import { formatHotelDateTime } from "@/lib/admin/timezone";
 import { formatMinutes } from "@/lib/dining/slots";
+import {
+  WEBSITE_ORDER_GUEST_CONFIRMATION_MESSAGE,
+  guestWhatsAppUrl,
+} from "@/lib/dining/website-order-confirmation";
+import { openWhatsAppHandoff } from "@/lib/whatsapp/open-handoff";
 
 export type OrderRow = {
   id: string;
@@ -19,11 +24,16 @@ export type OrderRow = {
   total: number;
   itemsSummary: string;
   status: string;
+  source?: string;
   version: number;
   createdAt: string;
 };
 
 const STATUSES = ["RECEIVED", "PREPARING", "READY", "COMPLETED", "CANCELLED"] as const;
+
+function isWebsiteOrder(order: { source?: string }) {
+  return order.source === "PUBLIC";
+}
 export function OrdersWorkspace({
   orders,
   boardBuckets,
@@ -51,7 +61,10 @@ export function OrdersWorkspace({
   const columns = useMemo(() => {
     const map = new Map<string, OrderRow[]>();
     for (const status of STATUSES) {
-      map.set(status, boardBuckets?.[status] ?? orders.filter((o) => o.status === status));
+      map.set(
+        status,
+        boardBuckets?.[status] ?? orders.filter((o) => o.status === status && !isWebsiteOrder(o)),
+      );
     }
     return map;
   }, [orders, boardBuckets]);
@@ -113,15 +126,17 @@ export function OrdersWorkspace({
                         {order.currency} {order.total}
                       </p>
                       </button>
-                      <div className="mt-2">
-                        <StatusControl
-                          id={order.id}
-                          version={order.version}
-                          status={order.status}
-                          kind="orders"
-                          options={[...STATUSES]}
-                        />
-                      </div>
+                      {!isWebsiteOrder(order) ? (
+                        <div className="mt-2">
+                          <StatusControl
+                            id={order.id}
+                            version={order.version}
+                            status={order.status}
+                            kind="orders"
+                            options={[...STATUSES]}
+                          />
+                        </div>
+                      ) : null}
                     </li>
                   ))
                 )}
@@ -166,13 +181,17 @@ export function OrdersWorkspace({
                       {item.currency} {item.total}
                     </td>
                     <td className="px-5 py-4">
-                      <StatusControl
-                        id={item.id}
-                        version={item.version}
-                        status={item.status}
-                        kind="orders"
-                        options={[...STATUSES]}
-                      />
+                      {isWebsiteOrder(item) ? (
+                        <span className="text-xs text-[var(--admin-text-secondary)]">Website · confirm in drawer</span>
+                      ) : (
+                        <StatusControl
+                          id={item.id}
+                          version={item.version}
+                          status={item.status}
+                          kind="orders"
+                          options={[...STATUSES]}
+                        />
+                      )}
                     </td>
                   </tr>
                 ))
@@ -215,6 +234,7 @@ type OrderDetail = {
   status: string;
   version: number;
   source?: string;
+  acknowledgedAt?: string;
   tableSessionId?: string;
   notes?: string;
   items: Array<{ quantity: number; name: { en: string }; unitPrice: number; lineTotal: number }>;
@@ -241,10 +261,12 @@ type ReservationSummary = {
 type ActivityRow = { action: string; previousState?: string; newState?: string; at: string };
 
 function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: OrderRow }) {
+  const router = useRouter();
   const [detail, setDetail] = useState<OrderDetail | null>(null);
   const [reservation, setReservation] = useState<ReservationSummary | null>(null);
   const [activities, setActivities] = useState<ActivityRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -275,6 +297,7 @@ function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: Or
         status: raw.status,
         version: raw.version,
         source: raw.source,
+        acknowledgedAt: raw.acknowledgedAt,
         tableSessionId: raw.tableSessionId,
         notes: raw.notes,
         items: raw.items ?? [],
@@ -291,6 +314,35 @@ function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: Or
   }, [orderId]);
 
   const order = detail;
+  const websiteOrder = isWebsiteOrder(order ?? fallback);
+  const acknowledged = Boolean(order?.acknowledgedAt);
+  const guestPhone = order?.phone ?? fallback.phone ?? "";
+  const whatsAppUrl = acknowledged ? guestWhatsAppUrl(guestPhone) : null;
+
+  async function confirmWebsiteOrder() {
+    setConfirmBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/dining/orders/${orderId}/acknowledge`, { method: "POST" });
+      const json = await res.json();
+      if (!json.ok) {
+        setError(json.error?.message ?? "Could not confirm order");
+        return;
+      }
+      setDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              version: json.data.version ?? prev.version + 1,
+              acknowledgedAt: json.data.acknowledgedAt ?? new Date().toISOString(),
+            }
+          : prev,
+      );
+      router.refresh();
+    } finally {
+      setConfirmBusy(false);
+    }
+  }
 
   return (
     <div className="space-y-4 text-sm">
@@ -367,16 +419,43 @@ function OrderDetailPanel({ orderId, fallback }: { orderId: string; fallback: Or
           </dd>
         </div>
       ) : null}
-      <div className="pt-2">
-        <StatusControl
-          key={`${orderId}-${order?.version ?? fallback.version}-${order?.status ?? fallback.status}`}
-          id={orderId}
-          version={order?.version ?? fallback.version}
-          status={order?.status ?? fallback.status}
-          kind="orders"
-          options={[...STATUSES]}
-        />
-      </div>
+      {websiteOrder ? (
+        <div className="space-y-3 border-t border-[var(--admin-border)] pt-4">
+          {!acknowledged ? (
+            <AdminButton type="button" size="sm" disabled={confirmBusy} onClick={() => void confirmWebsiteOrder()}>
+              {confirmBusy ? "Confirming…" : "Confirm order"}
+            </AdminButton>
+          ) : (
+            <p className="rounded-lg bg-[var(--admin-surface-muted)] p-3 text-sm leading-relaxed text-[var(--admin-text-primary)]">
+              {WEBSITE_ORDER_GUEST_CONFIRMATION_MESSAGE}
+            </p>
+          )}
+          {acknowledged && whatsAppUrl ? (
+            <AdminButton
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => openWhatsAppHandoff(whatsAppUrl)}
+            >
+              Message guest on WhatsApp
+            </AdminButton>
+          ) : null}
+          {acknowledged && !whatsAppUrl ? (
+            <p className="text-xs text-[var(--admin-text-secondary)]">Add a valid guest phone number to open WhatsApp.</p>
+          ) : null}
+        </div>
+      ) : (
+        <div className="pt-2">
+          <StatusControl
+            key={`${orderId}-${order?.version ?? fallback.version}-${order?.status ?? fallback.status}`}
+            id={orderId}
+            version={order?.version ?? fallback.version}
+            status={order?.status ?? fallback.status}
+            kind="orders"
+            options={[...STATUSES]}
+          />
+        </div>
+      )}
     </dl>
     </div>
   );

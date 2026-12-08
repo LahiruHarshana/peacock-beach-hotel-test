@@ -53,7 +53,7 @@ export async function getRestaurantOverview() {
     listReservationsForScheduleDate(today),
     listActiveSessions(),
     countWaitingParties(),
-    listOrdersForBoard(8),
+    listOrdersForBoard(8, { staffKitchenOnly: true }),
   ]);
   const activeTables = tables.filter((t) => t.active);
   const seatedGuests = activeSessions.reduce((sum, s) => sum + s.guestCount, 0);
@@ -705,6 +705,55 @@ export async function createStaffOrder(input: {
   });
 }
 
+export async function acknowledgeWebsiteOrder(input: { id: string; actorId: string; requestId?: string }) {
+  return runDiningTransaction(async ({ session }) => {
+    const db = await getDb();
+    const existing = await db.collection<OrderDoc>(COLLECTIONS.diningOrders).findOne(
+      { _id: new ObjectId(input.id) },
+      { session },
+    );
+    if (!existing) throw new DomainError("NOT_FOUND", "Order not found.", 404);
+    if (existing.source !== "PUBLIC") {
+      throw new DomainError("CONFLICT", "Only website orders can be confirmed this way.", 409);
+    }
+    if (existing.acknowledgedAt) {
+      throw new DomainError("CONFLICT", "This order was already confirmed.", 409);
+    }
+    const now = new Date();
+    const updated = await db.collection<OrderDoc>(COLLECTIONS.diningOrders).findOneAndUpdate(
+      { _id: existing._id, version: existing.version, acknowledgedAt: { $exists: false } },
+      { $set: { acknowledgedAt: now, updatedAt: now }, $inc: { version: 1 } },
+      { returnDocument: "after", session },
+    );
+    if (!updated) throw new DomainError("CONFLICT", "Order was updated by someone else.", 409);
+    await recordDiningActivity(
+      {
+        entityType: "order",
+        entityId: input.id,
+        action: "order.acknowledged",
+        newState: "acknowledged",
+        actorId: input.actorId,
+        metadata: { source: "PUBLIC" },
+      },
+      session,
+    );
+    if (input.requestId) {
+      await writeAuditLog(
+        {
+          actorId: input.actorId,
+          action: "dining.order.acknowledge",
+          targetType: "order",
+          targetId: input.id,
+          requestId: input.requestId,
+          summary: updated.code,
+        },
+        { session },
+      );
+    }
+    return updated;
+  });
+}
+
 export async function transitionKitchenOrderStatus(input: {
   id: string;
   status: OrderStatus;
@@ -719,6 +768,9 @@ export async function transitionKitchenOrderStatus(input: {
       { session },
     );
     if (!existing) throw new DomainError("CONFLICT", "Order was updated by someone else.", 409);
+    if (existing.source === "PUBLIC" && (input.status === "PREPARING" || input.status === "READY")) {
+      throw new DomainError("CONFLICT", "Website orders are confirmed from the order drawer, not the kitchen queue.", 409);
+    }
     const allowed = ORDER_TRANSITIONS[existing.status];
     if (!allowed.includes(input.status)) {
       throw new DomainError("CONFLICT", `Cannot move order from ${existing.status} to ${input.status}.`, 409);

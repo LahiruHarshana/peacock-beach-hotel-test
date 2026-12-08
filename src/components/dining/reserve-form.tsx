@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCinematic } from "@/components/site/motion/use-cinematic";
 import { MOTION } from "@/components/site/motion/home/constants";
+import { hotelTodayDateString } from "@/lib/admin/timezone";
 import { useRestaurantCart } from "@/components/dining/restaurant-cart-context";
 import { unitPriceForLine } from "@/components/dining/restaurant-cart-types";
 import { openWhatsAppHandoff, type WhatsAppPayload } from "@/lib/whatsapp/open-handoff";
@@ -187,6 +188,7 @@ export function ReserveForm() {
               className={underlineField}
               type="date"
               required
+              min={hotelTodayDateString()}
               value={date}
               onChange={(event) => setDate(event.target.value)}
             />

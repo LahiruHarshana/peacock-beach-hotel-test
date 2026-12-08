@@ -28,7 +28,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           ? (status as OrderStatus)
           : "ALL",
     }),
-    listOrdersForBoard(),
+    listOrdersForBoard(15, { staffKitchenOnly: true }),
     listMenu(true),
   ]);
 
@@ -65,6 +65,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     total: item.total,
     itemsSummary: item.items.map((line) => `${line.quantity}× ${line.name.en}`).join(", "),
     status: item.status,
+    source: item.source,
     version: item.version,
     createdAt: item.createdAt.toISOString(),
   }));
@@ -126,6 +127,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               total: item.total,
               itemsSummary: item.items.map((line) => `${line.quantity}× ${line.name.en}`).join(", "),
               status: item.status,
+              source: item.source,
               version: item.version,
               createdAt: item.createdAt.toISOString(),
             })),

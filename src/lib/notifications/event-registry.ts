@@ -168,6 +168,30 @@ const definitions: NotificationEventDefinition[] = [
     messageTemplate: (p) => `Order ${String(p.code ?? "—")} is waiting in the kitchen queue.`,
   },
   {
+    eventType: "dining.website_order.received",
+    sourceModule: "dining",
+    category: "order",
+    label: "New website order",
+    description: "A guest placed a menu order on the website.",
+    requiredRecipientPermissions: ["dining:orders:read"],
+    defaultPriority: "HIGH",
+    recipientPolicy: { kind: "permission_any", permissions: ["dining:orders:read"], excludeActor: true },
+    supportedChannels: ["IN_APP"],
+    preferenceEligible: true,
+    deduplicationStrategy: "entity_event",
+    titleTemplate: (p) => `New website order ${p.code ?? ""}`.trim(),
+    messageTemplate: (p) => {
+      const guest = String(p.guestName ?? "Guest").trim();
+      const total =
+        p.total != null && p.currency != null
+          ? `${String(p.currency)} ${String(p.total)}`
+          : p.total != null
+            ? String(p.total)
+            : "—";
+      return `${guest} — ${total}`;
+    },
+  },
+  {
     eventType: "dining.order.preparing",
     sourceModule: "dining",
     category: "order",

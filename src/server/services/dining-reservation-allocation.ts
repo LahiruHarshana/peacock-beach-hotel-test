@@ -6,7 +6,7 @@ import { runDiningTransaction } from "@/lib/dining/dining-transaction";
 import { emitNotificationEvent } from "@/server/services/notifications/emit";
 import { scheduleNotificationProcessing } from "@/server/services/notifications/schedule";
 import { DomainError } from "@/lib/errors/api";
-import { buildSlots, minutesOf, partyFits } from "@/lib/dining/slots";
+import { buildSlots, isReservationStartAllowed, minutesOf, partyFits } from "@/lib/dining/slots";
 import {
   getDiningConfig,
   type CreateReservationResult,
@@ -220,6 +220,9 @@ async function createReservationWithAllocationAttempt(input: CreateReservationIn
   const slots = buildSlots(config);
   if (start == null || !slots.includes(input.time) || input.guests > config.maxPartySize) {
     throw new DomainError("VALIDATION_ERROR", "Choose an open seating time.", 422);
+  }
+  if (!isReservationStartAllowed(input.date, input.time)) {
+    throw new DomainError("VALIDATION_ERROR", "Choose a future seating time.", 422);
   }
   const dbForTable = await getDb();
   const table = await dbForTable.collection<DiningTableDoc>(COLLECTIONS.diningTables).findOne({

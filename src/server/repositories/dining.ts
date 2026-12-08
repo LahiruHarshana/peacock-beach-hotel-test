@@ -4,7 +4,7 @@ import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { COLLECTIONS } from "@/lib/db/collections";
 import { escapeRegexLiteral } from "@/lib/admin/list-params";
-import { buildSlots, minutesOf, partyFits, rangesOverlap } from "@/lib/dining/slots";
+import { buildSlots, isReservationStartAllowed, minutesOf, partyFits, rangesOverlap } from "@/lib/dining/slots";
 import { DomainError } from "@/lib/errors/api";
 import { runDiningTransaction } from "@/lib/dining/dining-transaction";
 import { emitNotificationEvent } from "@/server/services/notifications/emit";
@@ -127,9 +127,13 @@ export type OrderDoc = {
   status: OrderStatus;
   statusAt?: OrderStatusTimestamps;
   version: number;
+  acknowledgedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 };
+
+/** Mongo filter: staff / in-house kitchen tickets only (excludes website checkout). */
+export const KITCHEN_ORDER_SOURCE_FILTER = { source: { $ne: "PUBLIC" as const } };
 
 export function normalizeStaffOrderPayload(items: OrderItemInput[]): string {
   const normalized = items.map((item) => ({
@@ -252,7 +256,7 @@ export async function availabilityFor(date: string, guests: number) {
   if (guests > config.maxPartySize) {
     throw new DomainError("VALIDATION_ERROR", "Party size is above the restaurant maximum.", 422);
   }
-  const slots = buildSlots(config);
+  const slots = buildSlots(config).filter((time) => isReservationStartAllowed(date, time));
   const tables = (await listTables(true)).filter((table) => partyFits(table.seats, guests));
   const db = await getDb();
   const reservations = await db
@@ -478,21 +482,22 @@ export async function listMenuForAdminQuery(query: MenuListQuery = {}) {
   return { items, total, page, pageSize: limit, stats: { published, drafts } };
 }
 
-export async function listOrdersForBoard(limitPerStatus = 15) {
+export async function listOrdersForBoard(limitPerStatus = 15, options?: { staffKitchenOnly?: boolean }) {
   const db = await getDb();
   const statuses: OrderStatus[] = ["RECEIVED", "PREPARING", "READY", "COMPLETED", "CANCELLED"];
   const buckets: Record<string, OrderDoc[]> = {};
+  const sourceFilter = options?.staffKitchenOnly ? KITCHEN_ORDER_SOURCE_FILTER : {};
   let activeTotal = 0;
   for (const status of statuses) {
     const items = await db
       .collection<OrderDoc>(COLLECTIONS.diningOrders)
-      .find({ status })
+      .find({ status, ...sourceFilter })
       .sort({ createdAt: -1 })
       .limit(limitPerStatus)
       .toArray();
     buckets[status] = items;
     if (status === "RECEIVED" || status === "PREPARING" || status === "READY") {
-      activeTotal += await db.collection(COLLECTIONS.diningOrders).countDocuments({ status });
+      activeTotal += await db.collection(COLLECTIONS.diningOrders).countDocuments({ status, ...sourceFilter });
     }
   }
   return { buckets, activeTotal };
@@ -652,11 +657,16 @@ export async function createOrder(input: {
 
     await emitNotificationEvent(
       {
-        eventType: "dining.order.received",
+        eventType: "dining.website_order.received",
         entityType: "dining_order",
         entityId: String(orderDoc._id),
-        payload: { code: orderDoc.code },
-        deduplicationKey: `dining.order.received:${orderDoc._id}`,
+        payload: {
+          code: orderDoc.code,
+          guestName: orderDoc.guestName,
+          total: orderDoc.total,
+          currency: orderDoc.currency,
+        },
+        deduplicationKey: `dining.website_order.received:${orderDoc._id}`,
       },
       { session },
     );
