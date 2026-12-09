@@ -30,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "peacock-app"]
+  "exclude": ["node_modules", "peacock-app", "scripts/capture-admin-guide-screenshots.ts"]
 }
