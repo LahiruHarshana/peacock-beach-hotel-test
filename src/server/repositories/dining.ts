@@ -7,6 +7,7 @@ import { escapeRegexLiteral } from "@/lib/admin/list-params";
 import { buildSlots, isReservationStartAllowed, minutesOf, partyFits, rangesOverlap } from "@/lib/dining/slots";
 import { DomainError } from "@/lib/errors/api";
 import { runDiningTransaction } from "@/lib/dining/dining-transaction";
+import { compareMenuItemsByCatalog } from "@/lib/dining/menu-catalog";
 import { emitNotificationEvent } from "@/server/services/notifications/emit";
 import { scheduleNotificationProcessing } from "@/server/services/notifications/schedule";
 
@@ -71,7 +72,7 @@ export type MenuItemDoc = {
   description: { en: string; ru: string };
   price: number;
   currency: string;
-  category: "food" | "drink";
+  category: string;
   published: boolean;
   /** When false, staff may not add item to new orders (public menu list unchanged). */
   orderable?: boolean;
@@ -425,21 +426,37 @@ export async function setReservationStatus(
   return updated;
 }
 
-export async function listMenu(publishedOnly = false) {
+export async function listMenu(publishedOnly = false, options?: { search?: string }) {
   const db = await getDb();
-  return db
+  const filter: Record<string, unknown> = publishedOnly ? { published: true } : {};
+  const search = options?.search?.trim().slice(0, 80);
+  if (search) {
+    const pattern = escapeRegexLiteral(search);
+    filter.$or = [
+      { "name.en": { $regex: pattern, $options: "i" } },
+      { "name.ru": { $regex: pattern, $options: "i" } },
+    ];
+  }
+  const items = await db
     .collection<MenuItemDoc>(COLLECTIONS.menuItems)
-    .find(publishedOnly ? { published: true } : {})
-    .sort({ category: 1, sortOrder: 1, "name.en": 1 })
-    .limit(200)
+    .find(filter)
+    .limit(120)
     .toArray();
+  if (publishedOnly || search) {
+    return items.sort(compareMenuItemsByCatalog);
+  }
+  return items.sort((a, b) => {
+    const cat = a.category.localeCompare(b.category);
+    if (cat !== 0) return cat;
+    return a.sortOrder - b.sortOrder || a.name.en.localeCompare(b.name.en);
+  });
 }
 
 export type MenuListQuery = {
   page?: number;
   pageSize?: number;
   q?: string;
-  category?: "food" | "drink" | "ALL";
+  category?: string;
   published?: "true" | "false" | "ALL";
   sort?: "sortOrder" | "name" | "updatedAt";
   dir?: "asc" | "desc";
@@ -452,7 +469,7 @@ export async function listMenuForAdmin(query: MenuListQuery = {}) {
 export async function listMenuForAdminQuery(query: MenuListQuery = {}) {
   const db = await getDb();
   const page = Math.max(query.page ?? 1, 1);
-  const limit = Math.min(query.pageSize ?? 20, 50);
+  const limit = Math.min(query.pageSize ?? 100, 100);
   const skip = (page - 1) * limit;
   const filter: Record<string, unknown> = {};
   if (query.category && query.category !== "ALL") filter.category = query.category;

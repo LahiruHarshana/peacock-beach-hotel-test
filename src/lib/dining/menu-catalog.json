@@ -1,0 +1,1167 @@
+{
+  "categories": [
+    "Appetizers",
+    "Soup Kettle",
+    "From the Indian Ocean",
+    "From the Farm",
+    "Sandwich Corner",
+    "Italian Touch",
+    "Grilled Items",
+    "Taste of Asia: Rice",
+    "Taste of Asia: Noodles",
+    "Pizzeria",
+    "Sri Lankan Kottu Corner",
+    "Devilled",
+    "Chef Special",
+    "Sri Lanka Spice Corner",
+    "Salad from the Cold Kitchen",
+    "Choice of Side Dishes",
+    "Western Breakfast",
+    "Cocktails",
+    "Mocktails",
+    "Fresh Juicer",
+    "Milk Shake",
+    "Lassi",
+    "Soft Drinks",
+    "Alcohol",
+    "Tea",
+    "Desserts",
+    "A World of Coffee"
+  ],
+  "items": [
+    {
+      "category": "Appetizers",
+      "sortOrder": 1,
+      "name": {
+        "en": "Prawns Cocktail",
+        "ru": "Коктейль из креветок"
+      },
+      "description": {
+        "en": "A refreshing prawn cocktail served with a delicious creamy sauce.",
+        "ru": "Освежающий коктейль из креветок с нежным сливочным соусом."
+      },
+      "price": 1600,
+      "currency": "LKR"
+    },
+    {
+      "category": "Appetizers",
+      "sortOrder": 2,
+      "name": {
+        "en": "Egg Mayonnaise with Coleslaw",
+        "ru": "Яйца с майонезом и салатом коул-слоу"
+      },
+      "description": {
+        "en": "Boiled eggs with creamy mayonnaise and fresh coleslaw.",
+        "ru": "Варёные яйца с нежным майонезом и свежим салатом коул-слоу."
+      },
+      "price": 900,
+      "currency": "LKR"
+    },
+    {
+      "category": "Appetizers",
+      "sortOrder": 3,
+      "name": {
+        "en": "Chicken Salad",
+        "ru": "Салат с курицей"
+      },
+      "description": {
+        "en": "A fresh and delicious salad prepared with tender chicken.",
+        "ru": "Свежий и вкусный салат с нежной курицей."
+      },
+      "price": 1000,
+      "currency": "LKR"
+    },
+    {
+      "category": "Soup Kettle",
+      "sortOrder": 1,
+      "name": {
+        "en": "Cream of Mushroom",
+        "ru": "Грибной крем-суп"
+      },
+      "description": {
+        "en": "A smooth and creamy mushroom soup with a rich flavour.",
+        "ru": "Нежный сливочный суп с насыщенным грибным вкусом."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Soup Kettle",
+      "sortOrder": 2,
+      "name": {
+        "en": "Tom Yum Soup",
+        "ru": "Суп Том Ям"
+      },
+      "description": {
+        "en": "A traditional Thai-inspired soup with a bold, aromatic flavour.",
+        "ru": "Традиционный суп в тайском стиле с ярким ароматом и насыщенным вкусом."
+      },
+      "price": 1900,
+      "currency": "LKR"
+    },
+    {
+      "category": "Soup Kettle",
+      "sortOrder": 3,
+      "name": {
+        "en": "Chicken & Noodles Soup",
+        "ru": "Куриный суп с лапшой"
+      },
+      "description": {
+        "en": "A comforting soup prepared with chicken and noodles.",
+        "ru": "Сытный суп с курицей и лапшой."
+      },
+      "price": 1300,
+      "currency": "LKR"
+    },
+    {
+      "category": "From the Indian Ocean",
+      "sortOrder": 1,
+      "name": {
+        "en": "Seafood Mixed Chop Suey",
+        "ru": "Чоп-сюи с морепродуктами"
+      },
+      "description": {
+        "en": "A delicious combination of seafood and mixed vegetables served with rice.",
+        "ru": "Вкусное сочетание морепродуктов и овощей, подаваемое с рисом."
+      },
+      "price": 3200,
+      "currency": "LKR"
+    },
+    {
+      "category": "From the Indian Ocean",
+      "sortOrder": 2,
+      "name": {
+        "en": "Hot Butter Cuttlefish",
+        "ru": "Каракатица в остром сливочном соусе"
+      },
+      "description": {
+        "en": "Crispy cuttlefish tossed in a rich and spicy buttery sauce.",
+        "ru": "Хрустящая каракатица в насыщенном остром сливочном соусе."
+      },
+      "price": 2650,
+      "currency": "LKR"
+    },
+    {
+      "category": "From the Indian Ocean",
+      "sortOrder": 3,
+      "name": {
+        "en": "Hot Butter Prawns",
+        "ru": "Креветки в сливочном масле"
+      },
+      "description": {
+        "en": "Juicy prawns prepared in a flavourful hot butter sauce.",
+        "ru": "Сочные креветки в ароматном соусе из сливочного масла с пряностями."
+      },
+      "price": 2750,
+      "currency": "LKR"
+    },
+    {
+      "category": "From the Farm",
+      "sortOrder": 1,
+      "name": {
+        "en": "Sri Lankan Omelet",
+        "ru": "Шри-ланкийский омлет"
+      },
+      "description": {
+        "en": "A traditional Sri Lankan-style omelet prepared with fresh eggs and local flavours.",
+        "ru": "Традиционный омлет в шри-ланкийском стиле из свежих яиц с местными специями."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "From the Farm",
+      "sortOrder": 2,
+      "name": {
+        "en": "Cheese Omelet",
+        "ru": "Омлет с сыром"
+      },
+      "description": {
+        "en": "A soft and fluffy omelet filled with delicious cheese.",
+        "ru": "Нежный и пышный омлет с вкусной сырной начинкой."
+      },
+      "price": 1400,
+      "currency": "LKR"
+    },
+    {
+      "category": "From the Farm",
+      "sortOrder": 3,
+      "name": {
+        "en": "Chicken Omelet",
+        "ru": "Омлет с курицей"
+      },
+      "description": {
+        "en": "A freshly prepared omelet with tender chicken.",
+        "ru": "Свежеприготовленный омлет с нежной курицей."
+      },
+      "price": 1300,
+      "currency": "LKR"
+    },
+    {
+      "category": "Sandwich Corner",
+      "sortOrder": 1,
+      "name": {
+        "en": "Chicken Sandwich",
+        "ru": "Сэндвич с курицей"
+      },
+      "description": {
+        "en": "A freshly prepared sandwich filled with delicious chicken.",
+        "ru": "Свежеприготовленный сэндвич с аппетитной куриной начинкой."
+      },
+      "price": 1800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Sandwich Corner",
+      "sortOrder": 2,
+      "name": {
+        "en": "Cheese & Tomato Sandwich",
+        "ru": "Сэндвич с сыром и помидорами"
+      },
+      "description": {
+        "en": "A classic sandwich with cheese and fresh tomatoes.",
+        "ru": "Классический сэндвич с сыром и свежими помидорами."
+      },
+      "price": 1800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Sandwich Corner",
+      "sortOrder": 3,
+      "name": {
+        "en": "Peacock Club Sandwich",
+        "ru": "Клубный сэндвич Peacock"
+      },
+      "description": {
+        "en": "A satisfying club sandwich prepared with a delicious combination of fillings.",
+        "ru": "Сытный клубный сэндвич с вкусным сочетанием начинок."
+      },
+      "price": 2500,
+      "currency": "LKR"
+    },
+    {
+      "category": "Italian Touch",
+      "sortOrder": 1,
+      "name": {
+        "en": "Spaghetti Carbonara (Chicken/Prawn)",
+        "ru": "Спагетти Карбонара с курицей или креветками"
+      },
+      "description": {
+        "en": "Creamy spaghetti carbonara prepared with your choice of chicken or prawns.",
+        "ru": "Сливочные спагетти карбонара на выбор с курицей или креветками."
+      },
+      "price": 2800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Italian Touch",
+      "sortOrder": 2,
+      "name": {
+        "en": "Spaghetti Bolognese",
+        "ru": "Спагетти Болоньезе"
+      },
+      "description": {
+        "en": "Classic spaghetti served with a rich and flavourful Bolognese sauce.",
+        "ru": "Классические спагетти с насыщенным и ароматным соусом болоньезе."
+      },
+      "price": 2500,
+      "currency": "LKR"
+    },
+    {
+      "category": "Italian Touch",
+      "sortOrder": 3,
+      "name": {
+        "en": "Mac & Cheese",
+        "ru": "Макароны с сыром"
+      },
+      "description": {
+        "en": "Delicious macaroni covered in a rich and creamy cheese sauce.",
+        "ru": "Вкусные макароны с нежным сливочным сырным соусом."
+      },
+      "price": 2200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Grilled Items",
+      "sortOrder": 1,
+      "name": {
+        "en": "Grilled Prawns",
+        "ru": "Креветки на гриле"
+      },
+      "description": {
+        "en": "Fresh prawns grilled and served with garlic rice and vegetables.",
+        "ru": "Свежие креветки на гриле с чесночным рисом и овощами."
+      },
+      "price": 2800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Grilled Items",
+      "sortOrder": 2,
+      "name": {
+        "en": "Grilled Calamari",
+        "ru": "Кальмары на гриле"
+      },
+      "description": {
+        "en": "Tender grilled calamari served with chips and fresh salad.",
+        "ru": "Нежные кальмары на гриле с картофелем фри и свежим салатом."
+      },
+      "price": 2650,
+      "currency": "LKR"
+    },
+    {
+      "category": "Grilled Items",
+      "sortOrder": 3,
+      "name": {
+        "en": "Grilled Fish",
+        "ru": "Рыба на гриле"
+      },
+      "description": {
+        "en": "Grilled fresh fish served with saffron rice and vegetables.",
+        "ru": "Рыба на гриле с рисом с шафраном и овощами."
+      },
+      "price": 2600,
+      "currency": "LKR"
+    },
+    {
+      "category": "Taste of Asia: Rice",
+      "sortOrder": 1,
+      "name": {
+        "en": "Vegetable Fried Rice",
+        "ru": "Жареный рис с овощами"
+      },
+      "description": {
+        "en": "Fragrant fried rice prepared with fresh mixed vegetables.",
+        "ru": "Ароматный жареный рис со свежими овощами."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Taste of Asia: Rice",
+      "sortOrder": 2,
+      "name": {
+        "en": "Chicken Fried Rice",
+        "ru": "Жареный рис с курицей"
+      },
+      "description": {
+        "en": "Delicious fried rice cooked with tender chicken.",
+        "ru": "Вкусный жареный рис с нежной курицей."
+      },
+      "price": 1600,
+      "currency": "LKR"
+    },
+    {
+      "category": "Taste of Asia: Rice",
+      "sortOrder": 3,
+      "name": {
+        "en": "Seafood Fried Rice",
+        "ru": "Жареный рис с морепродуктами"
+      },
+      "description": {
+        "en": "Flavourful fried rice prepared with a selection of seafood.",
+        "ru": "Ароматный жареный рис с разнообразными морепродуктами."
+      },
+      "price": 1950,
+      "currency": "LKR"
+    },
+    {
+      "category": "Taste of Asia: Noodles",
+      "sortOrder": 1,
+      "name": {
+        "en": "Vegetable Fried Noodles",
+        "ru": "Жареная лапша с овощами"
+      },
+      "description": {
+        "en": "Stir-fried noodles with fresh mixed vegetables.",
+        "ru": "Обжаренная лапша со свежими овощами."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Taste of Asia: Noodles",
+      "sortOrder": 2,
+      "name": {
+        "en": "Chicken Fried Noodles",
+        "ru": "Жареная лапша с курицей"
+      },
+      "description": {
+        "en": "Delicious stir-fried noodles with tender chicken.",
+        "ru": "Вкусная жареная лапша с нежной курицей."
+      },
+      "price": 1600,
+      "currency": "LKR"
+    },
+    {
+      "category": "Taste of Asia: Noodles",
+      "sortOrder": 3,
+      "name": {
+        "en": "Seafood Fried Noodles",
+        "ru": "Жареная лапша с морепродуктами"
+      },
+      "description": {
+        "en": "Asian-style fried noodles prepared with fresh seafood.",
+        "ru": "Жареная лапша в азиатском стиле со свежими морепродуктами."
+      },
+      "price": 1900,
+      "currency": "LKR"
+    },
+    {
+      "category": "Pizzeria",
+      "sortOrder": 1,
+      "name": {
+        "en": "Pizza Margherita",
+        "ru": "Пицца Маргарита"
+      },
+      "description": {
+        "en": "Classic pizza topped with tomato, mozzarella cheese and oregano.",
+        "ru": "Классическая пицца с томатами, сыром моцарелла и орегано."
+      },
+      "price": 2600,
+      "currency": "LKR"
+    },
+    {
+      "category": "Pizzeria",
+      "sortOrder": 2,
+      "name": {
+        "en": "Pizza Fruit di Mare",
+        "ru": "Пицца Фрутти ди Маре"
+      },
+      "description": {
+        "en": "Seafood pizza with tomato, bell pepper, oregano and mozzarella.",
+        "ru": "Пицца с морепродуктами, томатами, болгарским перцем, орегано и моцареллой."
+      },
+      "price": 3200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Pizzeria",
+      "sortOrder": 3,
+      "name": {
+        "en": "Tandoori Chicken Pizza",
+        "ru": "Пицца с курицей тандури"
+      },
+      "description": {
+        "en": "Delicious tandoori chicken pizza with mushrooms, mozzarella and bell peppers.",
+        "ru": "Вкусная пицца с курицей тандури, грибами, моцареллой и болгарским перцем."
+      },
+      "price": 2450,
+      "currency": "LKR"
+    },
+    {
+      "category": "Sri Lankan Kottu Corner",
+      "sortOrder": 1,
+      "name": {
+        "en": "Cheese & Chicken Kottu",
+        "ru": "Котту с сыром и курицей"
+      },
+      "description": {
+        "en": "Traditional Sri Lankan kottu prepared with chicken and cheese.",
+        "ru": "Традиционный шри-ланкийский котту с курицей и сыром."
+      },
+      "price": 2000,
+      "currency": "LKR"
+    },
+    {
+      "category": "Sri Lankan Kottu Corner",
+      "sortOrder": 2,
+      "name": {
+        "en": "Seafood Kottu",
+        "ru": "Котту с морепродуктами"
+      },
+      "description": {
+        "en": "Sri Lankan-style chopped roti mixed with delicious seafood.",
+        "ru": "Шри-ланкийский котту из измельчённого роти с морепродуктами."
+      },
+      "price": 2100,
+      "currency": "LKR"
+    },
+    {
+      "category": "Sri Lankan Kottu Corner",
+      "sortOrder": 3,
+      "name": {
+        "en": "Beef Kottu",
+        "ru": "Котту с говядиной"
+      },
+      "description": {
+        "en": "Traditional kottu prepared with tender beef and aromatic spices.",
+        "ru": "Традиционный котту с нежной говядиной и ароматными специями."
+      },
+      "price": 2000,
+      "currency": "LKR"
+    },
+    {
+      "category": "Devilled",
+      "sortOrder": 1,
+      "name": {
+        "en": "Devilled Beef",
+        "ru": "Говядина в остром соусе"
+      },
+      "description": {
+        "en": "Spicy Sri Lankan-style beef prepared with aromatic spices.",
+        "ru": "Говядина в остром шри-ланкийском стиле с ароматными специями."
+      },
+      "price": 2500,
+      "currency": "LKR"
+    },
+    {
+      "category": "Devilled",
+      "sortOrder": 2,
+      "name": {
+        "en": "Devilled Chicken",
+        "ru": "Курица в остром соусе"
+      },
+      "description": {
+        "en": "Tender chicken cooked with a delicious spicy devilled sauce.",
+        "ru": "Нежная курица в аппетитном остром соусе."
+      },
+      "price": 2200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Devilled",
+      "sortOrder": 3,
+      "name": {
+        "en": "Devilled Prawns",
+        "ru": "Креветки в остром соусе"
+      },
+      "description": {
+        "en": "Juicy prawns tossed in a traditional spicy Sri Lankan sauce.",
+        "ru": "Сочные креветки в традиционном остром шри-ланкийском соусе."
+      },
+      "price": 2700,
+      "currency": "LKR"
+    },
+    {
+      "category": "Chef Special",
+      "sortOrder": 1,
+      "name": {
+        "en": "Grilled Lagoon Prawns",
+        "ru": "Креветки из лагуны на гриле"
+      },
+      "description": {
+        "en": "Premium lagoon prawns grilled and served with garlic rice, garden salad and lemon butter sauce.",
+        "ru": "Отборные лагунные креветки на гриле с чесночным рисом, салатом и лимонно-сливочным соусом."
+      },
+      "price": 4800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Chef Special",
+      "sortOrder": 2,
+      "name": {
+        "en": "Grilled Octopus",
+        "ru": "Осьминог на гриле"
+      },
+      "description": {
+        "en": "Tender grilled octopus served with garlic rice, fresh garden salad and lemon butter sauce.",
+        "ru": "Нежный осьминог на гриле с чесночным рисом, свежим салатом и лимонно-сливочным соусом."
+      },
+      "price": 4300,
+      "currency": "LKR"
+    },
+    {
+      "category": "Chef Special",
+      "sortOrder": 3,
+      "name": {
+        "en": "Chef's Special Seafood Platter",
+        "ru": "Фирменное ассорти из морепродуктов"
+      },
+      "description": {
+        "en": "A generous seafood platter featuring prawns, fish and calamari, served with French fries and salad.",
+        "ru": "Большое ассорти из морепродуктов с креветками, рыбой и кальмарами, картофелем фри и салатом."
+      },
+      "price": 10500,
+      "currency": "LKR"
+    },
+    {
+      "category": "Sri Lanka Spice Corner",
+      "sortOrder": 1,
+      "name": {
+        "en": "Rice & Curry with Chicken or Fish",
+        "ru": "Рис с карри и курицей или рыбой"
+      },
+      "description": {
+        "en": "Traditional Sri Lankan rice and curry served with chicken or fish, two vegetables, dhal curry, chutney and papadam.",
+        "ru": "Традиционный шри-ланкийский рис с карри и курицей или рыбой, двумя овощными блюдами, далом, чатни и пападам."
+      },
+      "price": 2300,
+      "currency": "LKR"
+    },
+    {
+      "category": "Sri Lanka Spice Corner",
+      "sortOrder": 2,
+      "name": {
+        "en": "Mixed Boiled Vegetable",
+        "ru": "Ассорти из отварных овощей"
+      },
+      "description": {
+        "en": "A selection of freshly prepared boiled vegetables.",
+        "ru": "Ассорти из свежеприготовленных отварных овощей."
+      },
+      "price": 1800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Sri Lanka Spice Corner",
+      "sortOrder": 3,
+      "name": {
+        "en": "French Fried (200g)",
+        "ru": "Картофель фри (200 г)"
+      },
+      "description": {
+        "en": "Crispy golden French fries, served as a delicious side dish.",
+        "ru": "Хрустящий золотистый картофель фри в качестве гарнира."
+      },
+      "price": 1500,
+      "currency": "LKR"
+    },
+    {
+      "category": "Salad from the Cold Kitchen",
+      "sortOrder": 1,
+      "name": {
+        "en": "Garden Green Salad",
+        "ru": "Зелёный садовый салат"
+      },
+      "description": {
+        "en": "A refreshing salad prepared with fresh garden greens and vegetables.",
+        "ru": "Освежающий салат из свежей зелени и овощей."
+      },
+      "price": 1500,
+      "currency": "LKR"
+    },
+    {
+      "category": "Salad from the Cold Kitchen",
+      "sortOrder": 2,
+      "name": {
+        "en": "Thai Beef Salad",
+        "ru": "Тайский салат с говядиной"
+      },
+      "description": {
+        "en": "A flavourful Thai-inspired salad with tender beef.",
+        "ru": "Ароматный салат в тайском стиле с нежной говядиной."
+      },
+      "price": 1400,
+      "currency": "LKR"
+    },
+    {
+      "category": "Salad from the Cold Kitchen",
+      "sortOrder": 3,
+      "name": {
+        "en": "Mango Prawn Salad",
+        "ru": "Салат с креветками и манго"
+      },
+      "description": {
+        "en": "A refreshing combination of prawns and mango in a delicious salad.",
+        "ru": "Освежающий салат с креветками и манго."
+      },
+      "price": 2200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Choice of Side Dishes",
+      "sortOrder": 1,
+      "name": {
+        "en": "Sweet Chilli Sauce",
+        "ru": "Сладкий соус чили"
+      },
+      "description": {
+        "en": "A delicious sweet and spicy chilli sauce.",
+        "ru": "Вкусный сладкий соус чили с лёгкой остротой."
+      },
+      "price": 550,
+      "currency": "LKR"
+    },
+    {
+      "category": "Choice of Side Dishes",
+      "sortOrder": 2,
+      "name": {
+        "en": "Tomato Sauce",
+        "ru": "Томатный соус"
+      },
+      "description": {
+        "en": "A classic tomato sauce with a rich flavour.",
+        "ru": "Классический томатный соус с насыщенным вкусом."
+      },
+      "price": 250,
+      "currency": "LKR"
+    },
+    {
+      "category": "Choice of Side Dishes",
+      "sortOrder": 3,
+      "name": {
+        "en": "Smashed Avocado",
+        "ru": "Размятый авокадо"
+      },
+      "description": {
+        "en": "Fresh avocado mashed into a smooth and creamy side.",
+        "ru": "Свежий авокадо, размятый до нежной кремовой консистенции."
+      },
+      "price": 450,
+      "currency": "LKR"
+    },
+    {
+      "category": "Western Breakfast",
+      "sortOrder": 1,
+      "name": {
+        "en": "Fresh Fruit Juice or Fresh Fruit",
+        "ru": "Свежий фруктовый сок или свежие фрукты"
+      },
+      "description": {
+        "en": "Choose between refreshing fresh fruit juice or a selection of fresh seasonal fruits.",
+        "ru": "На выбор: освежающий свежевыжатый фруктовый сок или ассорти сезонных фруктов."
+      },
+      "price": 1800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Western Breakfast",
+      "sortOrder": 2,
+      "name": {
+        "en": "Avocado on Toast",
+        "ru": "Авокадо на тосте"
+      },
+      "description": {
+        "en": "Fresh avocado served on crispy toasted bread.",
+        "ru": "Свежий авокадо на хрустящем поджаренном хлебе."
+      },
+      "price": 1300,
+      "currency": "LKR"
+    },
+    {
+      "category": "Western Breakfast",
+      "sortOrder": 3,
+      "name": {
+        "en": "Eggs Benedict",
+        "ru": "Яйца Бенедикт"
+      },
+      "description": {
+        "en": "A classic breakfast dish prepared with eggs and hollandaise sauce.",
+        "ru": "Классическое блюдо для завтрака с яйцами и голландским соусом."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Cocktails",
+      "sortOrder": 1,
+      "name": {
+        "en": "Peacock Special",
+        "ru": "Фирменный коктейль Peacock"
+      },
+      "description": {
+        "en": "The signature Peacock cocktail, specially prepared by our bar.",
+        "ru": "Фирменный коктейль Peacock, приготовленный специально нашими барменами."
+      },
+      "price": 1950,
+      "currency": "LKR"
+    },
+    {
+      "category": "Cocktails",
+      "sortOrder": 2,
+      "name": {
+        "en": "Mojito",
+        "ru": "Мохито"
+      },
+      "description": {
+        "en": "A refreshing cocktail with lime and mint flavours.",
+        "ru": "Освежающий коктейль с нотками лайма и мяты."
+      },
+      "price": 1950,
+      "currency": "LKR"
+    },
+    {
+      "category": "Cocktails",
+      "sortOrder": 3,
+      "name": {
+        "en": "Margarita",
+        "ru": "Маргарита"
+      },
+      "description": {
+        "en": "A classic margarita cocktail with a refreshing citrus taste.",
+        "ru": "Классический коктейль Маргарита с освежающим цитрусовым вкусом."
+      },
+      "price": 2300,
+      "currency": "LKR"
+    },
+    {
+      "category": "Mocktails",
+      "sortOrder": 1,
+      "name": {
+        "en": "Cinderella",
+        "ru": "Золушка"
+      },
+      "description": {
+        "en": "A refreshing non-alcoholic fruit cocktail.",
+        "ru": "Освежающий безалкогольный фруктовый коктейль."
+      },
+      "price": 1700,
+      "currency": "LKR"
+    },
+    {
+      "category": "Mocktails",
+      "sortOrder": 2,
+      "name": {
+        "en": "Red Heart",
+        "ru": "Красное сердце"
+      },
+      "description": {
+        "en": "A delightful non-alcoholic drink with a fruity character.",
+        "ru": "Приятный безалкогольный напиток с фруктовым вкусом."
+      },
+      "price": 1400,
+      "currency": "LKR"
+    },
+    {
+      "category": "Mocktails",
+      "sortOrder": 3,
+      "name": {
+        "en": "Golden Star",
+        "ru": "Золотая звезда"
+      },
+      "description": {
+        "en": "A refreshing mocktail with a vibrant and fruity flavour.",
+        "ru": "Освежающий безалкогольный коктейль с ярким фруктовым вкусом."
+      },
+      "price": 1500,
+      "currency": "LKR"
+    },
+    {
+      "category": "Fresh Juicer",
+      "sortOrder": 1,
+      "name": {
+        "en": "Watermelon Juice",
+        "ru": "Арбузный сок"
+      },
+      "description": {
+        "en": "Freshly prepared watermelon juice with a naturally refreshing taste.",
+        "ru": "Свежевыжатый арбузный сок с естественным освежающим вкусом."
+      },
+      "price": 800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Fresh Juicer",
+      "sortOrder": 2,
+      "name": {
+        "en": "Mango Juice",
+        "ru": "Манговый сок"
+      },
+      "description": {
+        "en": "Delicious fresh mango juice with a tropical flavour.",
+        "ru": "Вкусный свежий манговый сок с тропическими нотками."
+      },
+      "price": 1000,
+      "currency": "LKR"
+    },
+    {
+      "category": "Fresh Juicer",
+      "sortOrder": 3,
+      "name": {
+        "en": "Passion Fruit Juice",
+        "ru": "Сок маракуйи"
+      },
+      "description": {
+        "en": "Refreshing passion fruit juice with a delightful tangy taste.",
+        "ru": "Освежающий сок маракуйи с приятным кисло-сладким вкусом."
+      },
+      "price": 1000,
+      "currency": "LKR"
+    },
+    {
+      "category": "Milk Shake",
+      "sortOrder": 1,
+      "name": {
+        "en": "Banana Milk Shake",
+        "ru": "Банановый молочный коктейль"
+      },
+      "description": {
+        "en": "A creamy milkshake blended with fresh banana.",
+        "ru": "Нежный молочный коктейль со свежим бананом."
+      },
+      "price": 1000,
+      "currency": "LKR"
+    },
+    {
+      "category": "Milk Shake",
+      "sortOrder": 2,
+      "name": {
+        "en": "Mango Milk Shake",
+        "ru": "Манговый молочный коктейль"
+      },
+      "description": {
+        "en": "A delicious creamy milkshake with tropical mango flavour.",
+        "ru": "Вкусный сливочный коктейль с тропическим вкусом манго."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Milk Shake",
+      "sortOrder": 3,
+      "name": {
+        "en": "Chocolate Milk Shake",
+        "ru": "Шоколадный молочный коктейль"
+      },
+      "description": {
+        "en": "A rich and creamy chocolate milkshake.",
+        "ru": "Насыщенный и нежный шоколадный молочный коктейль."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Lassi",
+      "sortOrder": 1,
+      "name": {
+        "en": "Mango Lassi",
+        "ru": "Манговый ласси"
+      },
+      "description": {
+        "en": "A traditional creamy yoghurt drink blended with mango.",
+        "ru": "Традиционный сливочный напиток на основе йогурта с манго."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Lassi",
+      "sortOrder": 2,
+      "name": {
+        "en": "Banana Lassi",
+        "ru": "Банановый ласси"
+      },
+      "description": {
+        "en": "A refreshing yoghurt-based drink with banana.",
+        "ru": "Освежающий йогуртовый напиток с бананом."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "Lassi",
+      "sortOrder": 3,
+      "name": {
+        "en": "Pineapple Lassi",
+        "ru": "Ананасовый ласси"
+      },
+      "description": {
+        "en": "A tropical yoghurt drink with fresh pineapple flavour.",
+        "ru": "Тропический йогуртовый напиток со вкусом свежего ананаса."
+      },
+      "price": 1100,
+      "currency": "LKR"
+    },
+    {
+      "category": "Soft Drinks",
+      "sortOrder": 1,
+      "name": {
+        "en": "Coca-Cola",
+        "ru": "Кока-Кола"
+      },
+      "description": {
+        "en": "A classic chilled Coca-Cola soft drink.",
+        "ru": "Классический охлаждённый газированный напиток Coca-Cola."
+      },
+      "price": 450,
+      "currency": "LKR"
+    },
+    {
+      "category": "Soft Drinks",
+      "sortOrder": 2,
+      "name": {
+        "en": "Sprite",
+        "ru": "Спрайт"
+      },
+      "description": {
+        "en": "A refreshing lemon-lime carbonated soft drink.",
+        "ru": "Освежающий газированный напиток со вкусом лимона и лайма."
+      },
+      "price": 300,
+      "currency": "LKR"
+    },
+    {
+      "category": "Soft Drinks",
+      "sortOrder": 3,
+      "name": {
+        "en": "Ginger Beer",
+        "ru": "Имбирное пиво"
+      },
+      "description": {
+        "en": "A refreshing carbonated ginger-flavoured drink.",
+        "ru": "Освежающий газированный напиток с имбирным вкусом."
+      },
+      "price": 450,
+      "currency": "LKR"
+    },
+    {
+      "category": "Alcohol",
+      "sortOrder": 1,
+      "name": {
+        "en": "Old Arrack",
+        "ru": "Старый арак"
+      },
+      "description": {
+        "en": "Traditional Sri Lankan arrack.",
+        "ru": "Традиционный шри-ланкийский арак."
+      },
+      "price": 800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Alcohol",
+      "sortOrder": 2,
+      "name": {
+        "en": "Vodka",
+        "ru": "Водка"
+      },
+      "description": {
+        "en": "Classic vodka served as a beverage.",
+        "ru": "Классическая водка."
+      },
+      "price": 900,
+      "currency": "LKR"
+    },
+    {
+      "category": "Alcohol",
+      "sortOrder": 3,
+      "name": {
+        "en": "Dry Gin",
+        "ru": "Сухой джин"
+      },
+      "description": {
+        "en": "Classic dry gin with a distinctive botanical character.",
+        "ru": "Классический сухой джин с характерными растительными нотами."
+      },
+      "price": 1100,
+      "currency": "LKR"
+    },
+    {
+      "category": "Tea",
+      "sortOrder": 1,
+      "name": {
+        "en": "Cup of Tea",
+        "ru": "Чашка чая"
+      },
+      "description": {
+        "en": "A freshly brewed cup of traditional tea.",
+        "ru": "Чашка свежезаваренного традиционного чая."
+      },
+      "price": 350,
+      "currency": "LKR"
+    },
+    {
+      "category": "Tea",
+      "sortOrder": 2,
+      "name": {
+        "en": "Pot of Tea",
+        "ru": "Чайник чая"
+      },
+      "description": {
+        "en": "A freshly brewed pot of tea, perfect for sharing.",
+        "ru": "Чайник свежезаваренного чая, идеально подходящий для компании."
+      },
+      "price": 800,
+      "currency": "LKR"
+    },
+    {
+      "category": "Tea",
+      "sortOrder": 3,
+      "name": {
+        "en": "Lime Tea",
+        "ru": "Чай с лаймом"
+      },
+      "description": {
+        "en": "A refreshing tea infused with lime flavour.",
+        "ru": "Освежающий чай с ароматом лайма."
+      },
+      "price": 900,
+      "currency": "LKR"
+    },
+    {
+      "category": "Desserts",
+      "sortOrder": 1,
+      "name": {
+        "en": "Tropical Fresh Fruit",
+        "ru": "Свежие тропические фрукты"
+      },
+      "description": {
+        "en": "A refreshing selection of fresh tropical seasonal fruits.",
+        "ru": "Освежающее ассорти из свежих сезонных тропических фруктов."
+      },
+      "price": 1700,
+      "currency": "LKR"
+    },
+    {
+      "category": "Desserts",
+      "sortOrder": 2,
+      "name": {
+        "en": "Vanilla Ice Cream",
+        "ru": "Ванильное мороженое"
+      },
+      "description": {
+        "en": "Smooth and creamy vanilla-flavoured ice cream.",
+        "ru": "Нежное сливочное мороженое с ванильным вкусом."
+      },
+      "price": 1000,
+      "currency": "LKR"
+    },
+    {
+      "category": "Desserts",
+      "sortOrder": 3,
+      "name": {
+        "en": "Chocolate Ice Cream",
+        "ru": "Шоколадное мороженое"
+      },
+      "description": {
+        "en": "Rich and creamy chocolate-flavoured ice cream.",
+        "ru": "Насыщенное сливочное мороженое с шоколадным вкусом."
+      },
+      "price": 1050,
+      "currency": "LKR"
+    },
+    {
+      "category": "A World of Coffee",
+      "sortOrder": 1,
+      "name": {
+        "en": "Espresso",
+        "ru": "Эспрессо"
+      },
+      "description": {
+        "en": "A rich and concentrated coffee prepared using freshly brewed espresso.",
+        "ru": "Насыщенный и крепкий кофе, приготовленный методом эспрессо."
+      },
+      "price": 600,
+      "currency": "LKR"
+    },
+    {
+      "category": "A World of Coffee",
+      "sortOrder": 2,
+      "name": {
+        "en": "Latte (Hot/Cold)",
+        "ru": "Латте (горячий/холодный)"
+      },
+      "description": {
+        "en": "A smooth espresso-based coffee blended with milk, available hot or cold.",
+        "ru": "Нежный кофейный напиток на основе эспрессо с молоком, доступный в горячем или холодном виде."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    },
+    {
+      "category": "A World of Coffee",
+      "sortOrder": 3,
+      "name": {
+        "en": "Mocha",
+        "ru": "Мокко"
+      },
+      "description": {
+        "en": "A delicious coffee drink combining espresso and chocolate flavours.",
+        "ru": "Вкусный кофейный напиток с сочетанием эспрессо и шоколадных ноток."
+      },
+      "price": 1200,
+      "currency": "LKR"
+    }
+  ]
+}

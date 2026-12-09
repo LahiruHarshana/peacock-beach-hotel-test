@@ -1,5 +1,15 @@
 import { z } from "zod";
+import { MENU_CATEGORY_NAMES } from "@/lib/dining/menu-catalog";
 import { localizedStringSchema, localeSchema } from "@/lib/validation/schemas";
+
+const menuCategorySchema = z.enum(MENU_CATEGORY_NAMES as unknown as [string, ...string[]]);
+
+const menuItemNameSchema = z
+  .object({
+    en: z.string().trim().min(1).max(200),
+    ru: z.string().trim().min(1).max(200),
+  })
+  .strict();
 
 const timeSchema = z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/);
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -50,11 +60,11 @@ const menuGroupSchema = z
 
 export const menuItemSchema = z
   .object({
-    name: localizedStringSchema,
+    name: menuItemNameSchema,
     description: localizedStringSchema,
     price: z.number().nonnegative().max(1_000_000),
-    currency: z.string().length(3).default("USD"),
-    category: z.enum(["food", "drink"]),
+    currency: z.string().length(3).default("LKR"),
+    category: menuCategorySchema,
     published: z.boolean().default(false),
     orderable: z.boolean().default(true),
     sortOrder: z.number().int().min(0).max(999).default(0),

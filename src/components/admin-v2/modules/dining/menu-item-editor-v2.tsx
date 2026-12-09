@@ -13,6 +13,8 @@ import { AdminInput } from "@/components/admin-v2/ui/admin-input";
 import { AdminLoadingButton } from "@/components/admin-v2/feedback/admin-loading-button";
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
 import { AdminFieldError } from "@/components/admin-v2/forms/admin-field-error";
+import { MENU_CATEGORY_NAMES } from "@/lib/dining/menu-catalog";
+
 export type MenuItemEditorModel = {
   id?: string;
   version?: number;
@@ -22,7 +24,7 @@ export type MenuItemEditorModel = {
   descriptionRu: string;
   price: number;
   currency: string;
-  category: "food" | "drink";
+  category: string;
   published: boolean;
   orderable: boolean;
   sortOrder: number;
@@ -48,12 +50,16 @@ function normalizeApiFieldErrors(raw: Record<string, string[]>): Record<string, 
 
 function validateClient(input: {
   nameEn: string;
+  nameRu: string;
+  category: string;
   price: number;
   currency: string;
   sortOrder: number;
 }): Record<string, string[]> {
   const errors: Record<string, string[]> = {};
   if (!input.nameEn.trim()) errors.nameEn = ["Enter the dish name in English."];
+  if (!input.nameRu.trim()) errors.nameRu = ["Enter the dish name in Russian."];
+  if (!input.category.trim()) errors.category = ["Choose a category."];
   if (!Number.isFinite(input.price) || input.price < 0 || input.price > 1_000_000) {
     errors.price = ["Enter a price from 0 to 1,000,000."];
   }
@@ -145,8 +151,8 @@ export function MenuItemEditorV2({
   const [descriptionRu, setDescriptionRu] = useState(initial?.descriptionRu ?? "");
   const [sortOrder, setSortOrder] = useState(initial?.sortOrder ?? 0);
   const [price, setPrice] = useState(String(initial?.price ?? 0));
-  const [currency, setCurrency] = useState(initial?.currency ?? "USD");
-  const [category, setCategory] = useState<"food" | "drink">(initial?.category ?? "food");
+  const [currency, setCurrency] = useState(initial?.currency ?? "LKR");
+  const [category, setCategory] = useState(initial?.category ?? MENU_CATEGORY_NAMES[0] ?? "");
   const [published, setPublished] = useState(initial?.published ?? false);
   const [orderable, setOrderable] = useState(initial?.orderable ?? true);
 
@@ -158,6 +164,8 @@ export function MenuItemEditorV2({
     const priceNum = Number(price);
     const clientErrors = validateClient({
       nameEn,
+      nameRu,
+      category,
       price: priceNum,
       currency,
       sortOrder,
@@ -170,8 +178,8 @@ export function MenuItemEditorV2({
     setBusy(true);
     setErrors({});
     const payload = {
-      name: { en: nameEn.trim(), ru: nameRu.trim() || nameEn.trim() },
-      description: { en: descriptionEn, ru: descriptionRu || descriptionEn },
+      name: { en: nameEn.trim(), ru: nameRu.trim() },
+      description: { en: descriptionEn, ru: descriptionRu },
       price: priceNum,
       currency: currency.trim().toUpperCase(),
       category,
@@ -217,7 +225,7 @@ export function MenuItemEditorV2({
         <div className="max-h-[min(60vh,32rem)] space-y-4 overflow-y-auto pr-1">
           <AdminFormSection
             title="Basic information"
-            description="How this dish appears to guests. English is required; leave Russian blank to copy from English when you save."
+            description="How this dish appears to guests on the English and Russian menus."
           >
             <FormField
               label="Dish name (English)"
@@ -237,7 +245,7 @@ export function MenuItemEditorV2({
             <FormField
               label="Dish name (Russian)"
               htmlFor="menuNameRu"
-              hint="Optional. Shown on the Russian version of the menu."
+              required
               error={firstError(errors, "nameRu")}
             >
               <AdminInput
@@ -245,22 +253,27 @@ export function MenuItemEditorV2({
                 name="menuNameRu"
                 value={nameRu}
                 onChange={(e) => setNameRu(e.target.value)}
-                placeholder="Оставьте пустым, чтобы использовать английское название"
+                placeholder="Название блюда"
+                aria-invalid={Boolean(firstError(errors, "nameRu"))}
               />
             </FormField>
           </AdminFormSection>
 
-          <AdminFormSection title="Category" description="Group this item under food or drinks on the menu.">
-            <FormField label="Menu category" htmlFor="menuCategory">
+          <AdminFormSection title="Category" description="Choose the menu section this dish belongs to.">
+            <FormField label="Menu category" htmlFor="menuCategory" required error={firstError(errors, "category")}>
               <select
                 id="menuCategory"
                 name="category"
                 value={category}
-                onChange={(e) => setCategory(e.target.value as "food" | "drink")}
+                onChange={(e) => setCategory(e.target.value)}
                 className={selectClass}
+                required
               >
-                <option value="food">Food</option>
-                <option value="drink">Drink</option>
+                {MENU_CATEGORY_NAMES.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
               </select>
             </FormField>
           </AdminFormSection>
@@ -287,7 +300,7 @@ export function MenuItemEditorV2({
                 label="Currency"
                 htmlFor="menuCurrency"
                 required
-                hint="Three-letter code, for example USD."
+                hint="Three-letter code, for example LKR."
                 error={firstError(errors, "currency")}
               >
                 <AdminInput
@@ -296,7 +309,7 @@ export function MenuItemEditorV2({
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value.toUpperCase())}
                   maxLength={3}
-                  placeholder="USD"
+                  placeholder="LKR"
                   aria-invalid={Boolean(firstError(errors, "currency"))}
                 />
               </FormField>

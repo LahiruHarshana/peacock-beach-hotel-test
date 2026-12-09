@@ -127,7 +127,7 @@ export function RestaurantCartProvider({ children }: { children: ReactNode }) {
     [lines],
   );
 
-  const currency = lines[0]?.item.currency ?? "USD";
+  const currency = lines[0]?.item.currency ?? "LKR";
 
   const value = useMemo(
     () => ({

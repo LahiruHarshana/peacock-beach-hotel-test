@@ -7,6 +7,7 @@ import { AdminDialog } from "@/components/admin-v2/dialogs/admin-dialog";
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
 import { AdminInput } from "@/components/admin-v2/ui/admin-input";
 import { AdminLoadingButton } from "@/components/admin-v2/feedback/admin-loading-button";
+import { MENU_CATEGORY_NAMES } from "@/lib/dining/menu-catalog";
 export type StaffMenuOptionGroup = {
   id: string;
   nameEn: string;
@@ -19,7 +20,7 @@ export type StaffMenuItem = {
   nameEn: string;
   price: number;
   currency: string;
-  category: "food" | "drink";
+  category: string;
   orderable: boolean;
   optionGroups: StaffMenuOptionGroup[];
 };
@@ -59,7 +60,7 @@ export function StaffOrderCreator({ menuItems }: { menuItems: StaffMenuItem[] })
   const [open, setOpen] = useState(false);
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [sessionId, setSessionId] = useState("");
-  const [category, setCategory] = useState<"all" | "food" | "drink">("all");
+  const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [notes, setNotes] = useState("");
@@ -218,19 +219,21 @@ export function StaffOrderCreator({ menuItems }: { menuItems: StaffMenuItem[] })
                 ))}
               </select>
             </label>
-            <div className="flex flex-wrap gap-2">
-              {(["all", "food", "drink"] as const).map((value) => (
-                <AdminButton
-                  key={value}
-                  type="button"
-                  size="sm"
-                  variant={category === value ? "primary" : "secondary"}
-                  onClick={() => setCategory(value)}
-                >
-                  {value}
-                </AdminButton>
-              ))}
-            </div>
+            <label className="block text-sm">
+              Category
+              <select
+                className="mt-1 h-10 w-full rounded-lg border px-3 text-sm"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value="all">All categories</option>
+                {MENU_CATEGORY_NAMES.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
             <AdminInput placeholder="Search menu…" value={query} onChange={(e) => setQuery(e.target.value)} />
             <ul className="max-h-[40vh] space-y-2 overflow-y-auto">
               {filteredMenu.map((item) => (

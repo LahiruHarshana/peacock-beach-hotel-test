@@ -59,7 +59,7 @@ const menuExample = {
   description,
   price: 18,
   currency: "USD",
-  category: "food",
+  category: "Appetizers",
   published: true,
   sortOrder: 0,
   optionGroups: [
@@ -399,7 +399,7 @@ export function buildOpenApiDocument(serverUrl: string): OpenApiDocument {
             description: text,
             price: { type: "number" },
             currency: { type: "string" },
-            category: { type: "string", enum: ["food", "drink"] },
+            category: { type: "string", minLength: 1, maxLength: 120 },
             published: { type: "boolean" },
             sortOrder: { type: "integer" },
             optionGroups: { type: "array", items: { type: "object" } },

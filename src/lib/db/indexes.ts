@@ -35,6 +35,7 @@ export async function ensureDatabaseIndexes(db: Db) {
   await db.collection(COLLECTIONS.tableReservations).createIndex({ code: 1 }, { unique: true });
   await db.collection(COLLECTIONS.tableReservations).createIndex({ date: 1, tableId: 1, status: 1, startMinutes: 1 });
   await db.collection(COLLECTIONS.menuItems).createIndex({ published: 1, sortOrder: 1 });
+  await db.collection(COLLECTIONS.menuItems).createIndex({ published: 1, category: 1, sortOrder: 1 });
   await db.collection(COLLECTIONS.diningOrders).createIndex({ code: 1 }, { unique: true });
   await db.collection(COLLECTIONS.diningOrders).createIndex({ reservationCode: 1 });
   await db.collection(COLLECTIONS.diningOrders).createIndex({ status: 1, createdAt: -1 });

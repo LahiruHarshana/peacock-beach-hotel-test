@@ -4,6 +4,7 @@ import { AdminListToolbar } from "@/components/admin-v2/filters/admin-list-toolb
 import { AdminCard, AdminCardBody } from "@/components/admin-v2/ui/admin-card";
 import { MenuWorkspace } from "@/components/admin-v2/modules/dining/menu-workspace";
 import { AdminPagination } from "@/components/admin-v2/tables/admin-pagination";
+import { MENU_CATEGORY_NAMES } from "@/lib/dining/menu-catalog";
 import { listMenuForAdminQuery } from "@/server/repositories/dining";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -11,7 +12,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export default async function AdminMenuPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const page = Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1;
-  const pageSize = Number(Array.isArray(sp.pageSize) ? sp.pageSize[0] : sp.pageSize) || 20;
+  const pageSize = Number(Array.isArray(sp.pageSize) ? sp.pageSize[0] : sp.pageSize) || 100;
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q) ?? "";
   const category = (Array.isArray(sp.category) ? sp.category[0] : sp.category) ?? "ALL";
   const published = (Array.isArray(sp.published) ? sp.published[0] : sp.published) ?? "ALL";
@@ -20,7 +21,8 @@ export default async function AdminMenuPage({ searchParams }: { searchParams: Se
     page,
     pageSize,
     q,
-    category: category === "food" || category === "drink" ? category : "ALL",
+    category:
+      category && category !== "ALL" && MENU_CATEGORY_NAMES.includes(category) ? category : "ALL",
     published: published === "true" || published === "false" ? published : "ALL",
   });
   const { items, total, pageSize: limit, stats } = menuQuery;
@@ -73,8 +75,7 @@ export default async function AdminMenuPage({ searchParams }: { searchParams: Se
               value: category,
               options: [
                 { value: "ALL", label: "All categories" },
-                { value: "food", label: "Food" },
-                { value: "drink", label: "Drink" },
+                ...MENU_CATEGORY_NAMES.map((name) => ({ value: name, label: name })),
               ],
             },
             {
