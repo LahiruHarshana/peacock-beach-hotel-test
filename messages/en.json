@@ -238,6 +238,8 @@
     "disclaimer": "Availability, price and booking confirmation will be confirmed by hotel staff. Opening WhatsApp or Telegram does not guarantee delivery or a reservation.",
     "guestName": "Your name",
     "phone": "Phone",
+    "phoneHint": "Include the country code, for example +94771234567.",
+    "phoneInvalid": "Enter a valid phone number with country code, for example +94771234567.",
     "enquiryReference": "Enquiry reference",
     "openWhatsApp": "Open WhatsApp",
     "whatsappReviewHint": "Review the message in WhatsApp, then tap Send to reach the hotel.",

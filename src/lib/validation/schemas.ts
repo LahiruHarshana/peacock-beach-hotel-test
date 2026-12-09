@@ -89,10 +89,21 @@ export const moderateReviewSchema = z
   })
   .strict();
 
+/** International number: leading +, country code, 8–15 digits total (E.164). Spaces and dashes are stripped first. */
+export const guestPhoneSchema = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(/[\s().-]/g, ""))
+  .pipe(
+    z
+      .string()
+      .regex(/^\+[1-9]\d{7,14}$/, "Enter a phone number with country code, for example +94771234567."),
+  );
+
 export const enquirySchema = z
   .object({
     guestName: z.string().trim().min(2).max(80),
-    phone: z.string().trim().min(7).max(20),
+    phone: guestPhoneSchema,
     checkIn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     checkOut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     guests: z.number().int().min(1).max(20),

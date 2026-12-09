@@ -26,6 +26,7 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
   const [guests, setGuests] = useState(2);
   const [channel, setChannel] = useState<"whatsapp" | "telegram">("whatsapp");
   const [error, setError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [configured, setConfigured] = useState<boolean | undefined>(undefined);
@@ -38,7 +39,13 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setPhoneError(null);
     setCopied(false);
+    const normalizedPhone = phone.trim().replace(/[\s().-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+      setPhoneError(t("phoneInvalid"));
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/enquiry", {
@@ -46,7 +53,7 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           guestName,
-          phone,
+          phone: normalizedPhone,
           checkIn,
           checkOut,
           guests,
@@ -57,7 +64,9 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
       });
       const json = await res.json();
       if (!json.ok) {
-        setError(json.error?.message ?? "Unable to prepare enquiry.");
+        const phoneMessage = json.error?.fieldErrors?.phone?.[0];
+        if (phoneMessage) setPhoneError(t("phoneInvalid"));
+        setError(phoneMessage ? t("phoneInvalid") : (json.error?.message ?? "Unable to prepare enquiry."));
         setUrl(null);
         setMessage(null);
         setEnquiryCode(null);
@@ -147,12 +156,20 @@ export function EnquiryModule({ locale, roomSlug, roomTitle, maxGuests = 4, vari
             required
             autoComplete="tel"
             inputMode="tel"
-            minLength={7}
             maxLength={20}
+            placeholder="+94771234567"
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={hero ? "hero-phone-hint" : "phone-hint"}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => {
+              setPhone(e.target.value);
+              setPhoneError(null);
+            }}
             className={fieldClass}
           />
+          <p id={hero ? "hero-phone-hint" : "phone-hint"} className={cn("mt-1.5 text-xs", phoneError ? "text-red-600" : hero ? "text-ocean/55" : "text-mist")}>
+            {phoneError ?? t("phoneHint")}
+          </p>
         </div>
         <div className={hero ? "md:col-span-3" : "group"}>
           <Label htmlFor={hero ? "hero-checkIn" : "checkIn"} className={cn("mb-2.5 block text-[0.65rem] uppercase tracking-[0.14rem]", hero ? "text-mocha/75" : "text-mist")}>

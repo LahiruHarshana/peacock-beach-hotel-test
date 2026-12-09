@@ -240,7 +240,7 @@ export function RoomEditorV2({ mode, initial }: Props) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm text-[var(--admin-text-secondary)]">
             Display order
-            <AdminInput type="number" className="mt-1" {...form.register("sortOrder")} />
+            <AdminInput type="number" min={0} max={999} className="mt-1" {...form.register("sortOrder", { valueAsNumber: true })} />
           </label>
         </div>
       </AdminFormSection>
@@ -271,7 +271,7 @@ export function RoomEditorV2({ mode, initial }: Props) {
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="text-sm text-[var(--admin-text-secondary)]">
             Capacity
-            <AdminInput type="number" className="mt-1" {...form.register("capacity")} />
+            <AdminInput type="number" min={1} max={20} className="mt-1" {...form.register("capacity", { valueAsNumber: true })} />
           </label>
           <label className="text-sm text-[var(--admin-text-secondary)]">
             Display price
