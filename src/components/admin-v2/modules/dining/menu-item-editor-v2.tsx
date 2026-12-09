@@ -13,8 +13,6 @@ import { AdminInput } from "@/components/admin-v2/ui/admin-input";
 import { AdminLoadingButton } from "@/components/admin-v2/feedback/admin-loading-button";
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
 import { AdminFieldError } from "@/components/admin-v2/forms/admin-field-error";
-import { AdminMenuImagePicker } from "@/components/admin-v2/modules/dining/admin-menu-image-picker";
-
 export type MenuItemEditorModel = {
   id?: string;
   version?: number;
@@ -28,7 +26,6 @@ export type MenuItemEditorModel = {
   published: boolean;
   orderable: boolean;
   sortOrder: number;
-  image: string | null;
 };
 
 const selectClass =
@@ -54,7 +51,6 @@ function validateClient(input: {
   price: number;
   currency: string;
   sortOrder: number;
-  image: string;
 }): Record<string, string[]> {
   const errors: Record<string, string[]> = {};
   if (!input.nameEn.trim()) errors.nameEn = ["Enter the dish name in English."];
@@ -67,10 +63,6 @@ function validateClient(input: {
   }
   if (!Number.isInteger(input.sortOrder) || input.sortOrder < 0 || input.sortOrder > 999) {
     errors.sortOrder = ["Display order must be a whole number from 0 to 999."];
-  }
-  const img = input.image.trim();
-  if (img && !img.startsWith("/") && !img.startsWith("https://")) {
-    errors.image = ["Use a site path starting with / or an HTTPS image URL."];
   }
   return errors;
 }
@@ -138,23 +130,19 @@ export function MenuItemEditorV2({
   onOpenChange,
   mode,
   initial,
-  library = [],
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   mode: "create" | "edit";
   initial?: MenuItemEditorModel;
-  library?: Array<{ publicId: string; url?: string; secureUrl?: string }>;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [imageUploading, setImageUploading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [nameEn, setNameEn] = useState(initial?.nameEn ?? "");
   const [nameRu, setNameRu] = useState(initial?.nameRu ?? "");
   const [descriptionEn, setDescriptionEn] = useState(initial?.descriptionEn ?? "");
   const [descriptionRu, setDescriptionRu] = useState(initial?.descriptionRu ?? "");
-  const [image, setImage] = useState(initial?.image ?? "");
   const [sortOrder, setSortOrder] = useState(initial?.sortOrder ?? 0);
   const [price, setPrice] = useState(String(initial?.price ?? 0));
   const [currency, setCurrency] = useState(initial?.currency ?? "USD");
@@ -163,7 +151,7 @@ export function MenuItemEditorV2({
   const [orderable, setOrderable] = useState(initial?.orderable ?? true);
 
   const descComplete = translationComplete({ en: descriptionEn, ru: descriptionRu });
-  const saveDisabled = busy || imageUploading;
+  const saveDisabled = busy;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -173,7 +161,6 @@ export function MenuItemEditorV2({
       price: priceNum,
       currency,
       sortOrder,
-      image,
     });
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
@@ -191,8 +178,6 @@ export function MenuItemEditorV2({
       published,
       orderable,
       sortOrder,
-      image: image.trim() || null,
-      optionGroups: [],
     };
     const res =
       mode === "create"
@@ -282,7 +267,7 @@ export function MenuItemEditorV2({
 
           <AdminFormSection
             title="Pricing"
-            description="Amount guests see before ordering. Display order controls sort position and the default photo when no custom image is set."
+            description="Amount guests see before ordering. Display order controls sort position on the public menu."
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Price" htmlFor="menuPrice" required error={firstError(errors, "price")}>
@@ -319,7 +304,7 @@ export function MenuItemEditorV2({
             <FormField
               label="Display order"
               htmlFor="menuSortOrder"
-              hint="Lower numbers appear first. Also selects the placeholder photo if you skip a custom image."
+              hint="Lower numbers appear first on the menu list."
               error={firstError(errors, "sortOrder")}
             >
               <AdminInput
@@ -374,17 +359,6 @@ export function MenuItemEditorV2({
                 className={textareaClass}
               />
             </FormField>
-          </AdminFormSection>
-
-          <AdminFormSection title="Photo" description="Upload a photo or link an existing image from the site or media library.">
-            <AdminMenuImagePicker
-              sortOrder={sortOrder}
-              value={image}
-              onChange={setImage}
-              library={library}
-              onUploadingChange={setImageUploading}
-              error={firstError(errors, "image")}
-            />
           </AdminFormSection>
 
           <AdminFormSection

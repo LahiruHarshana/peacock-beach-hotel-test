@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { useRestaurantCart } from "@/components/dining/restaurant-cart-context";
 import { unitPriceForLine } from "@/components/dining/restaurant-cart-types";
+import { whenScrollReady } from "@/lib/motion/lenis-scroll";
 import { openWhatsAppHandoff, type WhatsAppPayload } from "@/lib/whatsapp/open-handoff";
 import { WhatsAppSuccessActions } from "@/components/dining/whatsapp-success-actions";
 
@@ -46,9 +47,18 @@ export function RestaurantCartDrawer() {
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
+    let active = true;
+    void whenScrollReady().then(({ lenis }) => {
+      if (!active) return;
+      lenis.stop();
+    });
     return () => {
+      active = false;
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
+      void whenScrollReady().then(({ lenis }) => {
+        lenis.start();
+      });
     };
   }, [drawerOpen, closeDrawer]);
 
@@ -118,6 +128,7 @@ export function RestaurantCartDrawer() {
         onClick={closeDrawer}
       />
       <aside
+        data-lenis-prevent
         className="relative flex h-dvh max-h-dvh w-full max-w-none flex-col overflow-hidden border-l border-line bg-surface shadow-[-24px_0_80px_rgb(8_43_45_/_0.2)] sm:max-w-md"
         role="dialog"
         aria-modal="true"
@@ -165,7 +176,10 @@ export function RestaurantCartDrawer() {
           </div>
         ) : (
           <form onSubmit={placeOrder} className="flex min-h-0 flex-1 flex-col">
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
+            <div
+              data-lenis-prevent
+              className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-6 py-5"
+            >
               {lines.length === 0 ? (
                 <p className="text-sm leading-7 text-mist" role="status">
                   {t("cartEmpty")}

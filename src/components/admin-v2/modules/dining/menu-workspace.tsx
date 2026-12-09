@@ -7,17 +7,16 @@ import { AdminDataTable } from "@/components/admin-v2/tables/admin-data-table";
 import { AdminStatusBadge } from "@/components/admin-v2/ui/admin-status-badge";
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
 import { MenuItemEditorV2, type MenuItemEditorModel } from "@/components/admin-v2/modules/dining/menu-item-editor-v2";
-import { cloudinaryImageUrl } from "@/lib/media/cloudinary-client";
 
 export type MenuRow = MenuItemEditorModel & { id: string; version: number };
 
-export function MenuWorkspace({
-  rows,
-  library = [],
-}: {
-  rows: MenuRow[];
-  library?: Array<{ publicId: string; url: string; secureUrl?: string }>;
-}) {
+function shortDescription(text: string, max = 80) {
+  const trimmed = text.trim();
+  if (trimmed.length <= max) return trimmed;
+  return `${trimmed.slice(0, max - 1)}…`;
+}
+
+export function MenuWorkspace({ rows }: { rows: MenuRow[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -46,12 +45,21 @@ export function MenuWorkspace({
       {view === "grid" ? (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((item) => (
-            <li key={item.id} className="rounded-xl p-4 ring-1 ring-[var(--admin-border)]">
-              <ItemThumb image={item.image} name={item.nameEn} />
-              <p className="mt-2 font-semibold">{item.nameEn}</p>
-              <p className="text-xs text-[var(--admin-text-secondary)]">{item.currency} {item.price}</p>
-              <AdminStatusBadge status={item.published ? "PUBLISHED" : "DRAFT"} />
-              <AdminButton type="button" size="sm" variant="secondary" className="mt-2" onClick={() => setEdit(item)}>
+            <li key={item.id} className="flex flex-col rounded-xl p-4 ring-1 ring-[var(--admin-border)]">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold text-[var(--admin-text-primary)]">{item.nameEn}</p>
+                <p className="shrink-0 text-sm tabular-nums text-[var(--admin-text-secondary)]">
+                  {item.currency} {item.price}
+                </p>
+              </div>
+              <p className="mt-2 line-clamp-3 text-sm text-[var(--admin-text-secondary)]">
+                {item.descriptionEn.trim() || "—"}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <AdminStatusBadge status={item.published ? "PUBLISHED" : "DRAFT"} />
+                <span className="text-xs capitalize text-[var(--admin-text-secondary)]">{item.category}</span>
+              </div>
+              <AdminButton type="button" size="sm" variant="secondary" className="mt-3 w-fit" onClick={() => setEdit(item)}>
                 Edit
               </AdminButton>
             </li>
@@ -63,6 +71,15 @@ export function MenuWorkspace({
           rows={rows}
           columns={[
             { id: "name", header: "Dish", cell: (r) => r.nameEn },
+            {
+              id: "description",
+              header: "Description",
+              cell: (r) => (
+                <span className="line-clamp-2 max-w-md text-[var(--admin-text-secondary)]">
+                  {shortDescription(r.descriptionEn) || "—"}
+                </span>
+              ),
+            },
             { id: "category", header: "Category", cell: (r) => r.category },
             { id: "price", header: "Price", cell: (r) => `${r.currency} ${r.price}` },
             { id: "status", header: "Status", cell: (r) => <AdminStatusBadge status={r.published ? "PUBLISHED" : "DRAFT"} /> },
@@ -92,7 +109,6 @@ export function MenuWorkspace({
         open={createOpen}
         onOpenChange={setCreateOpen}
         mode="create"
-        library={library}
       />
       <MenuItemEditorV2
         key={edit?.id ?? "edit-none"}
@@ -100,17 +116,7 @@ export function MenuWorkspace({
         onOpenChange={(o) => !o && setEdit(null)}
         mode="edit"
         initial={edit ?? undefined}
-        library={library}
       />
     </div>
-  );
-}
-
-function ItemThumb({ image }: { image: string | null; name: string }) {
-  if (!image) return <div className="flex h-28 items-center justify-center rounded-lg bg-[var(--admin-surface-muted)] text-xs">No image</div>;
-  const src = image.startsWith("http") || image.startsWith("/") ? image : cloudinaryImageUrl(image, 400);
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" className="h-28 w-full rounded-lg object-cover" />
   );
 }

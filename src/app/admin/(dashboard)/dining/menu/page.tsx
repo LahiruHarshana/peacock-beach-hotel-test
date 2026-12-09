@@ -4,8 +4,6 @@ import { AdminListToolbar } from "@/components/admin-v2/filters/admin-list-toolb
 import { AdminCard, AdminCardBody } from "@/components/admin-v2/ui/admin-card";
 import { MenuWorkspace } from "@/components/admin-v2/modules/dining/menu-workspace";
 import { AdminPagination } from "@/components/admin-v2/tables/admin-pagination";
-import { cloudinaryImageUrl } from "@/lib/media/cloudinary";
-import { listMediaAssets } from "@/server/repositories/media";
 import { listMenuForAdminQuery } from "@/server/repositories/dining";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -18,26 +16,14 @@ export default async function AdminMenuPage({ searchParams }: { searchParams: Se
   const category = (Array.isArray(sp.category) ? sp.category[0] : sp.category) ?? "ALL";
   const published = (Array.isArray(sp.published) ? sp.published[0] : sp.published) ?? "ALL";
 
-  const [menuQuery, assets] = await Promise.all([
-    listMenuForAdminQuery({
+  const menuQuery = await listMenuForAdminQuery({
     page,
     pageSize,
     q,
     category: category === "food" || category === "drink" ? category : "ALL",
     published: published === "true" || published === "false" ? published : "ALL",
-    }),
-    listMediaAssets(80).catch(() => []),
-  ]);
-  const { items, total, pageSize: limit, stats } = menuQuery;
-  const library = assets.flatMap((asset) => {
-    const publicId = String(asset.publicId);
-    try {
-      const url = cloudinaryImageUrl(publicId, 400);
-      return [{ publicId, url, secureUrl: String(asset.secureUrl ?? url) }];
-    } catch {
-      return [];
-    }
   });
+  const { items, total, pageSize: limit, stats } = menuQuery;
 
   const rows = items.map((item) => ({
     id: String(item._id),
@@ -52,7 +38,6 @@ export default async function AdminMenuPage({ searchParams }: { searchParams: Se
     published: item.published,
     orderable: item.orderable !== false,
     sortOrder: item.sortOrder,
-    image: item.image ?? null,
   }));
 
   return (
@@ -105,7 +90,7 @@ export default async function AdminMenuPage({ searchParams }: { searchParams: Se
           ]}
         />
       </Suspense>
-      <MenuWorkspace rows={rows} library={library} />
+      <MenuWorkspace rows={rows} />
       <div className="mt-4">
         <Suspense fallback={null}>
           <AdminPagination page={page} pageSize={limit} total={total} />

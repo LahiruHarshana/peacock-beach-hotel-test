@@ -19,7 +19,6 @@ export type PublicMenuItem = {
   currency: string;
   category: string;
   sortOrder?: number;
-  image: string;
   optionGroups: MenuOptionGroup[];
 };
 

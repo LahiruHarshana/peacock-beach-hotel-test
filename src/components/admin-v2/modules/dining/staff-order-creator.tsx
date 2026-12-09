@@ -7,8 +7,6 @@ import { AdminDialog } from "@/components/admin-v2/dialogs/admin-dialog";
 import { AdminButton } from "@/components/admin-v2/ui/admin-button";
 import { AdminInput } from "@/components/admin-v2/ui/admin-input";
 import { AdminLoadingButton } from "@/components/admin-v2/feedback/admin-loading-button";
-import { cloudinaryImageUrl } from "@/lib/media/cloudinary-client";
-
 export type StaffMenuOptionGroup = {
   id: string;
   nameEn: string;
@@ -22,7 +20,6 @@ export type StaffMenuItem = {
   price: number;
   currency: string;
   category: "food" | "drink";
-  image: string | null;
   orderable: boolean;
   optionGroups: StaffMenuOptionGroup[];
 };
@@ -238,7 +235,6 @@ export function StaffOrderCreator({ menuItems }: { menuItems: StaffMenuItem[] })
             <ul className="max-h-[40vh] space-y-2 overflow-y-auto">
               {filteredMenu.map((item) => (
                 <li key={item.id} className="flex items-center gap-3 rounded-lg border p-2">
-                  <ItemThumb image={item.image} name={item.nameEn} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{item.nameEn}</p>
                     <p className="text-xs text-[var(--admin-text-secondary)]">
@@ -330,25 +326,5 @@ export function StaffOrderCreator({ menuItems }: { menuItems: StaffMenuItem[] })
         ) : null}
       </AdminDialog>
     </>
-  );
-}
-
-function ItemThumb({ image, name }: { image: string | null; name: string }) {
-  const src =
-    image && image.startsWith("/")
-      ? image
-      : image && !image.startsWith("http")
-        ? cloudinaryImageUrl(image, 96)
-        : image ?? null;
-  if (!src) {
-    return (
-      <span className="flex h-12 w-12 items-center justify-center rounded bg-[var(--admin-surface-muted)] text-xs" aria-hidden>
-        —
-      </span>
-    );
-  }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- admin uses existing site / Cloudinary paths only
-    <img src={src} alt={name} className="h-12 w-12 rounded object-cover" width={48} height={48} />
   );
 }

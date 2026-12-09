@@ -1,5 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { MenuOrder } from "@/components/dining/menu-order";
+import { RestaurantMenuPdfSection } from "@/components/site/restaurant/restaurant-menu-pdf-section";
 import { mapPublicMenuItems } from "@/lib/dining/public-menu";
 import { listMenu } from "@/server/repositories/dining";
 import { MenuHero, MenuPageShell } from "@/components/dining/menu-shell";
@@ -49,6 +50,7 @@ export default async function MenuPage({ params }: LocalePageProps) {
         backLabel={restaurant("title")}
         scrollLabel={restaurant("scrollLabel")}
       />
+      <RestaurantMenuPdfSection scene={t("menuPdfScene")} />
       <section className="border-t border-line bg-canvas px-[5vw] py-16 md:px-[7vw] md:py-24">
         <MenuOrder initialItems={menuItems} />
       </section>

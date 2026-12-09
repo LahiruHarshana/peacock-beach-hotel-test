@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -110,8 +109,8 @@ export function MenuGrid({
   };
 
   const gridClass = compact
-    ? "grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3"
-    : "grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3";
+    ? "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
+    : "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3";
 
   return (
     <div ref={root} className="space-y-6 md:space-y-8">
@@ -159,52 +158,35 @@ export function MenuGrid({
             <form
               key={item.id}
               data-menu-card
-              className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line/25 bg-surface shadow-[0_2px_16px_rgb(8_43_45_/_0.05)] transition-[transform,box-shadow] duration-300 hover:border-line/45 hover:shadow-[0_12px_40px_rgb(8_43_45_/_0.1)] sm:rounded-[1.25rem]"
+              className="group flex min-w-0 flex-col rounded-2xl border border-line/25 bg-surface p-4 shadow-[0_2px_16px_rgb(8_43_45_/_0.05)] transition-[transform,box-shadow] duration-300 hover:border-line/45 hover:shadow-[0_12px_40px_rgb(8_43_45_/_0.1)] sm:rounded-[1.25rem] sm:p-5"
               onSubmit={(event) => {
                 event.preventDefault();
                 handleAdd(item, event.currentTarget);
               }}
             >
-              <div className="relative aspect-square w-full overflow-hidden bg-canvas/40 sm:aspect-[6/5]">
-                <Image
-                  src={item.image}
-                  alt={item.name[locale]}
-                  fill
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                  sizes="(max-width: 640px) 50vw, (max-width: 1280px) 50vw, 33vw"
-                />
-                <button
-                  type="submit"
-                  className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-paper text-canvas shadow-[0_4px_14px_rgb(8_43_45_/_0.35)] transition-transform active:scale-95 sm:bottom-3 sm:right-3 sm:hidden"
-                  aria-label={t("addToCart")}
-                >
-                  <Plus className="h-4 w-4" strokeWidth={2.5} />
-                </button>
-              </div>
-
-              <div className="flex flex-1 flex-col gap-2 px-2.5 pb-2.5 pt-2 sm:gap-2.5 sm:px-3.5 sm:pb-3.5 sm:pt-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1.5 text-[0.58rem] font-medium uppercase tracking-[0.14em] text-mist">
-                      <span
-                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${drink ? "bg-signal" : "bg-paper"}`}
-                        aria-hidden
-                      />
-                      {categoryLabel(item.category)}
-                    </p>
-                    <h3 className="mt-1 line-clamp-2 text-[0.8rem] font-normal leading-snug tracking-[-0.01em] text-paper sm:text-base sm:leading-tight md:text-lg">
-                      {item.name[locale]}
-                    </h3>
-                  </div>
-                  <p className="shrink-0 pt-4 text-xs font-medium tabular-nums tracking-tight text-paper sm:text-sm">
-                    <span className="text-[0.6rem] font-normal text-mist sm:text-[0.65rem]">{item.currency}</span>{" "}
+              <div className="flex flex-1 flex-col gap-3">
+                <p className="flex items-center gap-1.5 text-[0.58rem] font-medium uppercase tracking-[0.14em] text-mist">
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${drink ? "bg-signal" : "bg-paper"}`}
+                    aria-hidden
+                  />
+                  {categoryLabel(item.category)}
+                </p>
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="min-w-0 text-base font-medium leading-snug tracking-[-0.02em] text-paper sm:text-lg">
+                    {item.name[locale]}
+                  </h3>
+                  <p className="shrink-0 text-right text-sm font-medium tabular-nums text-paper sm:text-base">
+                    <span className="block text-[0.6rem] font-normal uppercase tracking-wider text-mist sm:text-[0.65rem]">
+                      {item.currency}
+                    </span>
                     {item.price}
                   </p>
                 </div>
 
-                <p className="line-clamp-1 text-[0.65rem] leading-snug text-mist sm:line-clamp-2 sm:text-[0.72rem] sm:leading-relaxed">
-                  {item.description[locale]}
-                </p>
+                {item.description[locale]?.trim() ? (
+                  <p className="text-sm leading-relaxed text-mist">{item.description[locale]}</p>
+                ) : null}
 
                 {item.optionGroups.length > 0 ? (
                   <div className="grid grid-cols-1 gap-1.5 border-t border-line/40 pt-2 sm:gap-2 md:grid-cols-2">
@@ -226,7 +208,7 @@ export function MenuGrid({
                 ) : null}
 
                 <div
-                  className={`mt-auto flex items-center gap-2 border-line/40 pt-1 sm:gap-3 sm:border-t sm:pt-2.5 ${item.optionGroups.length > 0 ? "border-t" : ""}`}
+                  className={`mt-auto flex items-center gap-2 border-t border-line/40 pt-3 sm:gap-3 sm:pt-3.5`}
                 >
                   <div className="flex items-center gap-0.5 sm:gap-1" role="group" aria-label={t("quantity")}>
                     <button
@@ -252,7 +234,7 @@ export function MenuGrid({
 
                   <button
                     type="submit"
-                    className="group/btn ml-auto hidden min-h-[36px] items-center justify-center gap-2 rounded-full bg-paper px-5 text-canvas transition-colors hover:bg-paper/90 sm:inline-flex"
+                    className="group/btn ml-auto inline-flex min-h-[36px] items-center justify-center gap-2 rounded-full bg-paper px-4 text-canvas transition-colors hover:bg-paper/90 sm:px-5"
                     aria-label={t("addToCart")}
                   >
                     <ShoppingBag className="h-3.5 w-3.5" aria-hidden />

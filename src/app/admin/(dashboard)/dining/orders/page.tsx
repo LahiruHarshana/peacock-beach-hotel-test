@@ -38,7 +38,6 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     price: item.price,
     currency: item.currency,
     category: item.category,
-    image: item.image ?? null,
     orderable: item.orderable !== false,
     optionGroups: item.optionGroups.map((group) => ({
       id: group.id,

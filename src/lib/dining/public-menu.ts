@@ -1,5 +1,4 @@
 import type { PublicMenuItem } from "@/components/dining/restaurant-cart-types";
-import { resolveMenuImage } from "@/lib/dining/resolve-menu-image";
 
 type MenuRecord = {
   _id: { toString(): string };
@@ -9,7 +8,6 @@ type MenuRecord = {
   currency: string;
   category: string;
   sortOrder: number;
-  image?: string | null;
   optionGroups: PublicMenuItem["optionGroups"];
 };
 
@@ -22,7 +20,6 @@ export function mapPublicMenuItems(items: MenuRecord[]): PublicMenuItem[] {
     currency: item.currency,
     category: item.category,
     sortOrder: item.sortOrder,
-    image: resolveMenuImage(item.image, item.sortOrder),
     optionGroups: item.optionGroups ?? [],
   }));
 }

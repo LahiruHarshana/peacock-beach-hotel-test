@@ -10,6 +10,7 @@ import { RestaurantGallery } from "@/components/site/restaurant/restaurant-galle
 import { RestaurantHero } from "@/components/site/restaurant/restaurant-hero";
 import { RestaurantIntro } from "@/components/site/restaurant/restaurant-intro";
 import { RestaurantMaterialsScene } from "@/components/site/restaurant/restaurant-materials";
+import { RestaurantMenuPdfSection } from "@/components/site/restaurant/restaurant-menu-pdf-section";
 import { RestaurantMenuSection } from "@/components/site/restaurant/restaurant-menu-section";
 import { RestaurantReserveSection } from "@/components/site/restaurant/restaurant-reserve-section";
 import { RestaurantPageShell } from "@/components/site/restaurant/restaurant-page-shell";
@@ -168,6 +169,7 @@ export default async function RestaurantPage({ params }: LocalePageProps) {
           altDay={t("title")}
           altDusk={t("title")}
         />
+        <RestaurantMenuPdfSection scene={dining("menuPdfScene")} />
         <RestaurantMenuSection scene={sceneMenu} />
         <RestaurantReserveSection scene={sceneReserve} />
         <RestaurantGallery scene={sceneGallery} title={t("filmGalleryTitle")} images={galleryImages} />
